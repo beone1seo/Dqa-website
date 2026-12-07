@@ -1,0 +1,67 @@
+/* DQA design tokens – mirror of mobile/DQA/src/design-system/tokens. Keep in sync. */
+:root {
+  /* palette */
+  --color-navy-900: #081a33;
+  --color-navy-800: #0a1f3c;
+  --color-navy-700: #142b4f;
+  --color-slate-600: #354766;
+  --color-orange-500: #f05a22;
+  --color-orange-700: #ac3400;
+  --color-orange-400: #f28c28;
+  --color-blue-100: #d6e3ff;
+  --color-blue-200: #b4c7ec;
+  --color-blue-150: #d9e5ff;
+  --color-gray-300: #cfd2da;
+  --color-gray-50: #f4f6f9;
+  --color-slate-400: #7f91b4;
+  --color-red-600: #c0362c;
+  --color-white: #ffffff;
+
+  /* semantic */
+  --color-background: var(--color-white);
+  --color-background-inverse: var(--color-navy-900);
+  --color-text-primary: var(--color-navy-800);
+  --color-text-secondary: var(--color-slate-600);
+  --color-text-inverse: var(--color-white);
+  --color-text-inverse-muted: var(--color-blue-200);
+  --color-text-accent: var(--color-orange-500);
+  --color-primary: var(--color-navy-800);
+  --color-accent: var(--color-orange-500);
+  --color-accent-strong: var(--color-orange-700);
+  --color-link: var(--color-orange-700);
+  --color-danger: var(--color-red-600);
+  --color-surface-muted: var(--color-gray-50);
+  --color-field-border: var(--color-blue-150);
+  --color-field-border-focus: var(--color-navy-700);
+  --color-field-icon: var(--color-orange-400);
+  --color-placeholder: var(--color-slate-400);
+  --color-border-strong: var(--color-gray-300);
+  --color-primary-strong: var(--color-navy-700);
+  --color-text-label: var(--color-navy-700);
+  --color-strength-on: var(--color-orange-400);
+  --color-strength-off: var(--color-blue-100);
+  --color-indicator-active: var(--color-orange-500);
+  --color-indicator-inactive: var(--color-blue-100);
+
+  /* spacing & radius */
+  --space-xxs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px;
+  --space-lg: 20px; --space-xl: 24px; --space-xxl: 32px; --space-xxxl: 40px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+
+  /* icon sizes */
+  --icon-sm: 16px; --icon-md: 20px; --icon-lg: 24px; --icon-xl: 32px;
+}
+
+/* text variants */
+.text-headline { font: 700 30px/42px var(--font-arabic); }
+.text-title { font: 700 30px/40px var(--font-arabic); }
+.text-field-label { font: 500 13.5px/20px var(--font-arabic); }
+.text-caption { font: 400 12px/18px var(--font-arabic); }
+.text-tagline { font: 700 20px/30px var(--font-arabic); }
+.text-body { font: 400 13.5px/21px var(--font-arabic); }
+.text-label { font: 400 14px/20px var(--font-arabic); }
+.text-button { font: 700 16px/24px var(--font-arabic); }
+.text-brand-display { font: 800 28px/34px var(--font-latin); letter-spacing: 4px; }
+.text-brand { font: 800 15px/20px var(--font-latin); letter-spacing: 1.2px; }
+.text-overline { font: 600 11px/16px var(--font-latin); letter-spacing: 1.8px; text-transform: uppercase; }
+.text-code { font: 500 13px/18px var(--font-mono); }

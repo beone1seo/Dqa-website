@@ -1,0 +1,127 @@
+/*
+ * DQA global input standard (website).
+ *
+ * Every input of the site is drawn by the components in src/components/ui (TextField and its
+ * wrappers, OtpInput). States, in priority order:
+ *   1. error     red border (danger), also while focused, so the problem stays visible
+ *   2. focused   orange border (brand accent) + soft orange ring
+ *   3. disabled  muted background, reduced opacity, no hover / focus styling
+ *   4. normal    light border; hover darkens it slightly
+ * See docs/inputs.md.
+ */
+:root {
+  --input-border: #e6ebf3;
+  --input-border-hover: var(--color-field-border);
+  --input-border-focus: var(--color-accent);
+  --input-ring-focus: 0 0 0 4px rgb(240 90 34 / 0.12);
+  --input-border-error: var(--color-danger);
+  --input-ring-error: 0 0 0 4px rgb(192 54 44 / 0.1);
+}
+
+/* Field */
+.dqa-field { display: flex; flex-direction: column; }
+.dqa-field__label {
+  display: block;
+  margin-bottom: 8px;
+  font: 600 14px/20px var(--font-arabic);
+  color: var(--color-text-label);
+  padding: 0;
+}
+.dqa-field__control {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dqa-field__control--multiline { height: auto; align-items: flex-start; padding-block: 12px; }
+/* Hover never overrides the focused (orange) or error (red) border. */
+.dqa-field__control:hover:not(.is-disabled):not(:focus-within):not(.is-invalid) { border-color: var(--input-border-hover); }
+.dqa-field__control:focus-within {
+  border-color: var(--input-border-focus);
+  background: var(--color-background);
+  box-shadow: var(--input-ring-focus);
+}
+.dqa-field__control.is-invalid,
+.dqa-field__control.is-invalid:hover { border-color: var(--input-border-error); }
+.dqa-field__control.is-invalid:focus-within { border-color: var(--input-border-error); box-shadow: var(--input-ring-error); }
+.dqa-field__control.is-disabled { background: var(--color-surface-muted); opacity: 0.7; }
+.dqa-field__icon { color: var(--color-field-icon); flex-shrink: 0; }
+.dqa-field__control--multiline .dqa-field__icon { margin-top: 2px; }
+.dqa-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 15px/22px var(--font-arabic);
+  color: var(--color-text-primary);
+}
+textarea.dqa-field__input { height: auto; resize: vertical; min-height: 66px; padding: 0; }
+.dqa-field__input[dir='ltr'] { font-family: var(--font-latin); font-weight: 500; font-size: 14.5px; }
+.dqa-field__input::placeholder { color: var(--color-placeholder); opacity: 1; }
+.dqa-field__input[type='search']::-webkit-search-cancel-button { cursor: pointer; }
+.dqa-field__input:disabled { cursor: not-allowed; }
+.dqa-field__toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.dqa-field__toggle:focus-visible { outline: 2px solid var(--input-border-focus); }
+.dqa-field__error { margin: 6px 0 0; font: 400 12.5px/18px var(--font-arabic); color: var(--color-danger); }
+
+/* OTP boxes: same state rules (the layout lives in auth.css) */
+.otp__box.is-active { border: 1.5px solid var(--input-border-focus); box-shadow: var(--input-ring-focus); }
+.otp.is-invalid .otp__box,
+.otp.is-invalid .otp__box.is-active { border-color: var(--input-border-error); }
+.otp.is-invalid .otp__box.is-active { box-shadow: var(--input-ring-error); }
+
+/* Checkbox (Checkbox.jsx): same state priority, error > focused > normal; disabled is muted. */
+.dqa-checkbox__row { display: flex; align-items: flex-start; gap: 10px; }
+.dqa-checkbox__box {
+  position: relative;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+.dqa-checkbox__input {
+  appearance: none;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-field-border);
+  border-radius: 6px;
+  background: var(--color-background);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dqa-checkbox__input:hover:not(:disabled):not(:checked) { border-color: var(--color-placeholder); }
+.dqa-checkbox__input:focus-visible { outline: 0; border-color: var(--input-border-focus); box-shadow: var(--input-ring-focus); }
+.dqa-checkbox__input:checked { background: var(--color-primary-strong); border-color: var(--color-primary-strong); }
+.dqa-checkbox__mark {
+  position: absolute;
+  inset: 2px;
+  color: var(--color-text-inverse);
+  pointer-events: none;
+  opacity: 0;
+}
+.dqa-checkbox__input:checked + .dqa-checkbox__mark { opacity: 1; }
+.dqa-checkbox.is-invalid .dqa-checkbox__input:not(:checked) { border-color: var(--input-border-error); }
+.dqa-checkbox.is-invalid .dqa-checkbox__input:focus-visible:not(:checked) { box-shadow: var(--input-ring-error); }
+.dqa-checkbox__label { font: 400 14px/21px var(--font-arabic); color: var(--color-text-secondary); cursor: pointer; }
+.dqa-checkbox__label a { color: var(--color-link); font-weight: 600; text-decoration: none; }
+.dqa-checkbox__label a:hover { text-decoration: underline; }
+.dqa-checkbox__label a:focus-visible { outline: 2px solid var(--input-border-focus); outline-offset: 2px; border-radius: 4px; }
+.dqa-checkbox.is-disabled { opacity: 0.7; }
+.dqa-checkbox.is-disabled .dqa-checkbox__input,
+.dqa-checkbox.is-disabled .dqa-checkbox__label { cursor: not-allowed; }

@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-arabic);
+  color: var(--color-text-primary);
+  background: #f2f3f5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.app-loading {
+  min-height: 100vh;
+  background: var(--color-background);
+}

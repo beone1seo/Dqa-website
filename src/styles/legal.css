@@ -1,0 +1,98 @@
+/*
+ * Legal documents (Terms of Use, Privacy Policy): website document layout in the DQA identity.
+ * Same tokens as the auth pages (design-system/tokens.css); readable ~720px text column.
+ */
+.legal-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-muted);
+}
+
+.legal-page__header { background: var(--color-background); border-bottom: 1px solid #e6ebf3; }
+.legal-page__bar {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.legal-page__brand { text-decoration: none; border-radius: 10px; }
+.legal-page__brand:focus-visible { outline: 2px solid var(--color-field-border-focus); outline-offset: 4px; }
+
+.legal-page__main { flex: 1; width: 100%; max-width: 768px; margin: 0 auto; padding: 40px 24px 56px; }
+
+/* Document heading: navy band, as the documents' header in the DQA app */
+.legal-document__hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.legal-document__icon {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--color-accent);
+}
+.legal-document__title { margin: 0; font: 700 28px/38px var(--font-arabic); }
+.legal-document__updated { margin: 4px 0 0; font: 400 14px/20px var(--font-arabic); color: var(--color-text-inverse-muted); }
+
+.legal-document__sections { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+
+.legal-section {
+  padding: 24px 28px;
+  border: 1px solid #e6ebf3;
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+/* Prices and fees: emphasized, as in the approved document */
+.legal-section--highlight { border: 1.5px solid var(--color-orange-400); }
+.legal-section__title { margin: 0 0 10px; font: 700 18px/28px var(--font-arabic); color: var(--color-text-primary); }
+.legal-section__number { font-family: var(--font-latin); font-weight: 700; }
+.legal-section__body { margin: 0; font: 400 16px/30px var(--font-arabic); color: var(--color-text-secondary); }
+.legal-section__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.legal-section__list li { display: flex; align-items: flex-start; gap: 10px; font: 400 16px/28px var(--font-arabic); color: var(--color-text-secondary); }
+.legal-section__marker { color: var(--color-orange-400); margin-top: 5px; flex-shrink: 0; }
+
+.legal-page__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  padding: 24px;
+  border-top: 1px solid #e6ebf3;
+  background: var(--color-background);
+  font: 400 12.5px/18px var(--font-arabic);
+  color: var(--color-placeholder);
+}
+
+/* Footer links (auth pages, home, legal pages) */
+.legal-links { display: inline-flex; align-items: center; gap: 8px; }
+.legal-links a { color: var(--color-text-secondary); text-decoration: none; border-radius: 4px; }
+.legal-links a:hover { color: var(--color-link); text-decoration: underline; }
+.legal-links a:focus-visible { outline: 2px solid var(--color-field-border-focus); outline-offset: 2px; }
+.legal-links__dot { color: var(--color-placeholder); }
+
+/* Tablets and phones */
+@media (max-width: 640px) {
+  .legal-page__bar { padding: 12px 16px; }
+  .legal-page__main { padding: 24px 16px 40px; }
+  .legal-document__hero { padding: 20px; gap: 12px; }
+  .legal-document__icon { width: 44px; height: 44px; }
+  .legal-document__title { font-size: 22px; line-height: 32px; }
+  .legal-section { padding: 18px 20px; }
+  .legal-section__title { font-size: 16px; line-height: 26px; }
+  .legal-section__body,
+  .legal-section__list li { font-size: 15px; line-height: 27px; }
+}

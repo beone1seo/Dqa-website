@@ -1,0 +1,216 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { isApiClientError, setSessionRefresher, setUnauthorizedHandler } from '../../api/index.js';
+import { authApi } from './auth-api.js';
+import { AuthContext } from './auth-context.js';
+import { normalizeEmail } from './validation.js';
+
+/**
+ * "Continue as guest" is a UI preference only (no account, no token, no permissions). It is kept
+ * in sessionStorage; authentication itself lives exclusively in HttpOnly cookies.
+ */
+const GUEST_KEY = 'dqa.session.guest.v1';
+const readGuest = () => {
+  try {
+    return sessionStorage.getItem(GUEST_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+const writeGuest = (enabled) => {
+  try {
+    if (enabled) sessionStorage.setItem(GUEST_KEY, 'true');
+    else sessionStorage.removeItem(GUEST_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+/**
+ * Session states: 'loading' | 'signedOut' | 'guest' | 'authenticated'.
+ * Flow state (pending verification ticket, recovery progress and the single-use reset token) is
+ * kept in memory only, so a reload never exposes or reuses it.
+ */
+export function AuthProvider({ children }) {
+  const [status, setStatus] = useState('loading');
+  const [user, setUser] = useState(null);
+  const [verification, setVerification] = useState(null);
+  const [recovery, setRecovery] = useState(null);
+  const statusRef = useRef(status);
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  const applySession = useCallback((payload) => {
+    writeGuest(false);
+    setUser(payload.user);
+    setVerification(null);
+    setRecovery(null);
+    setStatus('authenticated');
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const payload = await authApi.refresh();
+      setUser(payload.user);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    setSessionRefresher(refreshSession);
+    setUnauthorizedHandler(() => {
+      if (statusRef.current === 'authenticated') {
+        setUser(null);
+        setStatus('signedOut');
+      }
+    });
+    return () => {
+      setSessionRefresher(null);
+      setUnauthorizedHandler(null);
+    };
+  }, [refreshSession]);
+
+  // Restore an existing cookie session on load.
+  useEffect(() => {
+    let active = true;
+    authApi
+      .refresh()
+      .then((payload) => {
+        if (!active) return;
+        setUser(payload.user);
+        setStatus('authenticated');
+      })
+      .catch(() => {
+        if (active) setStatus(readGuest() ? 'guest' : 'signedOut');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const login = useCallback(
+    async (identifier, password) => {
+      try {
+        applySession(await authApi.login(identifier.trim(), password));
+        return 'signedIn';
+      } catch (error) {
+        if (isApiClientError(error) && error.code === 'EMAIL_NOT_VERIFIED') {
+          setVerification({ ...error.details, issuedAt: Date.now() });
+          return 'verificationRequired';
+        }
+        throw error;
+      }
+    },
+    [applySession],
+  );
+
+  const register = useCallback(async (body) => {
+    const ticket = await authApi.register(body);
+    setVerification({ ...ticket, issuedAt: Date.now() });
+  }, []);
+
+  const verifyEmail = useCallback(
+    async (otp) => {
+      if (!verification) throw new Error('No pending verification');
+      applySession(await authApi.verifyEmail(verification.verificationToken, otp));
+    },
+    [verification, applySession],
+  );
+
+  const resendVerification = useCallback(async () => {
+    if (!verification) throw new Error('No pending verification');
+    const result = await authApi.resendVerification(verification.verificationToken);
+    setVerification((current) => (current ? { ...current, ...result, issuedAt: Date.now() } : current));
+    return result;
+  }, [verification]);
+
+  const cancelVerification = useCallback(() => setVerification(null), []);
+
+  const continueAsGuest = useCallback(() => {
+    writeGuest(true);
+    setStatus('guest');
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      /* cookies are cleared server-side when reachable; local state is reset regardless */
+    }
+    writeGuest(false);
+    setUser(null);
+    setStatus('signedOut');
+  }, []);
+
+  const startRecovery = useCallback(async (rawEmail) => {
+    const email = normalizeEmail(rawEmail);
+    const result = await authApi.forgotPassword(email);
+    setRecovery({
+      email,
+      maskedEmail: result.maskedEmail,
+      timers: { expiresInSeconds: result.expiresInSeconds, resendAvailableInSeconds: result.resendAvailableInSeconds, issuedAt: Date.now() },
+      resetToken: null,
+      completed: false,
+    });
+  }, []);
+
+  const resendRecovery = useCallback(async () => {
+    if (!recovery) throw new Error('No recovery in progress');
+    const result = await authApi.resendResetOtp(recovery.email);
+    const timers = { expiresInSeconds: result.expiresInSeconds, resendAvailableInSeconds: result.resendAvailableInSeconds };
+    setRecovery((current) => (current ? { ...current, timers: { ...timers, issuedAt: Date.now() } } : current));
+    return timers;
+  }, [recovery]);
+
+  const verifyRecoveryOtp = useCallback(
+    async (otp) => {
+      if (!recovery) throw new Error('No recovery in progress');
+      const { resetToken } = await authApi.verifyResetOtp(recovery.email, otp);
+      setRecovery((current) => (current ? { ...current, resetToken } : current));
+    },
+    [recovery],
+  );
+
+  const resetPassword = useCallback(
+    async (newPassword, confirmNewPassword) => {
+      if (!recovery?.resetToken) throw new Error('Recovery not authorized');
+      await authApi.resetPassword(recovery.resetToken, newPassword, confirmNewPassword);
+      setRecovery((current) => (current ? { ...current, resetToken: null, completed: true } : current));
+      // Every session was revoked by the server (cookies cleared too).
+      if (statusRef.current === 'authenticated') {
+        setUser(null);
+        setStatus('signedOut');
+      }
+    },
+    [recovery],
+  );
+
+  const endRecovery = useCallback(() => setRecovery(null), []);
+
+  const value = useMemo(
+    () => ({
+      status,
+      user,
+      verification,
+      recovery,
+      login,
+      register,
+      verifyEmail,
+      resendVerification,
+      cancelVerification,
+      continueAsGuest,
+      logout,
+      startRecovery,
+      resendRecovery,
+      verifyRecoveryOtp,
+      resetPassword,
+      endRecovery,
+    }),
+    [status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery],
+  );
+
+  return <AuthContext value={value}>{children}</AuthContext>;
+}

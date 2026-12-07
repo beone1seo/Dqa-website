@@ -1,0 +1,36 @@
+/*
+ * DQA web fonts – exactly the families and weights of the shared standard.
+ * Google Fonts is the simplest option. For self-hosting, use the equivalent @fontsource packages
+ * (ibm-plex-sans-arabic, plus-jakarta-sans, spline-sans-mono) and the material-symbols package.
+ */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Spline+Sans+Mono:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block');
+
+:root {
+  --font-arabic: 'IBM Plex Sans Arabic', sans-serif;
+  --font-latin: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'Spline Sans Mono', monospace;
+}
+
+/* Arabic content uses IBM Plex Sans Arabic; English content uses Plus Jakarta Sans. */
+:lang(ar) { font-family: var(--font-arabic); }
+:lang(en) { font-family: var(--font-latin); }
+.font-latin { font-family: var(--font-latin); }
+.font-mono, code, kbd, samp { font-family: var(--font-mono); font-weight: 500; }
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+[dir='rtl'] .material-symbols-outlined.icon-directional { transform: scaleX(-1); }
