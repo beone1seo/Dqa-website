@@ -35,8 +35,30 @@ npm run dev              # http://localhost:5173
 | `VITE_API_URL` | Backend origin without `/api`, e.g. `http://localhost:5000`               |
 
 `VITE_*` variables are embedded in the public JavaScript bundle. **Never put secrets in them.**
+
+- `npm run dev` reads `.env` (local backend, e.g. `http://localhost:5000`).
+- `npm run build` reads `.env.production` (committed, public: `https://api.dqaaccounting.com`).
+  A `VITE_API_URL` set in the build environment overrides it. The build fails if the value is
+  missing, not `https://`, points to localhost or ends with `/api`.
 The browser origin of the website must be listed in the backend's `WEB_URL`. In development,
 any `localhost` origin is accepted.
+
+## Production deployment (Hostinger)
+
+The site is a static build: **only the contents of `dist/` are published**, never the repository
+itself (the repository's `index.html` loads `/src/main.jsx`, which browsers cannot run).
+
+| Setting | Value |
+| --- | --- |
+| Node.js | 22.x (22.12 or newer) |
+| Install | `npm ci` |
+| Build | `npm run build` |
+| Output directory | `dist` |
+| Web root | `public_html` receives the **contents** of `dist/` (`index.html`, `.htaccess`, `assets/`, ...) |
+| Build variable | `VITE_API_URL=https://api.dqaaccounting.com` (already in `.env.production`) |
+
+`dist/.htaccess` (from `public/.htaccess`) provides the React Router fallback, redirects `www` to
+the bare domain, blocks hidden files and sets cache headers.
 
 ## Authentication
 
