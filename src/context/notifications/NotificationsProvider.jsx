@@ -10,6 +10,11 @@ import { currentPermission, detectSupport, ensureSubscription, getSubscription, 
 
 const support = detectSupport();
 
+/** Delay after the page is ready before the browser's permission prompt is requested. */
+const AUTO_PROMPT_DELAY_MS = 600;
+/** The automatic prompt is requested at most once per page load. */
+let autoPromptRequested = false;
+
 const errorMessage = (error) =>
   isApiClientError(error) && error.code === 'WEB_PUSH_NOT_CONFIGURED'
     ? error.message
@@ -25,8 +30,12 @@ async function syncSubscription() {
 /**
  * Browser (Web Push) notifications for guests and signed-in users.
  *
- *  - The native permission prompt is only requested by `enable()`, called from a button click
- *    after the in-app explanation (never on page load).
+ *  - On entering the website, the browser's own permission prompt ("Allow notifications from this
+ *    website?") is requested automatically, once per page load, while the visitor has not decided
+ *    yet and has not turned notifications off here. Allow enables them like the "تفعيل" button;
+ *    Block is remembered by the browser. Browsers that ignore requests without a click (Firefox,
+ *    Safari) leave the permission undecided: the in-page invitation then stays as the fallback.
+ *  - `enable()` (button click) requests the permission when it is still undecided.
  *  - The decision is remembered: "not now" hides the prompt for good; settings can still enable it.
  *  - Whenever the session changes (guest <-> signed in <-> signed out) an active subscription is
  *    registered again, so the server attaches it to the right user or to no account.
@@ -43,6 +52,8 @@ export function NotificationsProvider({ children }) {
     permission: support === 'supported' ? currentPermission() : 'default',
     preference: readPreference(),
     busy: false,
+    /** The automatic browser prompt is open (the in-page invitation waits meanwhile). */
+    asking: false,
     /** Last outcome: { tone: 'info' | 'error', text } */
     notice: null,
   }));
@@ -79,6 +90,38 @@ export function NotificationsProvider({ children }) {
       /* retried on the next visit or session change */
     });
   }, [active, status, userId]);
+
+  // Automatic browser prompt on entering the website (once the session is known).
+  const autoPromptAllowed =
+    support === 'supported' && state.permission === 'default' && state.preference !== 'disabled' && status !== 'loading';
+  useEffect(() => {
+    if (!autoPromptAllowed || autoPromptRequested) return undefined;
+    const timer = setTimeout(async () => {
+      if (autoPromptRequested || currentPermission() !== 'default') return;
+      autoPromptRequested = true;
+      update({ asking: true });
+      try {
+        const permission = await requestPermission();
+        if (permission === 'granted') {
+          await syncSubscription();
+          if (signedIn) await inbox.setPushPreference(true);
+          writePreference('enabled');
+          update({ permission, preference: 'enabled' });
+        } else if (permission === 'denied') {
+          writePreference('dismissed');
+          update({ permission, preference: 'dismissed' });
+        } else {
+          update({ permission });
+        }
+      } catch {
+        update({ permission: currentPermission() });
+      } finally {
+        update({ asking: false });
+      }
+    }, AUTO_PROMPT_DELAY_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- requested once, with the session known at that moment
+  }, [autoPromptAllowed]);
 
   const enable = async () => {
     if (support !== 'supported' || state.busy) return;
@@ -146,6 +189,7 @@ export function NotificationsProvider({ children }) {
     /** The in-app explanation is shown only to guests / users who have never decided. */
     shouldPrompt:
       support === 'supported' &&
+      !state.asking &&
       state.permission === 'default' &&
       state.preference === null &&
       (status === 'guest' || status === 'authenticated'),

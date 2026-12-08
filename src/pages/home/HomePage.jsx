@@ -1,6 +1,5 @@
 import { Icon } from '../../design-system/Icon.jsx';
 import { NotificationPrompt } from './components/NotificationPrompt.jsx';
-import { NotificationSettings } from './components/NotificationSettings.jsx';
 import { HomeFooter } from './components/HomeFooter.jsx';
 import { HomeHeader } from './components/HomeHeader.jsx';
 import {
@@ -19,7 +18,8 @@ import { useHome } from './useHome.js';
 /**
  * Public Home page: the website's landing page at "/" for every visitor (signed out, guest or
  * signed in). Design references: dqa_web_home_page.html (desktop) and dqa_web_home_mobile.html
- * (below 640px). Guests and signed-in users also get the browser-notification controls.
+ * (below 640px). Guests and signed-in users also get the one-time browser-notification invitation;
+ * the notification settings live in the bell's panel.
  */
 export default function HomePage() {
   const home = useHome();
@@ -36,7 +36,6 @@ export default function HomePage() {
         {home.inApp && (
           <div className="home-container home-account">
             <NotificationPrompt />
-            <NotificationSettings />
           </div>
         )}
         <ServicesSection onPending={home.showComingSoon} />
