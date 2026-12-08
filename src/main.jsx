@@ -6,20 +6,24 @@ import './design-system/fonts.css';
 import './design-system/tokens.css';
 import './index.css';
 import './styles/auth.css';
+import './styles/home.css';
 import './styles/inputs.css';
 import './styles/legal.css';
 import './styles/notifications.css';
-import App from './App.jsx';
-import { AuthProvider } from './features/auth/AuthProvider.jsx';
-import { NotificationsProvider } from './features/notifications/NotificationsProvider.jsx';
+import { AuthProvider } from './context/auth/AuthProvider.jsx';
+import { InboxProvider } from './context/inbox/InboxProvider.jsx';
+import { NotificationsProvider } from './context/notifications/NotificationsProvider.jsx';
+import AppRoutes from './routes/index.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <NotificationsProvider>
-          <App />
-        </NotificationsProvider>
+        <InboxProvider>
+          <NotificationsProvider>
+            <AppRoutes />
+          </NotificationsProvider>
+        </InboxProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

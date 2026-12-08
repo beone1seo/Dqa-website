@@ -358,22 +358,6 @@
   margin: 8px 0;
 }
 
-/* Home */
-.home { min-height: 100vh; background: var(--color-background); }
-.home__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  background: var(--color-background-inverse);
-  color: var(--color-text-inverse);
-}
-.home__main { max-width: 640px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; gap: 8px; }
-.home__main h1 { margin: 0; }
-.home__main p { margin: 0; }
-.home__actions { margin-top: 24px; max-width: 320px; }
-.home__footer { display: flex; justify-content: center; padding: 24px; border-top: 1px solid var(--color-surface-muted); font: 400 12.5px/18px var(--font-arabic); }
-
 /* Website refinements: prompts, OTP and chips at desktop scale */
 .footer-prompt .inline-link { font-weight: 700; font-size: 14.5px; }
 .auth-card .or-divider em { font-size: 13px; }
@@ -409,3 +393,29 @@
 @media (max-width: 380px) {
   .name-row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
+
+/*
+ * Interaction states (hover / active / focus-visible / disabled / selected), completed so every
+ * clickable control gives the same feedback. Decorative elements get none.
+ */
+.auth-back-link { transition: color 0.15s ease, background-color 0.15s ease; }
+.auth-back-link:hover { background: var(--color-surface-muted); }
+.auth-back-link:active { color: var(--color-accent-strong); background: #e9eef6; }
+
+.dqa-button--strong:active:not(:disabled) { background: var(--color-navy-900); box-shadow: none; }
+.dqa-button--secondary:active:not(:disabled) { background: #e3e9f2; border-color: var(--color-field-border-focus); }
+
+.inline-link { transition: color 0.15s ease; }
+.inline-link:active:not(:disabled) { color: var(--color-accent-strong); }
+
+.chip { cursor: pointer; }
+.chip:active:not(:disabled) { transform: translateY(1px); }
+.chip.is-selected:hover { filter: brightness(1.12); }
+.chip:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* Focused OTP box: the input standard's orange focus treatment (styles/inputs.css). */
+.otp__box.is-active { border-color: var(--input-border-focus); box-shadow: var(--input-ring-focus); }
+.otp.is-invalid .otp__box.is-active { border-color: var(--input-border-error); box-shadow: var(--input-ring-error); }
+
+.dqa-checkbox__label a { transition: color 0.15s ease; }
+.dqa-checkbox__label a:active { color: var(--color-accent-strong); }

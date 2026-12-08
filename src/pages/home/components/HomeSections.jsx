@@ -1,0 +1,274 @@
+import heroImage from '../../../assets/home/home-hero.jpg';
+import healthCheckImage from '../../../assets/home/home-health-check.jpg';
+import { Icon } from '../../../design-system/Icon.jsx';
+import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
+import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
+
+/**
+ * Home page sections (references dqa_web_home_page.html / dqa_web_home_mobile.html). Each section
+ * is a <section> with an id the header navigation scrolls to (tabIndex -1 so focus follows).
+ * `onPending` is called by actions whose pages do not exist yet.
+ */
+
+const NARROW_HIDDEN = 'home-hide-narrow';
+
+export function HeroSection({ goToSection }) {
+  return (
+    <section className="home-hero" aria-labelledby="home-hero-title">
+      <div className="home-container home-hero__grid">
+        <div className="home-hero__copy">
+          <span className="home-pill">
+            <Icon name="verified" size={18} className="home-text-orange" />
+            {HERO.badge}
+          </span>
+          <h1 id="home-hero-title" className="home-hero__title">{HERO.title}</h1>
+          <p className="home-hero__text">{HERO.text}</p>
+          <div className="home-hero__actions">
+            <a href={`#${SECTION_IDS.services}`} className="home-btn home-btn--accent home-btn--lg" onClick={goToSection(SECTION_IDS.services)}>
+              {HERO.primary}
+              <ArrowIcon />
+            </a>
+            <a href={`#${SECTION_IDS.healthCheck}`} className="home-btn home-btn--light home-btn--lg" onClick={goToSection(SECTION_IDS.healthCheck)}>
+              <Icon name="fact_check" size={20} className="home-text-orange" />
+              {HERO.secondary}
+            </a>
+          </div>
+        </div>
+        <div className="home-hero__visual">
+          <div className="home-navy-card home-hero__card">
+            <span className="home-blob home-blob--light" aria-hidden="true" />
+            <span className="home-blob home-blob--orange" aria-hidden="true" />
+            <div className="home-hero__image">
+              <img src={heroImage} alt="دقة للحلول المالية والمراجعة" width={1100} height={614} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ServicesSection({ onPending }) {
+  return (
+    <section id={SECTION_IDS.services} tabIndex={-1} className="home-section" aria-labelledby="home-services-title">
+      <div className="home-container home-stack">
+        <SectionHeading
+          title={<span id="home-services-title">{SERVICES.title}</span>}
+          text={<Copy long={SERVICES.text} short={SERVICES.textShort} />}
+          action={
+            <button type="button" className="home-more" onClick={onPending}>
+              <Copy long={SERVICES.more} short={SERVICES.moreShort} />
+              <ArrowIcon size={18} />
+            </button>
+          }
+        />
+        <div className="home-grid home-grid--3">
+          {SERVICES.items.map((service) => (
+            <button
+              key={service.title}
+              type="button"
+              className={`home-card home-card--link home-service${service.mobile === false ? ` ${NARROW_HIDDEN}` : ''}`}
+              onClick={onPending}>
+              <span className="home-card__body">
+                <IconTile icon={service.icon} tone={service.tone} />
+                <span className="home-card__eyebrow">{service.category}</span>
+                <span className="home-card__title">
+                  <Copy long={service.title} short={service.short} />
+                </span>
+                <span className={`home-card__text ${NARROW_HIDDEN}`}>{service.text}</span>
+              </span>
+              <span className="home-card__action">
+                <Copy long={SERVICES.action} short={SERVICES.actionShort} />
+                <ArrowIcon size={18} />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HealthCheckSection({ onPending }) {
+  return (
+    <section id={SECTION_IDS.healthCheck} tabIndex={-1} className="home-section home-section--muted home-section--tight" aria-labelledby="home-check-title">
+      <div className="home-container">
+        <div className="home-navy-card home-check">
+          <div className="home-check__copy">
+            <span className="home-badge">
+              <Icon name="timer" size={16} />
+              {HEALTH_CHECK.badge}
+            </span>
+            <h2 id="home-check-title" className="home-check__title">{HEALTH_CHECK.title}</h2>
+            <p className="home-check__text">{HEALTH_CHECK.text}</p>
+            <button type="button" className="home-btn home-btn--accent home-btn--lg home-check__action" onClick={onPending}>
+              {HEALTH_CHECK.action}
+              <ArrowIcon />
+            </button>
+          </div>
+          <div className="home-check__image">
+            <img src={healthCheckImage} alt={HEALTH_CHECK.imageAlt} width={960} height={536} loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function WhySection({ goToSection }) {
+  return (
+    <section id={SECTION_IDS.why} tabIndex={-1} className="home-section" aria-labelledby="home-why-title">
+      <div className="home-container home-stack">
+        <SectionHeading
+          title={<span id="home-why-title">{WHY.title}</span>}
+          text={<Copy long={WHY.text} short={WHY.textShort} />}
+          action={
+            <a href={`#${SECTION_IDS.about}`} className="home-more home-only-narrow-flex" onClick={goToSection(SECTION_IDS.about)}>
+              {WHY.more}
+              <ArrowIcon size={18} />
+            </a>
+          }
+        />
+        <div className="home-grid home-grid--3">
+          {WHY.items.map((item) => (
+            <article
+              key={item.title}
+              className={`home-card home-card--muted${item.wide ? ' home-card--wide' : ''}${item.mobile === false ? ` ${NARROW_HIDDEN}` : ''}`}>
+              <IconTile icon={item.icon} tone={item.tone} variant="plain" />
+              <h3 className="home-card__title">
+                <Copy long={item.title} short={item.short} />
+              </h3>
+              <p className="home-card__text">
+                <Copy long={item.text} short={item.shortText} />
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function StepsSection({ goToSection }) {
+  return (
+    <section id={SECTION_IDS.steps} tabIndex={-1} className="home-section home-section--muted home-section--bordered" aria-labelledby="home-steps-title">
+      <div className="home-container home-stack">
+        <SectionHeading
+          title={<span id="home-steps-title"><Copy long={STEPS.title} short={STEPS.titleShort} /></span>}
+          text={<Copy long={STEPS.text} short={STEPS.textShort} />}
+          action={
+            <a href={`#${SECTION_IDS.healthCheck}`} className="home-more home-more--light home-only-narrow-flex" onClick={goToSection(SECTION_IDS.healthCheck)}>
+              {STEPS.more}
+              <ArrowIcon size={18} />
+            </a>
+          }
+        />
+        <ol className="home-grid home-grid--4 home-steps">
+          {STEPS.items.map((step, index) => (
+            <li key={step.title} className="home-card">
+              <span className={`home-step__number${index % 2 ? ' is-orange' : ''}`} aria-hidden="true">{index + 1}</span>
+              <h3 className="home-card__title">
+                <Copy long={step.title} short={step.short} />
+              </h3>
+              <p className="home-card__text">
+                <Copy long={step.text} short={step.shortText} />
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export function AboutSection({ onPending }) {
+  return (
+    <section id={SECTION_IDS.about} tabIndex={-1} className="home-section" aria-labelledby="home-about-title">
+      <div className="home-container">
+        <div className="home-about">
+          <div className="home-about__copy">
+            <span className="home-card__eyebrow">{ABOUT.eyebrow}</span>
+            <h2 id="home-about-title" className="home-heading__title">{ABOUT.title}</h2>
+            <p className="home-about__text">{ABOUT.text}</p>
+            <button type="button" className="home-btn home-btn--navy" onClick={onPending}>
+              {ABOUT.action}
+              <ArrowIcon size={18} />
+            </button>
+          </div>
+          <ul className="home-about__points">
+            {ABOUT.points.map((point) => (
+              <li key={point.label}>
+                <IconTile icon={point.icon} tone={point.tone} />
+                <span>{point.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function PricingSection({ onPending }) {
+  return (
+    <section id={SECTION_IDS.pricing} tabIndex={-1} className="home-section home-section--muted home-section--top-border" aria-labelledby="home-pricing-title">
+      <div className="home-container home-stack">
+        <SectionHeading
+          title={<span id="home-pricing-title">{PRICING.title}</span>}
+          text={<Copy long={PRICING.text} short={PRICING.textShort} />}
+          action={
+            <button type="button" className="home-btn home-btn--accent home-pricing__more" onClick={onPending}>
+              <Copy long={PRICING.more} short={PRICING.moreShort} />
+              <ArrowIcon size={18} />
+            </button>
+          }
+        />
+        <div className="home-grid home-grid--3 home-pricing">
+          {PRICING.items.map((item) => (
+            <article key={item.title} className={`home-card home-price${item.mobile === false ? ` ${NARROW_HIDDEN}` : ''}`}>
+              <div className="home-price__body">
+                <span className="home-card__eyebrow">{item.category}</span>
+                <h3 className="home-card__title">
+                  <Copy long={item.title} short={item.short} />
+                </h3>
+                <p className="home-card__text">
+                  <Copy long={item.text} short={item.shortText} />
+                </p>
+              </div>
+              <div className="home-price__foot">
+                <span>{PRICING.from}</span>
+                <strong>
+                  <Copy long={item.price} short={item.priceShort} />
+                </strong>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="home-note">{PRICING.note}</p>
+      </div>
+    </section>
+  );
+}
+
+export function ContactSection({ onPending }) {
+  return (
+    <section id={SECTION_IDS.contact} tabIndex={-1} className="home-section" aria-labelledby="home-contact-title">
+      <div className="home-container">
+        <div className="home-navy-card home-cta">
+          <h2 id="home-contact-title" className="home-cta__title">{CONTACT_CTA.title}</h2>
+          <p className="home-cta__text">{CONTACT_CTA.text}</p>
+          <div className="home-cta__actions">
+            <button type="button" className="home-btn home-btn--accent home-btn--lg" onClick={onPending}>
+              {CONTACT_CTA.primary}
+              <Icon name="calendar_month" size={20} />
+            </button>
+            <button type="button" className="home-btn home-btn--glass home-btn--lg" onClick={onPending}>
+              {CONTACT_CTA.secondary}
+              <Icon name="headset_mic" size={20} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

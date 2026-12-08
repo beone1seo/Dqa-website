@@ -13,6 +13,18 @@ function safeUrl(url) {
   }
 }
 
+/**
+ * Page opened by a click. Inbox notifications carry their id (never a URL): the site's
+ * /notifications page resolves it (marks it read, then opens its destination through the site's
+ * own route mapping). Older payloads with an in-site url are still honoured.
+ */
+function targetOf(data) {
+  if (data && typeof data.notificationId === 'string' && /^[a-f0-9]{24}$/i.test(data.notificationId)) {
+    return safeUrl('/notifications?open=' + data.notificationId);
+  }
+  return safeUrl(data && data.url);
+}
+
 self.addEventListener('push', (event) => {
   let message;
   try {
@@ -28,7 +40,9 @@ self.addEventListener('push', (event) => {
       badge: '/favicon.png',
       lang: 'ar',
       dir: 'rtl',
-      data: { url: safeUrl(message.url) },
+      // Same notification shown twice (retried delivery) replaces itself instead of stacking.
+      ...(typeof message.notificationId === 'string' && { tag: 'dqa-' + message.notificationId }),
+      data: { url: targetOf(message) },
     }),
   );
 });
@@ -42,7 +56,9 @@ self.addEventListener('notificationclick', (event) => {
       const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
       if (existing) {
         await existing.focus();
-        if ('navigate' in existing) await existing.navigate(url);
+        // The open SPA changes route itself (no reload); see useServiceWorkerNavigation.
+        const target = new URL(url);
+        existing.postMessage({ type: 'dqa:navigate', path: target.pathname + target.search });
         return;
       }
       await self.clients.openWindow(url);

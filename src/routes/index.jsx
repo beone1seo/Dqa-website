@@ -1,0 +1,61 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+
+import { useAuth } from '../context/auth/auth-context.js';
+import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
+import HomePage from '../pages/home/HomePage.jsx';
+import LegalDocumentModal from '../pages/legal/LegalDocumentModal.jsx';
+import LegalDocumentPage from '../pages/legal/LegalDocumentPage.jsx';
+import LoginPage from '../pages/login/LoginPage.jsx';
+import NotificationsPage from '../pages/notifications/NotificationsPage.jsx';
+import RegisterPage from '../pages/register/RegisterPage.jsx';
+import ResetPasswordPage from '../pages/reset-password/ResetPasswordPage.jsx';
+import ResetSuccessPage from '../pages/reset-success/ResetSuccessPage.jsx';
+import VerifyEmailPage from '../pages/verify-email/VerifyEmailPage.jsx';
+import VerifyResetOtpPage from '../pages/verify-reset-otp/VerifyResetOtpPage.jsx';
+import { SignedInOnly, SignedOutOnly } from './guards.jsx';
+import { legalBackgroundLocation } from './legalNavigation.js';
+import { ROUTES } from './routeConfig.js';
+import { useServiceWorkerNavigation } from './useServiceWorkerNavigation.js';
+
+/**
+ * Website routes. When a legal document is opened from Register, the main route table keeps
+ * rendering the Register page (the "background location") and the document is rendered on top of
+ * it as a modal, so the form is never unmounted. See routes/legalNavigation.js.
+ */
+export default function AppRoutes() {
+  const location = useLocation();
+  const { status } = useAuth();
+  useServiceWorkerNavigation();
+  if (status === 'loading') return <div className="app-loading" aria-busy="true" />;
+
+  const background = legalBackgroundLocation(location);
+
+  return (
+    <>
+      <Routes location={background ?? location}>
+        {/* Public landing page: the first page every visitor sees (signed out, guest or signed in). */}
+        <Route path={ROUTES.home} element={<HomePage />} />
+        <Route path={ROUTES.login} element={<SignedOutOnly><LoginPage /></SignedOutOnly>} />
+        <Route path={ROUTES.register} element={<SignedOutOnly><RegisterPage /></SignedOutOnly>} />
+        <Route path={ROUTES.verifyEmail} element={<SignedOutOnly><VerifyEmailPage /></SignedOutOnly>} />
+        <Route path={ROUTES.forgotPassword} element={<SignedOutOnly><ForgotPasswordPage /></SignedOutOnly>} />
+        <Route path={ROUTES.verifyResetOtp} element={<SignedOutOnly><VerifyResetOtpPage /></SignedOutOnly>} />
+        <Route path={ROUTES.resetPassword} element={<SignedOutOnly><ResetPasswordPage /></SignedOutOnly>} />
+        <Route path={ROUTES.resetSuccess} element={<ResetSuccessPage />} />
+        {/* Legal documents: public for everyone (guests, signed in, signed out). */}
+        <Route path={ROUTES.terms} element={<LegalDocumentPage documentId="terms" />} />
+        <Route path={ROUTES.privacy} element={<LegalDocumentPage documentId="privacy" />} />
+        {/* Notification inbox and push deep links (signed in; others log in first, then return). */}
+        <Route path={ROUTES.notifications} element={<SignedInOnly><NotificationsPage /></SignedInOnly>} />
+        <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
+      </Routes>
+
+      {background && (
+        <Routes>
+          <Route path={ROUTES.terms} element={<LegalDocumentModal documentId="terms" />} />
+          <Route path={ROUTES.privacy} element={<LegalDocumentModal documentId="privacy" />} />
+        </Routes>
+      )}
+    </>
+  );
+}

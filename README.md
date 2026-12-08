@@ -86,24 +86,48 @@ blocked by ESLint outside that folder. See [`docs/inputs.md`](docs/inputs.md).
 ## Project structure
 
 ```
-public/sw.js            service worker (Web Push)
+public/sw.js              service worker (Web Push)
 src/
-  api/                  Axios client (cookies, refresh, normalized Arabic errors)
-  components/ui/        shared UI and input components
-  design-system/        tokens, fonts, icon component
-  features/auth/        auth state, schemas, form hooks, screens' components
-  features/notifications/ Web Push provider, prompt and settings
-  pages/                route pages
-  styles/               global styles (auth, inputs, notifications)
+  api/                    the only place that talks to the backend
+    client.js, config.js  Axios instance (cookies, refresh-and-retry, normalized Arabic errors)
+    auth/                 one module per operation: register, login, logout, session,
+                          emailVerification, passwordRecovery, changePassword (+ index: authApi)
+    notifications/        web push key and subscriptions (+ index: notificationsApi)
+  context/                global state: auth/ (session, verification, recovery), notifications/
+                          (Web Push state, browser plumbing)
+  components/ui/          input system and buttons (see docs/inputs.md)
+  components/shared/      components used by several pages (BrandLockup, LegalLinks, AuthBits,
+                          OtpVerificationView, PasswordStrengthMeter)
+  layouts/                AuthLayout (auth pages), SiteLayout (public content pages)
+  routes/                 index.jsx (route table), routeConfig.js (every URL), guards.jsx,
+                          legalNavigation.js (legal modal vs page, back behavior)
+  pages/<page>/           Page.jsx (UI) + use<Page>.js (feature logic) + components/ (page-only)
+  hooks/                  hooks shared by several pages (useAuthForm, useOtpVerification, ...)
+  utils/                  validation rules (mirror of the backend), form schemas, API error mapping
+  content/legal/          legal documents text + versions (shared with the mobile app)
+  design-system/          tokens, fonts, icon component
+  styles/                 global styles (auth, inputs, legal, notifications)
 ```
+
+Pages never call Axios directly: they use their feature hook, which goes through the auth context
+or `src/api`.
 
 ## Legal documents
 
-`/terms` (الشروط والأحكام) and `/privacy` (سياسة الخصوصية) are public pages, linked from the
-footers of the auth pages and the home page and from the registration consent checkbox (in a new
-tab, so the form is kept). Their text and versions come from
-`src/features/legal/legal-documents.json`, a byte-identical copy of the mobile app's file: edit
-both together. Registration sends
+`/terms` (الشروط والأحكام) and `/privacy` (سياسة الخصوصية) always open inside the app (React
+Router, no new tab, no reload):
+
+- **From Register** (consent checkbox or the page footer): an in-app modal dialog over the Register
+  page. The URL changes to `/terms` or `/privacy`, but Register stays mounted underneath
+  (React Router background location), so closing the modal (close button, Escape, backdrop,
+  browser Back) returns to the exact form state. A refresh keeps the modal over Register.
+- **From anywhere else** (footers, direct visit, bookmark): a full page. Its back action returns to
+  the previous in-app screen, or Home when there is none.
+
+See `src/routes/legalNavigation.js`. The text and versions come from
+`src/content/legal/legal-documents.json`, a byte-identical copy of the mobile app's file: edit
+both together. The page framing (headings, introductions, contents list, related document) is in
+`src/pages/legal/legalPageContent.js`. Registration sends
 `legalConsent: { accepted: true, termsVersion, privacyVersion }` with those versions; the backend
 refuses any version other than the ones in force (`DQA-Backend/src/modules/legal/legal-documents.ts`).
 When a document changes, bump its version in all three places.
