@@ -32,7 +32,7 @@ export function filterServices(services, query) {
 }
 
 /**
- * Resolves a slug path (['company-formation', 'licenses-registers']) to the chain of nodes from the
+ * Resolves a slug path (e.g. ['<service-slug>', '<sub-service-slug>']) to the chain of nodes from the
  * main service down. Returns null when any slug is unknown (stale or mistyped link).
  * @param {import('./types.js').ServiceNode[]} tree
  * @param {string[]} path

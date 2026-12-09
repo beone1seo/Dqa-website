@@ -7,8 +7,14 @@
  * @property {string} listTitle
  * @property {string} category
  * @property {string} description
+ * @property {string} subtitle
  * @property {string} icon
  * @property {string} imageUrl
+ * @property {'icon' | 'image'} visualType  `image` only when an image is set
+ * @property {string} heroImageUrl  header image of the service page
+ * @property {string} pageTitle
+ * @property {string} pageDescription
+ * @property {{ title: string, description: string, ogImageUrl: string }} [seo]  website only
  * @property {string} subServicesHeading
  * @property {string} intro
  * @property {string} bookingAction

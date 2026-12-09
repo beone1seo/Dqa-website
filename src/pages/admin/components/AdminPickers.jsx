@@ -69,7 +69,7 @@ export function IconPicker({ label = 'الأيقونة', value, onChange, error 
 }
 
 // ---------------------------------------------------------------- image
-export function ImageField({ label = 'الصورة (اختياري)', value, onChange, error }) {
+export function ImageField({ label = 'الصورة (اختياري)', value, onChange, error, hint = 'PNG أو JPG أو WebP حتى 2 ميجابايت، أو رابط https.', wide = false }) {
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
@@ -99,9 +99,9 @@ export function ImageField({ label = 'الصورة (اختياري)', value, onC
   };
 
   return (
-    <Field label={label} error={uploadError || error} hint="PNG أو JPG أو WebP حتى 2 ميجابايت، أو رابط https.">
+    <Field label={label} error={uploadError || error} hint={hint}>
       <div className="adm-image">
-        <div className="adm-image__preview">{preview ? <img src={preview} alt="" /> : <Icon name="image" size={28} />}</div>
+        <div className={`adm-image__preview${wide ? ' adm-image__preview--wide' : ''}`}>{preview ? <img src={preview} alt="" /> : <Icon name="image" size={28} />}</div>
         <div className="adm-image__controls">
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(event) => void upload(event.target.files?.[0])} />
           <div className="adm-row">

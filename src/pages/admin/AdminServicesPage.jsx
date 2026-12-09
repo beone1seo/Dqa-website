@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { invalidateCatalog } from '../../features/catalog/catalog-store.js';
-import { normalizeArabic } from '../../features/catalog/catalog-utils.js';
+import { assetUrl, normalizeArabic } from '../../features/catalog/catalog-utils.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { Button, Chip, EmptyState, ErrorState, IconButton, LoadingState, useToast } from './components/AdminUi.jsx';
 import { DeleteServiceDialog, ServiceFormDialog } from './components/ServiceDialogs.jsx';
@@ -139,9 +139,13 @@ export default function AdminServicesPage() {
                   disabled={kids.length === 0}>
                   {kids.length ? <Icon name={open ? 'expand_more' : 'chevron_right'} size={20} /> : <span className="adm-node__dot" aria-hidden="true" />}
                 </button>
-                <span className="adm-node__icon" aria-hidden="true">
-                  <Icon name={service.icon} size={20} />
-                </span>
+                {service.visualType === 'image' && service.imageUrl ? (
+                  <img className="adm-node__thumb" src={assetUrl(service.imageUrl)} alt="" />
+                ) : (
+                  <span className="adm-node__icon" aria-hidden="true">
+                    <Icon name={service.icon} size={20} />
+                  </span>
+                )}
                 <div className="adm-node__copy">
                   <span className="adm-node__title">{service.title}</span>
                   <span className="adm-node__meta">

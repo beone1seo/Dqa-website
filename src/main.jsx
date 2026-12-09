@@ -11,6 +11,7 @@ import './styles/inputs.css';
 import './styles/legal.css';
 import './styles/notifications.css';
 import './styles/services.css';
+import './styles/service-detail.css';
 import './styles/admin.css';
 import { AuthProvider } from './context/auth/AuthProvider.jsx';
 import { InboxProvider } from './context/inbox/InboxProvider.jsx';

@@ -6,6 +6,7 @@ import { Icon } from '../../../design-system/Icon.jsx';
 import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
 import { ROUTES } from '../../../routes/routeConfig.js';
+import { ServiceVisual, usesImage } from '../../services/ServiceBits.jsx';
 import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
 import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
 
@@ -82,14 +83,18 @@ export function ServicesSection() {
     body = (
       <div className="home-grid home-grid--3">
         {services.map((service, index) => (
-          <Link
-            key={service.slug}
-            to={servicePath([service.slug])}
-            className={`home-card home-card--link home-service${index >= 4 ? ` ${NARROW_HIDDEN}` : ''}`}>
+          <Link key={service.slug} to={servicePath([service.slug])} className="home-card home-card--link home-service">
             <span className="home-card__body">
-              <IconTile icon={service.icon || 'folder_open'} tone={index % 2 ? 'navy' : 'orange'} />
+              {usesImage(service) ? (
+                <span className="home-service__image" aria-hidden="true">
+                  <ServiceVisual node={service} />
+                </span>
+              ) : (
+                <IconTile icon={service.icon || 'folder_open'} tone={index % 2 ? 'navy' : 'orange'} />
+              )}
               {service.category ? <span className="home-card__eyebrow">{service.category}</span> : null}
               <span className="home-card__title">{service.title}</span>
+              {service.subtitle ? <span className="home-card__subtitle">{service.subtitle}</span> : null}
               {service.description ? <span className={`home-card__text ${NARROW_HIDDEN}`}>{service.description}</span> : null}
             </span>
             <span className="home-card__action">

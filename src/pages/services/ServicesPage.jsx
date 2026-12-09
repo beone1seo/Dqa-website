@@ -6,7 +6,28 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { filterServices, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
-import { CatalogEmpty, CatalogError, CatalogLoading, SubServiceCard } from './ServiceBits.jsx';
+import { CatalogEmpty, CatalogError, CatalogLoading, ServiceVisual, SubServiceCard, usesImage } from './ServiceBits.jsx';
+
+/** Sub-services of an expanded service, nested to any depth (each level indented under its parent). */
+function NestedRows({ nodes, path }) {
+  return (
+    <div className="svc-acc__rows">
+      {nodes.map((child) => {
+        const childPath = [...path, child.slug];
+        return (
+          <div key={child.slug} className="svc-acc__row">
+            <SubServiceCard node={child} to={servicePath(childPath)} compact />
+            {child.children.length ? (
+              <div className="svc-acc__nested">
+                <NestedRows nodes={child.children} path={childPath} />
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 /**
  * "جميع الخدمات" (website version of references 12 collapsed / 13 expanded): searchable list of
@@ -41,12 +62,13 @@ export default function ServicesPage() {
                 aria-expanded={hasChildren ? open : undefined}
                 aria-controls={hasChildren ? panelId : undefined}
                 onClick={() => setExpanded(open ? null : service.slug)}>
-                <span className="svc-acc__icon" aria-hidden="true">
-                  <Icon name={service.icon || 'folder_open'} size={22} />
+                <span className={`svc-acc__icon${usesImage(service) ? ' svc-acc__icon--image' : ''}`} aria-hidden="true">
+                  <ServiceVisual node={service} size={22} />
                 </span>
                 <span className="svc-acc__copy">
                   {service.category ? <span className="svc-acc__category">{service.category}</span> : null}
                   <span className="svc-acc__title">{service.title}</span>
+                  {service.subtitle ? <span className="svc-acc__subtitle">{service.subtitle}</span> : null}
                   {service.description ? <span className="svc-acc__text">{service.description}</span> : null}
                 </span>
                 <span className="svc-acc__toggle" aria-hidden="true">
@@ -58,11 +80,7 @@ export default function ServicesPage() {
                   {hasChildren ? (
                     <>
                       <p className="svc-acc__panel-heading">{service.subServicesHeading || 'الخدمات الفرعية:'}</p>
-                      <div className="svc-acc__rows">
-                        {service.children.map((child) => (
-                          <SubServiceCard key={child.slug} node={child} to={servicePath([service.slug, child.slug])} compact />
-                        ))}
-                      </div>
+                      <NestedRows nodes={service.children} path={[service.slug]} />
                     </>
                   ) : null}
                   <Link className="svc-acc__open" to={servicePath([service.slug])}>
@@ -80,6 +98,7 @@ export default function ServicesPage() {
 
   return (
     <SiteLayout>
+      <title>جميع الخدمات | دقة للحلول المالية والمراجعة</title>
       <div className="svc-page">
         <div className="svc-container svc-stack">
           <header className="svc-heading">
