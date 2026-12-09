@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { Icon } from '../../design-system/Icon.jsx';
 import { LEGAL_DOCUMENTS, otherLegalDocument } from '../../content/legal/index.js';
+import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { useLegalBack, useLegalLinkProps } from '../../routes/legalNavigation.js';
 import { ROUTES } from '../../routes/routeConfig.js';
@@ -23,6 +24,7 @@ import { useActiveSection } from './useActiveSection.js';
 export default function LegalDocumentPage({ documentId }) {
   const doc = LEGAL_DOCUMENTS[documentId];
   const page = LEGAL_PAGE_CONTENT[documentId];
+  useSeoOverride({ title: doc.title });
   const otherId = otherLegalDocument(documentId);
   const legalLink = useLegalLinkProps();
   const { label: backLabel, back } = useLegalBack();
@@ -37,7 +39,6 @@ export default function LegalDocumentPage({ documentId }) {
           <span>{backLabel}</span>
         </button>
       }>
-      <title>{`${doc.title} | دقة للحلول المالية والمراجعة`}</title>
 
       <section className="legal-hero" aria-labelledby={`${documentId}-heading`}>
         <div className="legal-hero__inner">

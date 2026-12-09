@@ -6,16 +6,14 @@ import { ROUTES } from './routeConfig.js';
 
 /**
  * Auth pages: only while signed out. A signed-in user is sent to the page that asked for the
- * login (e.g. a notification deep link), or Home. Admins (role from the backend session) go to
- * the Admin Dashboard instead of Home, the same destination as useLogin picks after signing in.
+ * login (e.g. a notification deep link), or Home, the same destination as useLogin picks after
+ * signing in. Admins see the public website there with the Dashboard sidebar (AdminDock).
  */
 export function SignedOutOnly({ children }) {
-  const { status, user } = useAuth();
+  const { status } = useAuth();
   const location = useLocation();
   if (status !== 'authenticated') return children;
-  const returnTo = returnPathOf(location);
-  const destination = user?.role === 'admin' && returnTo === ROUTES.home ? ROUTES.admin : returnTo;
-  return <Navigate to={destination} replace />;
+  return <Navigate to={returnPathOf(location)} replace />;
 }
 
 /**

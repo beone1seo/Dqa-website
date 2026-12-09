@@ -25,7 +25,15 @@ export function HomeFooter({ home }) {
         </div>
         <nav className="home-footer__col" aria-labelledby="home-footer-quick">
           <h3 id="home-footer-quick">{FOOTER.quickLinks}</h3>
-          {NAV_ITEMS.filter((item) => item.id !== SECTION_IDS.top && item.id !== SECTION_IDS.contact).map((item) => sectionLink(item.id, item.label))}
+          {NAV_ITEMS.filter((item) => item.id !== SECTION_IDS.top && item.id !== SECTION_IDS.contact).map((item) =>
+            item.route ? (
+              <Link key={item.label} to={item.route}>
+                {item.label}
+              </Link>
+            ) : (
+              sectionLink(item.id, item.label)
+            ),
+          )}
         </nav>
         <nav className="home-footer__col home-hide-narrow" aria-labelledby="home-footer-services">
           <h3 id="home-footer-services">{FOOTER.services}</h3>

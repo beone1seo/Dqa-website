@@ -1,8 +1,12 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../context/auth/auth-context.js';
+import { AdminDock } from '../layouts/AdminDock.jsx';
+import { SeoProvider } from '../features/seo/SeoManager.jsx';
 import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
+import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
+import AdminSeoPage from '../pages/admin/AdminSeoPage.jsx';
 import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
 import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
 import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
@@ -38,7 +42,7 @@ export default function AppRoutes() {
   const background = legalBackgroundLocation(location);
 
   return (
-    <>
+    <SeoProvider>
       <Routes location={background ?? location}>
         {/* Public landing page: the first page every visitor sees (signed out, guest or signed in). */}
         <Route path={ROUTES.home} element={<HomePage />} />
@@ -63,8 +67,13 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminServices} element={<AdminOnly><AdminServicesPage /></AdminOnly>} />
         <Route path={ROUTES.adminHealthCheck} element={<AdminOnly><AdminHealthCheckPage /></AdminOnly>} />
         <Route path={ROUTES.adminUsers} element={<AdminOnly><AdminUsersPage /></AdminOnly>} />
+        <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
+        <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
         <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
       </Routes>
+
+      {/* Signed-in admins: Dashboard navigation over the public website (none on the Dashboard pages). */}
+      <AdminDock />
 
       {background && (
         <Routes>
@@ -72,6 +81,6 @@ export default function AppRoutes() {
           <Route path={ROUTES.privacy} element={<LegalDocumentModal documentId="privacy" />} />
         </Routes>
       )}
-    </>
+    </SeoProvider>
   );
 }

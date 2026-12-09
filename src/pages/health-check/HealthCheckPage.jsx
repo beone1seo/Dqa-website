@@ -6,22 +6,25 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { useHealthCheckFlow } from '../../features/catalog/catalog-store.js';
 import { emergencyHref, servicePath } from '../../features/catalog/catalog-utils.js';
 import { progressOf } from '../../features/catalog/health-check-flow.js';
+import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError, CatalogLoading } from '../services/ServiceBits.jsx';
 import { CONTACT_LINK } from '../services/ServiceDetailPage.jsx';
 
 /**
- * Quick health check (website version of references 14 / 16). Questions, answers and where each
- * answer leads all come from the backend (configured in the Admin Dashboard):
+ * Quick health check. Layout from the references "فحص سريع علي ويب سايت" (desktop, 768px and up)
+ * and dqa_web_quick_health_check_mobile.html (below 768px): breadcrumb, navy intro banner with the
+ * illustration, progress bar, the question and its answer cards, the emergency panel.
+ * Questions, answers and where each answer leads all come from the backend (Admin Dashboard):
  *  - service:   opens that service / sub-service page;
  *  - question:  shows the next question (the visitor can step back);
- *  - emergency: shows the emergency card with its configured text and button action.
+ *  - emergency: opens the emergency panel with its configured text and button action.
  */
 export default function HealthCheckPage() {
   const { data: flow, loading, error, retry } = useHealthCheckFlow();
   const navigate = useNavigate();
-  /** Answered question ids (for "back") and the chosen option per question. */
+  /** Answered question ids (for "back") and the chosen option of the current question. */
   const [history, setHistory] = useState([]);
   const [currentId, setCurrentId] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -29,11 +32,12 @@ export default function HealthCheckPage() {
 
   const activeId = currentId ?? flow?.startQuestionId ?? null;
   const question = useMemo(() => flow?.questions.find((q) => q.id === activeId) ?? null, [flow, activeId]);
+  const ready = Boolean(flow?.available && question);
 
   const choose = (option) => {
-    setSelected(option.id);
     const { action } = option;
     if (action.type === 'service') {
+      setSelected(option.id);
       navigate(servicePath(action.path));
     } else if (action.type === 'question') {
       setHistory((h) => [...h, activeId]);
@@ -41,7 +45,10 @@ export default function HealthCheckPage() {
       setSelected(null);
       setEmergency(false);
     } else if (action.type === 'emergency') {
-      setEmergency(true);
+      // The emergency answer opens / closes its panel (reference: expandable card).
+      const opening = !(emergency && selected === option.id);
+      setSelected(opening ? option.id : null);
+      setEmergency(opening);
     }
   };
 
@@ -53,11 +60,20 @@ export default function HealthCheckPage() {
     setEmergency(false);
   };
 
-  let content;
-  if (loading && !flow) content = <CatalogLoading label="جارٍ تحميل الفحص السريع…" />;
-  else if (error && !flow) content = <CatalogError error={error} onRetry={retry} />;
-  else if (!flow?.available || !question) {
-    content = (
+  const pageTitle = flow?.title || 'الفحص السريع';
+  useSeoOverride({ title: pageTitle });
+  const step = !ready
+    ? null
+    : emergency
+      ? { label: flow.emergency.stepLabel || 'حالة عاجلة', caption: flow.emergency.stepCaption }
+      : { label: question.stepLabel || `الخطوة ${history.length + 1}`, caption: question.stepCaption };
+  const progress = ready ? progressOf(flow, history, activeId, emergency) : 0;
+
+  let body;
+  if (loading && !flow) body = <CatalogLoading label="جارٍ تحميل الفحص السريع…" />;
+  else if (error && !flow) body = <CatalogError error={error} onRetry={retry} />;
+  else if (!ready) {
+    body = (
       <CatalogEmpty
         title="الفحص السريع غير متاح حالياً"
         text="يمكنك تصفح الخدمات مباشرة أو التواصل مع مكتب دقة."
@@ -69,102 +85,53 @@ export default function HealthCheckPage() {
       />
     );
   } else {
-    const step = emergency
-      ? { label: flow.emergency.stepLabel || 'حالة عاجلة', caption: flow.emergency.stepCaption }
-      : { label: question.stepLabel || `الخطوة ${history.length + 1}`, caption: question.stepCaption };
-    const progress = progressOf(flow, history, activeId, emergency);
-    const e = flow.emergency;
-    const href = emergencyHref(e.action);
-
-    content = (
+    body = (
       <>
-        <div className="hc-progress" aria-label={`${step.label}${step.caption ? `، ${step.caption}` : ''}`}>
-          <div className="hc-progress__row">
-            <span className="hc-progress__label">{step.label}</span>
-            {step.caption ? <span className="hc-progress__caption">{step.caption}</span> : null}
-          </div>
-          <div className="hc-progress__track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-            <span className="hc-progress__fill" style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
+        <Progress step={step} progress={progress} className="hq-only-desktop" />
+
+        <div className="hq-question__heading">
+          <h2 id="hq-question-title" className="hq-question__title">{question.text}</h2>
+          {question.hint ? <p className="hq-question__hint">{question.hint}</p> : null}
         </div>
 
-        {!emergency && history.length === 0 && (flow.heroTitle || flow.heroText) ? (
-          <section className="hc-intro">
-            <div className="hc-intro__copy">
-              {flow.badge ? (
-                <span className="svc-badge">
-                  <Icon name="timer" size={14} />
-                  {flow.badge}
-                </span>
-              ) : null}
-              {flow.heroTitle ? <h2 className="hc-intro__title">{flow.heroTitle}</h2> : null}
-              {flow.heroText ? <p className="hc-intro__text">{flow.heroText}</p> : null}
-            </div>
-            <div className="hc-intro__art">
-              <img src={healthCheckImage} alt="" />
-            </div>
-          </section>
-        ) : null}
-
-        <section className="hc-question" aria-labelledby="hc-question-title">
-          <div className="hc-question__heading">
-            <h2 id="hc-question-title" className="hc-question__title">{question.text}</h2>
-            {question.hint ? <p className="hc-question__hint">{question.hint}</p> : null}
-          </div>
-          <div className="hc-options" role="radiogroup" aria-labelledby="hc-question-title">
-            {question.options.map((option) => {
-              const state = selected === null ? 'idle' : option.id === selected ? 'selected' : 'dimmed';
-              return (
+        <div className="hq-options" role="list" aria-labelledby="hq-question-title">
+          {question.options.map((option) => {
+            const isEmergency = option.action.type === 'emergency';
+            const isSelected = selected === option.id;
+            return (
+              <div key={option.id} role="listitem">
                 <button
-                  key={option.id}
                   type="button"
-                  role="radio"
-                  aria-checked={state === 'selected'}
-                  className={`hc-option is-${state}`}
+                  className={`hq-option${isSelected ? ' is-selected' : ''}${isEmergency ? ' hq-option--emergency' : ''}`}
+                  aria-expanded={isEmergency ? isSelected : undefined}
+                  aria-controls={isEmergency ? 'hq-emergency' : undefined}
                   onClick={() => choose(option)}>
-                  <span className="hc-option__icon" aria-hidden="true">
+                  <span className="hq-option__icon" aria-hidden="true">
                     <Icon name={option.icon || 'folder_open'} size={20} />
                   </span>
-                  <span className="hc-option__copy">
-                    <span className="hc-option__label">{option.label}</span>
-                    {option.description ? <span className="hc-option__text">{option.description}</span> : null}
+                  <span className="hq-option__copy">
+                    <span className="hq-option__title-row">
+                      <span className="hq-option__label">{option.label}</span>
+                      {isEmergency ? <span className="hq-option__chip">حالة طوارئ</span> : null}
+                    </span>
+                    {option.description ? <span className="hq-option__text">{option.description}</span> : null}
                   </span>
-                  <Icon name={state === 'selected' ? 'check_circle' : 'radio_button_unchecked'} size={22} className="hc-option__radio" />
+                  <span className="hq-option__go" aria-hidden="true">
+                    <Icon name={isEmergency ? 'expand_more' : 'arrow_back'} size={18} className="hq-option__go-icon" />
+                  </span>
                 </button>
-              );
-            })}
-          </div>
-          {history.length > 0 ? (
-            <button type="button" className="hc-back" onClick={back}>
-              <Icon name="arrow_back" size={18} />
-              السؤال السابق
-            </button>
-          ) : null}
-        </section>
-
-        {emergency ? (
-          <section className="hc-emergency" role="alert">
-            <div className="hc-emergency__row">
-              <span className="hc-emergency__icon" aria-hidden="true">
-                <Icon name="support_agent" size={24} />
-              </span>
-              <div className="hc-emergency__copy">
-                {e.eyebrow ? <p className="hc-emergency__eyebrow">{e.eyebrow}</p> : null}
-                {e.text ? <p className="hc-emergency__text">{e.text}</p> : null}
               </div>
-            </div>
-            {href ? (
-              <a className="hc-emergency__cta" href={href} {...(e.action.type !== 'phone' && { target: '_blank', rel: 'noopener noreferrer' })}>
-                <Icon name="call" size={20} />
-                {e.buttonText || 'تواصل مع فريق دقة'}
-              </a>
-            ) : (
-              <Link className="hc-emergency__cta" to={e.action.type === 'service' ? servicePath(e.action.path) : CONTACT_LINK}>
-                <Icon name="call" size={20} />
-                {e.buttonText || 'تواصل مع فريق دقة'}
-              </Link>
-            )}
-          </section>
+            );
+          })}
+        </div>
+
+        {emergency ? <EmergencyPanel emergency={flow.emergency} /> : null}
+
+        {history.length > 0 ? (
+          <button type="button" className="hq-back" onClick={back}>
+            <Icon name="arrow_forward" size={18} className="hq-back__icon" />
+            السؤال السابق
+          </button>
         ) : null}
       </>
     );
@@ -172,14 +139,100 @@ export default function HealthCheckPage() {
 
   return (
     <SiteLayout>
-      <div className="svc-page">
-        <div className="svc-container svc-container--narrow svc-stack">
-          <header className="svc-heading">
-            <h1 className="svc-heading__title">{flow?.title || 'الفحص السريع'}</h1>
-          </header>
-          {content}
-        </div>
+      <div className="svc-page hq-page">
+        <section className="hq-top">
+          <div className="hq-container hq-top__inner">
+            <nav className="hq-crumbs" aria-label="مسار التنقل">
+              <Link to={ROUTES.home}>الرئيسية</Link>
+              <Icon name="chevron_left" size={14} className="hq-crumbs__sep" />
+              <span aria-current="page">{pageTitle}</span>
+            </nav>
+
+            <div className="hq-banner">
+              <span className="hq-banner__glow" aria-hidden="true" />
+              <div className="hq-banner__copy">
+                {flow?.badge ? (
+                  <span className="hq-badge">
+                    <Icon name="timer" size={14} />
+                    {flow.badge}
+                  </span>
+                ) : null}
+                <h1 className="hq-banner__title">{flow?.heroTitle || pageTitle}</h1>
+                {flow?.heroText ? <p className="hq-banner__text">{flow.heroText}</p> : null}
+              </div>
+              <div className="hq-banner__art">
+                <img src={healthCheckImage} alt="" width={960} height={536} />
+              </div>
+            </div>
+
+            {ready ? <Progress step={step} progress={progress} className="hq-only-mobile" /> : null}
+          </div>
+        </section>
+
+        <section className="hq-question" aria-labelledby={ready ? 'hq-question-title' : undefined} aria-busy={loading && !flow}>
+          <div className="hq-container hq-question__inner">{body}</div>
+        </section>
       </div>
     </SiteLayout>
+  );
+}
+
+function Progress({ step, progress, className }) {
+  const percent = Math.round(progress * 100);
+  return (
+    <div className={`hq-progress ${className}`}>
+      <div className="hq-progress__row">
+        <span className="hq-progress__label">
+          <Icon name="bolt" size={16} className="hq-progress__bolt" />
+          {step.label}
+        </span>
+        {step.caption ? <span className="hq-progress__caption">{step.caption}</span> : null}
+      </div>
+      <div
+        className="hq-progress__track"
+        role="progressbar"
+        aria-label={step.label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}>
+        <span className="hq-progress__fill" style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** Emergency panel: configured label, text and button action, plus the office contact. */
+function EmergencyPanel({ emergency: e }) {
+  const href = emergencyHref(e.action);
+  const label = e.buttonText || 'تواصل مع فريق دقة';
+  return (
+    <section id="hq-emergency" className="hq-emergency" role="alert">
+      {e.eyebrow ? (
+        <p className="hq-emergency__eyebrow">
+          <Icon name="emergency" size={20} className="hq-emergency__icon" />
+          {e.eyebrow}
+        </p>
+      ) : null}
+      {e.text ? <p className="hq-emergency__text">{e.text}</p> : null}
+      <div className="hq-emergency__actions">
+        {href ? (
+          <a className="hq-emergency__cta" href={href} {...(e.action.type !== 'phone' && { target: '_blank', rel: 'noopener noreferrer' })}>
+            <Icon name="call" size={20} />
+            {label}
+          </a>
+        ) : (
+          <Link className="hq-emergency__cta" to={e.action.type === 'service' ? servicePath(e.action.path) : CONTACT_LINK}>
+            <Icon name="call" size={20} />
+            {label}
+          </Link>
+        )}
+        {e.action.type !== 'contact' ? (
+          <Link className="hq-emergency__secondary" to={CONTACT_LINK}>
+            <Icon name="support_agent" size={18} />
+            تواصل مع مكتب دقة
+          </Link>
+        ) : null}
+      </div>
+    </section>
   );
 }

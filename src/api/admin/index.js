@@ -38,4 +38,18 @@ export const adminApi = {
   // Users (read-only, no internal ids: a user is addressed by email)
   users: (params) => api.get('/admin/users', { params }),
   userDetails: (email) => api.get('/admin/users/details', { params: { email } }),
+
+  // Notification campaigns (saving never sends; send() queues the confirmed campaign)
+  campaignConfig: () => api.get('/admin/notifications/config'),
+  campaigns: (params) => api.get('/admin/notifications/campaigns', { params }),
+  campaign: (id) => api.get(`/admin/notifications/campaigns/${encodeURIComponent(id)}`),
+  createCampaign: (body) => api.post('/admin/notifications/campaigns', body, json),
+  updateCampaign: (id, body) => api.patch(`/admin/notifications/campaigns/${encodeURIComponent(id)}`, body, json),
+  deleteCampaign: (id) => api.delete(`/admin/notifications/campaigns/${encodeURIComponent(id)}`),
+  sendCampaign: (id, body) => api.post(`/admin/notifications/campaigns/${encodeURIComponent(id)}/send`, body, json),
+
+  // Website SEO per page
+  seoPages: () => api.get('/admin/seo/pages'),
+  saveSeoPage: (key, body) => api.put(`/admin/seo/pages/${encodeURIComponent(key)}`, body, json),
+  resetSeoPage: (key) => api.delete(`/admin/seo/pages/${encodeURIComponent(key)}`),
 };

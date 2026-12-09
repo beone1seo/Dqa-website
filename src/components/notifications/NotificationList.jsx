@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
-import { destinationPath } from '../../routes/notificationDestinations.js';
+import { openDestination } from '../../routes/notificationDestinations.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { fullTime, iconOf, relativeTime } from './notificationFormat.js';
 
@@ -43,7 +43,7 @@ export function NotificationList({ focusId = null, onNavigate, headingId, compac
   const open = async (notification) => {
     if (!notification.read) await inbox.markRead(notification.id);
     onNavigate?.();
-    navigate(destinationPath(notification.destination));
+    openDestination(navigate, notification.destination);
   };
 
   const busyAll = inbox.pending.has('all:read') || inbox.pending.has('all:delete');

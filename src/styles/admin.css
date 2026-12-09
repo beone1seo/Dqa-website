@@ -381,3 +381,59 @@
 .adm-counter { position: absolute; top: 2px; inset-inline-end: 0; font: 600 11.5px/1.5 var(--font-latin); color: var(--adm-slate); }
 .adm-counter.is-over { color: var(--adm-orange-text); }
 .adm-node__thumb { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- shared: counters, fieldsets */
+.adm-counter.is-short { color: var(--adm-slate); }
+.adm-counter.is-good { color: var(--adm-success); }
+.adm-fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.adm-table--compact th, .adm-table--compact td { padding-block: 8px; }
+
+/* ---------------------------------------------------------------- إدارة SEO */
+.adm-seo-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+@media (min-width: 1100px) { .adm-seo-layout { grid-template-columns: 280px minmax(0, 1fr); } }
+.adm-seo-pages { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 1100px) { .adm-seo-pages { position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; } }
+.adm-seo-pages__group { display: flex; flex-direction: column; gap: 6px; }
+.adm-seo-pages__group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.adm-seo-pages__item { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; background: transparent; text-align: start; cursor: pointer; font: inherit; color: inherit; }
+.adm-seo-pages__item:hover { background: var(--adm-bg); }
+.adm-seo-pages__item.is-active { border-color: var(--adm-orange-strong); background: var(--adm-tint-orange); }
+.adm-seo-pages__name { font: 700 14px/1.5 var(--font-arabic); }
+.adm-seo-pages__path { font: 500 12px/1.4 var(--font-latin); color: var(--adm-slate); }
+.adm-social-preview { display: flex; flex-direction: column; gap: 8px; }
+.adm-social-card { border: 1px solid var(--adm-border); border-radius: 12px; overflow: hidden; background: var(--color-white); display: flex; flex-direction: column; }
+.adm-social-card__image { aspect-ratio: 1200 / 630; display: grid; place-items: center; background: var(--adm-bg); color: var(--adm-slate); }
+.adm-social-card__image img { width: 100%; height: 100%; object-fit: cover; }
+.adm-social-card__copy { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; background: #f6f7f9; min-width: 0; }
+.adm-social-card__host { font: 500 11.5px/1.4 var(--font-latin); color: var(--adm-slate); text-transform: lowercase; }
+.adm-social-card__title { font: 700 14px/1.45 var(--font-arabic); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-social-card__desc { font: 400 12.5px/1.5 var(--font-arabic); color: var(--adm-slate); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-social-card--row { flex-direction: row; }
+.adm-social-card--row .adm-social-card__image { aspect-ratio: 1; width: 96px; flex: none; }
+
+/* ---------------------------------------------------------------- إدارة الإشعارات */
+.adm-push-preview { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 16px; background: var(--adm-bg); border: 1px solid var(--adm-border); }
+.adm-push-preview__app { display: inline-flex; align-items: center; gap: 4px; font: 600 12px/1.4 var(--font-arabic); color: var(--adm-slate); }
+.adm-push-preview__title { font: 700 14.5px/1.5 var(--font-arabic); overflow-wrap: anywhere; }
+.adm-push-preview__body { font: 400 13.5px/1.6 var(--font-arabic); color: var(--adm-slate); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-recipient { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--adm-border); border-radius: 12px; background: var(--color-white); }
+.adm-recipient__copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.adm-recipient__name { font: 700 14px/1.5 var(--font-arabic); }
+.adm-recipient__meta { font: 500 12.5px/1.4 var(--font-latin); color: var(--adm-slate); text-align: start; overflow-wrap: anywhere; }
+.adm-combobox { position: relative; }
+.adm-combobox__list { position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 20; list-style: none; margin: 0; padding: 6px; background: var(--color-white); border: 1px solid var(--adm-border); border-radius: 12px; box-shadow: 0 12px 28px rgb(8 26 51 / 0.14); max-height: 300px; overflow-y: auto; }
+.adm-combobox__option { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: start; font: inherit; color: inherit; }
+.adm-combobox__option:hover, .adm-combobox__option:focus-visible { background: var(--adm-bg); }
+.adm-combobox__note { padding: 8px 10px; color: var(--adm-slate); font-size: 13px; }
+.adm-camp-body { margin: 0; white-space: pre-line; line-height: 1.7; overflow-wrap: anywhere; }
+.adm-camp-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: none; padding: 0; text-align: start; cursor: pointer; font: inherit; color: inherit; max-width: 340px; }
+.adm-camp-row__body { color: var(--adm-slate); font-size: 12.5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-camp-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 720px) { .adm-camp-stats { grid-template-columns: repeat(4, 1fr); } }
+.adm-camp-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: var(--adm-bg); border: 1px solid var(--adm-border); }
+.adm-camp-stat__value { font: 800 22px/1.2 var(--font-latin); }
+.adm-camp-stat__label { font: 600 12.5px/1.5 var(--font-arabic); color: var(--adm-slate); }
+.adm-camp-stat__note { font: 400 11px/1.4 var(--font-arabic); color: var(--adm-slate); }
+.adm-camp-stat--success .adm-camp-stat__value { color: var(--adm-success); }
+.adm-camp-stat--navy .adm-camp-stat__value { color: var(--adm-navy); }
+.adm-camp-stat--danger .adm-camp-stat__value { color: var(--adm-danger); }

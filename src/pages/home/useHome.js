@@ -36,11 +36,14 @@ export function useHome() {
   const goToSection = useCallback((id) => (event) => {
     event?.preventDefault();
     setMenuOpen(false);
-    const target = document.getElementById(id);
-    if (!target) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    target.focus({ preventScroll: true });
+    // After the menu drawer has closed (it locks page scrolling and returns focus while open).
+    window.setTimeout(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      target.focus({ preventScroll: true });
+    }, 0);
   }, []);
 
   // Arriving with a section hash (e.g. /#contact from a service's booking button): scroll to it once.

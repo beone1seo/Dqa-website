@@ -35,10 +35,10 @@ export function HeroSection({ goToSection }) {
               {HERO.primary}
               <ArrowIcon />
             </a>
-            <a href={`#${SECTION_IDS.healthCheck}`} className="home-btn home-btn--light home-btn--lg" onClick={goToSection(SECTION_IDS.healthCheck)}>
+            <Link to={ROUTES.healthCheck} className="home-btn home-btn--light home-btn--lg">
               <Icon name="fact_check" size={20} className="home-text-orange" />
               {HERO.secondary}
-            </a>
+            </Link>
           </div>
         </div>
         <div className="home-hero__visual">
@@ -186,19 +186,13 @@ export function WhySection({ goToSection }) {
   );
 }
 
-export function StepsSection({ goToSection }) {
+export function StepsSection() {
   return (
     <section id={SECTION_IDS.steps} tabIndex={-1} className="home-section home-section--muted home-section--bordered" aria-labelledby="home-steps-title">
       <div className="home-container home-stack">
         <SectionHeading
           title={<span id="home-steps-title"><Copy long={STEPS.title} short={STEPS.titleShort} /></span>}
           text={<Copy long={STEPS.text} short={STEPS.textShort} />}
-          action={
-            <a href={`#${SECTION_IDS.healthCheck}`} className="home-more home-more--light home-only-narrow-flex" onClick={goToSection(SECTION_IDS.healthCheck)}>
-              {STEPS.more}
-              <ArrowIcon size={18} />
-            </a>
-          }
         />
         <ol className="home-grid home-grid--4 home-steps">
           {STEPS.items.map((step, index) => (

@@ -1,19 +1,22 @@
 import { Link } from 'react-router-dom';
 
 import { NotificationBell } from '../../../components/notifications/NotificationBell.jsx';
+import { SideDrawer } from '../../../components/shared/SideDrawer.jsx';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { ROUTES } from '../../../routes/routeConfig.js';
 import { NAV_ITEMS, SECTION_IDS } from '../homeContent.js';
 import { HomeLogo } from './HomeBits.jsx';
 
 /**
- * Sticky header of the Home page: logo, section navigation (desktop), session actions and the
- * menu drawer used below 1024px. Session actions follow the real auth state:
+ * Sticky header of the Home page: logo, section navigation (desktop), session actions and, below
+ * 1024px, a centred logo with the menu button on its left that opens a side drawer. Session
+ * actions follow the real auth state:
  *  - signed out / guest: "تسجيل الدخول" (Login page; Register is reachable from it),
  *  - signed in: greeting + "تسجيل الخروج".
+ * Items with a `route` (the quick health check) open their page; the others scroll to a section.
  */
 export function HomeHeader({ home }) {
-  const { signedIn, isAdmin, firstName, menuOpen, toggleMenu, goToSection, signOut } = home;
+  const { signedIn, isAdmin, firstName, menuOpen, toggleMenu, closeMenu, goToSection, signOut } = home;
 
   const sessionAction = signedIn ? (
     <button type="button" className="home-btn home-btn--outline" onClick={signOut}>
@@ -24,6 +27,22 @@ export function HomeHeader({ home }) {
       تسجيل الدخول
     </Link>
   );
+
+  const navLink = (item, className, isActive) =>
+    item.route ? (
+      <Link key={item.id} to={item.route} className={className} onClick={closeMenu}>
+        {item.label}
+      </Link>
+    ) : (
+      <a
+        key={item.id}
+        href={`#${item.id}`}
+        className={`${className}${isActive ? ' is-active' : ''}`}
+        aria-current={isActive ? 'page' : undefined}
+        onClick={goToSection(item.id)}>
+        {item.label}
+      </a>
+    );
 
   return (
     <header className="home-header">
@@ -37,16 +56,7 @@ export function HomeHeader({ home }) {
         </a>
 
         <nav className="home-nav" aria-label="التنقل الرئيسي">
-          {NAV_ITEMS.map((item, index) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`home-nav__link${index === 0 ? ' is-active' : ''}`}
-              aria-current={index === 0 ? 'page' : undefined}
-              onClick={goToSection(item.id)}>
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item, index) => navLink(item, 'home-nav__link', index === 0))}
         </nav>
 
         <div className="home-header__actions">
@@ -62,46 +72,44 @@ export function HomeHeader({ home }) {
             احجز استشارتك
           </a>
           <NotificationBell />
-          <button
-            type="button"
-            className="home-icon-btn home-header__menu"
-            aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            aria-expanded={menuOpen}
-            aria-controls="home-drawer"
-            onClick={toggleMenu}>
-            <Icon name={menuOpen ? 'close' : 'menu'} size={22} />
-          </button>
         </div>
+
+        <button
+          type="button"
+          className="home-icon-btn home-header__menu"
+          aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+          aria-expanded={menuOpen}
+          aria-controls="home-drawer"
+          onClick={toggleMenu}>
+          <Icon name="menu" size={22} />
+        </button>
       </div>
 
-      <div id="home-drawer" className="home-drawer" hidden={!menuOpen}>
-        <nav className="home-container home-drawer__nav" aria-label="قائمة الجوال">
-          {NAV_ITEMS.map((item, index) => (
-            <a key={item.id} href={`#${item.id}`} className={`home-drawer__link${index === 0 ? ' is-active' : ''}`} onClick={goToSection(item.id)}>
-              {item.label}
-            </a>
-          ))}
-          <div className="home-drawer__actions">
-            {isAdmin ? (
-              <Link to={ROUTES.admin} className="home-btn home-btn--navy">
-                لوحة التحكم
-              </Link>
-            ) : null}
-            {signedIn ? (
-              <button type="button" className="home-btn home-btn--outline" onClick={signOut}>
-                تسجيل الخروج
-              </button>
-            ) : (
-              <Link to={ROUTES.login} className="home-btn home-btn--outline">
-                تسجيل الدخول
-              </Link>
-            )}
-            <a href={`#${SECTION_IDS.contact}`} className="home-btn home-btn--accent" onClick={goToSection(SECTION_IDS.contact)}>
-              احجز استشارتك
-            </a>
-          </div>
+      <SideDrawer id="home-drawer" open={menuOpen} onClose={closeMenu} label="القائمة">
+        <nav className="side-drawer__nav" aria-label="قائمة الجوال">
+          {NAV_ITEMS.map((item, index) => navLink(item, 'side-drawer__link', index === 0))}
         </nav>
-      </div>
+        <div className="side-drawer__actions">
+          {isAdmin ? (
+            <Link to={ROUTES.admin} className="home-btn home-btn--navy" onClick={closeMenu}>
+              <Icon name="settings" size={18} />
+              لوحة التحكم
+            </Link>
+          ) : null}
+          {signedIn ? (
+            <button type="button" className="home-btn home-btn--outline" onClick={signOut}>
+              تسجيل الخروج
+            </button>
+          ) : (
+            <Link to={ROUTES.login} className="home-btn home-btn--outline" onClick={closeMenu}>
+              تسجيل الدخول
+            </Link>
+          )}
+          <a href={`#${SECTION_IDS.contact}`} className="home-btn home-btn--accent" onClick={goToSection(SECTION_IDS.contact)}>
+            احجز استشارتك
+          </a>
+        </div>
+      </SideDrawer>
     </header>
   );
 }

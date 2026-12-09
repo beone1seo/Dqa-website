@@ -490,3 +490,19 @@
 .home-service__image { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #f4f6fa; }
 .home-service__image .svc-visual-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .home-card__subtitle { font: 600 13.5px/1.5 var(--font-arabic); color: var(--home-orange-text); }
+
+/* Small screens (< 1024px): DQA logo centred, the menu button on its left (opens the side
+   drawer), notifications / booking on the right. Session and admin actions live in the drawer. */
+@media (max-width: 1023.98px) {
+  .home-header__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'actions brand menu';
+  }
+  .home-header__brand { grid-area: brand; justify-self: center; }
+  .home-header__actions { grid-area: actions; justify-self: start; min-width: 0; }
+  .home-header__menu { grid-area: menu; justify-self: end; }
+  .home-header__session { display: none; }
+}
+@media (max-width: 767.98px) { .home-header__book { display: none; } }
+@media (max-width: 419.98px) { .home-header__tagline { display: none; } }

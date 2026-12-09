@@ -10,7 +10,7 @@ import { catalogApi } from '../../api/catalog/index.js';
  */
 const STALE_MS = 60_000;
 
-function createResource(fetcher) {
+export function createResource(fetcher) {
   let state = { status: 'idle', data: null, error: null, fetchedAt: 0 };
   let inFlight = null;
   const listeners = new Set();
@@ -54,7 +54,7 @@ function createResource(fetcher) {
 const servicesResource = createResource(() => catalogApi.services().then((payload) => payload.services ?? []));
 const healthCheckResource = createResource(() => catalogApi.healthCheck());
 
-function useResource(resource) {
+export function useResource(resource) {
   const state = useSyncExternalStore(resource.subscribe, resource.getSnapshot, resource.getSnapshot);
   useEffect(() => {
     void resource.load();

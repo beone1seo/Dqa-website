@@ -98,7 +98,6 @@ export default function ServicesPage() {
 
   return (
     <SiteLayout>
-      <title>جميع الخدمات | دقة للحلول المالية والمراجعة</title>
       <div className="svc-page">
         <div className="svc-container svc-stack">
           <header className="svc-heading">

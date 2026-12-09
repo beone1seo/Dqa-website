@@ -8,6 +8,8 @@
  * check have their own pages, fed by the backend.
  */
 
+import { ROUTES } from '../../routes/routeConfig.js';
+
 export const SECTION_IDS = {
   top: 'top',
   services: 'services',
@@ -22,7 +24,8 @@ export const SECTION_IDS = {
 export const NAV_ITEMS = [
   { id: SECTION_IDS.top, label: 'الرئيسية' },
   { id: SECTION_IDS.services, label: 'جميع الخدمات' },
-  { id: SECTION_IDS.healthCheck, label: 'الفحص السريع' },
+  // The quick health check is its own page (questions from the backend), not the Home teaser section.
+  { id: SECTION_IDS.healthCheck, label: 'الفحص السريع', route: ROUTES.healthCheck },
   { id: SECTION_IDS.about, label: 'من نحن' },
   { id: SECTION_IDS.pricing, label: 'أسعارنا' },
   { id: SECTION_IDS.contact, label: 'تواصل معنا' },
@@ -74,7 +77,6 @@ export const STEPS = {
   titleShort: 'ابدأ مع دقة في خطوات',
   text: 'مسار واضح يوصّلك للخدمة والتوصية المناسبة خلال دقائق.',
   textShort: 'مسار واضح يوصّلك للخدمة خلال دقائق.',
-  more: 'عرض الكل',
   items: [
     { title: 'اختار الخدمة المناسبة', short: 'اختار الخدمة', text: 'استعرض خدماتنا أو ابدأ من الفحص السريع لتحديد مسارك.', shortText: 'استعرض خدماتنا أو ابدأ الفحص السريع.' },
     { title: 'جاوب على الأسئلة', text: 'أجب عن أسئلة بسيطة تحدد طبيعة نشاطك واحتياجاتك بدقة.', shortText: 'حدد طبيعة نشاطك واحتياجاتك بدقة.' },

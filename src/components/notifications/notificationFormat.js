@@ -5,6 +5,7 @@ const TYPE_ICONS = {
   new_login: 'login',
   password_changed: 'key',
   password_reset: 'lock_reset',
+  campaign: 'campaign',
 };
 
 export const iconOf = (notification) => TYPE_ICONS[notification.type] ?? (notification.category === 'security' ? 'shield' : 'notifications');

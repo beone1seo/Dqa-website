@@ -8,7 +8,7 @@ import { PushToggle } from '../../components/notifications/PushToggle.jsx';
 import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
-import { destinationPath } from '../../routes/notificationDestinations.js';
+import { openDestination } from '../../routes/notificationDestinations.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
@@ -39,7 +39,7 @@ export default function NotificationsPage() {
       try {
         const { notification } = await notificationsApi.get(openId);
         if (!notification.read) await inbox.markRead(notification.id);
-        navigate(destinationPath(notification.destination), { replace: true });
+        openDestination(navigate, notification.destination, { replace: true });
       } catch (error) {
         setResolveError(
           isApiClientError(error) && error.status === 404
@@ -59,7 +59,6 @@ export default function NotificationsPage() {
           <span>الرئيسية</span>
         </Link>
       }>
-      <title>الإشعارات | دقة للحلول المالية والمراجعة</title>
       <div className="ntf-page">
         <header className="ntf-page__head">
           <h1 id="ntf-page-title" className="ntf-page__title">

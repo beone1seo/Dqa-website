@@ -22,3 +22,9 @@ body {
   min-height: 100vh;
   background: var(--color-background);
 }
+
+/* Optional SEO text of a page (Dashboard "إدارة SEO" > محتوى SEO), shown at the end of the page. */
+.seo-content { padding: 40px 16px 48px; background: var(--color-white, #fff); border-top: 1px solid #e3e9f3; }
+.seo-content__inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.seo-content__title { margin: 0; font: 700 clamp(18px, 2.4vw, 22px)/1.5 var(--font-arabic); color: var(--color-navy-700, #142b4f); }
+.seo-content__text { margin: 0; font: 400 15px/1.9 var(--font-arabic); color: var(--color-slate-600, #4b5b72); white-space: pre-line; }

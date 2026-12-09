@@ -1,0 +1,96 @@
+/*
+ * Website navigation on small screens and for admins:
+ *  - .side-drawer: menu drawer of the Home / site headers (components/shared/SideDrawer.jsx);
+ *  - site header below 860px: centred logo, menu button on its left (layouts/SiteLayout.jsx);
+ *  - .adm-dock: Dashboard sidebar next to the public website for admins (layouts/AdminDock.jsx).
+ */
+
+/* ------------------------------------------------------------------ side drawer */
+.side-drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; font-family: var(--font-arabic); }
+.side-drawer.is-open { visibility: visible; pointer-events: auto; }
+.side-drawer__scrim {
+  position: absolute; inset: 0; border: 0; padding: 0; background: rgb(8 26 51 / 0.45);
+  opacity: 0; transition: opacity 200ms ease-out; cursor: pointer;
+}
+.side-drawer.is-open .side-drawer__scrim { opacity: 1; }
+/* Slides in from the left edge: the menu button's side in the RTL header. */
+.side-drawer__panel {
+  position: absolute; inset-block: 0; left: 0; width: min(320px, 86vw);
+  display: flex; flex-direction: column; background: var(--color-white, #fff);
+  box-shadow: 8px 0 32px rgb(8 26 51 / 0.18); transform: translateX(-100%);
+  transition: transform 250ms cubic-bezier(0.2, 0, 0, 1); outline: none;
+}
+.side-drawer.is-open .side-drawer__panel { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .side-drawer__scrim, .side-drawer__panel { transition: none; }
+}
+.side-drawer__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px;
+  border-bottom: 1px solid rgb(214 227 255 / 0.7);
+}
+.side-drawer__title { font: 700 16px/24px var(--font-arabic); color: #142b4f; }
+.side-drawer__close {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px;
+  background: #f4f6f9; color: #142b4f; cursor: pointer; transition: background-color 150ms ease-out;
+}
+.side-drawer__close:hover { background: #d6e3ff; }
+.side-drawer__close:focus-visible, .side-drawer__link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(240 90 34 / 0.35); }
+.side-drawer__body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.side-drawer__nav { display: flex; flex-direction: column; gap: 6px; }
+.side-drawer__link {
+  display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+  font: 600 15px/22px var(--font-arabic); color: #142b4f; text-decoration: none; transition: background-color 150ms ease-out;
+}
+.side-drawer__link:hover { background: rgb(214 227 255 / 0.3); }
+.side-drawer__link:active { background: rgb(214 227 255 / 0.55); }
+.side-drawer__link.is-active { background: #f4f6f9; color: #ac3400; font-weight: 700; }
+.side-drawer__actions { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid rgb(214 227 255 / 0.6); }
+.side-drawer__actions > * { width: 100%; justify-content: center; gap: 6px; }
+
+/* ------------------------------------------------------- site header, small screens */
+.site-header__menu {
+  display: none; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px;
+  background: #f4f6f9; color: #142b4f; cursor: pointer; transition: background-color 150ms ease-out;
+}
+.site-header__menu:hover { background: #d6e3ff; }
+.site-header__menu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (max-width: 860px) {
+  .site-header__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'actions brand menu';
+  }
+  .site-header__brand { grid-area: brand; justify-self: center; }
+  .site-header__actions { grid-area: actions; justify-self: start; min-width: 0; gap: 8px; }
+  .site-header__menu { grid-area: menu; justify-self: end; display: inline-grid; }
+}
+/* Phones: page actions (e.g. back) become icon buttons; their text stays for screen readers. */
+@media (max-width: 560px) {
+  .site-header__actions .site-button { padding: 0; width: 38px; }
+  .site-header__actions .site-button > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------- admin dock on the public website */
+.adm.adm-dock { display: contents; min-height: 0; background: none; }
+.adm-nav__link--site { color: var(--color-orange-400); }
+.adm-dock__toggle {
+  position: fixed; bottom: 16px; right: 16px; z-index: 35;
+  display: inline-flex; align-items: center; gap: 8px; height: 48px; padding-inline: 16px; border-radius: 999px;
+  background: var(--color-navy-900); color: var(--color-white); box-shadow: 0 10px 24px rgb(8 26 51 / 0.3);
+  font: 700 14px/1 var(--font-arabic);
+}
+.adm-dock__toggle:hover { background: var(--color-navy-700); }
+@media (min-width: 1024px) {
+  html.has-admin-dock body { padding-right: 260px; }
+  .adm-dock .adm-sidebar { position: fixed; inset-block: 0; right: 0; height: 100vh; }
+  .adm-dock__toggle, .adm-dock .adm-scrim { display: none; }
+}
+
+/* Dashboard top bar: "اتجه للموقع" becomes an icon button on phones. */
+.adm-topbar__site { flex-shrink: 0; }
+@media (max-width: 479.98px) {
+  .adm-topbar__site { padding: 0; width: 40px; }
+  .adm-topbar__site-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

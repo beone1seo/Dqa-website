@@ -21,9 +21,9 @@ export function useLogin() {
     onValid: async ({ identifier, password }) => {
       const outcome = await login(identifier, password);
       const needsVerification = outcome === 'verificationRequired';
-      // Admins land on the Admin Dashboard unless the login was asked for by another page.
-      const destination = outcome === 'signedInAdmin' && returnTo === ROUTES.home ? ROUTES.admin : returnTo;
-      navigate(needsVerification ? ROUTES.verifyEmail : destination, { replace: !needsVerification });
+      // Everyone (admins included) returns to the page that asked for the login, or the public
+      // website; admins get the Dashboard sidebar next to it (layouts/AdminDock.jsx).
+      navigate(needsVerification ? ROUTES.verifyEmail : returnTo, { replace: !needsVerification });
     },
   });
 

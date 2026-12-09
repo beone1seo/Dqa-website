@@ -24,6 +24,10 @@ export const ROUTES = Object.freeze({
   adminServices: '/admin/services',
   adminHealthCheck: '/admin/health-check',
   adminUsers: '/admin/users',
+  /** Website SEO per page. */
+  adminSeo: '/admin/seo',
+  /** Notification campaigns (compose, send, history). */
+  adminNotifications: '/admin/notifications',
 });
 
 /** Public routes of the legal documents (they work when opened directly or refreshed). */

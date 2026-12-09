@@ -10,15 +10,51 @@ const DESTINATION_ROUTES = Object.freeze({
   notifications: ROUTES.notifications,
   terms: ROUTES.terms,
   privacy: ROUTES.privacy,
+  services: ROUTES.services,
+  'health-check': ROUTES.healthCheck,
 });
+
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Service / sub-service page from its slug path ("company-formation/new-company"). */
+function servicePagePath(path) {
+  const parts = typeof path === 'string' ? path.split('/') : [];
+  return parts.length > 0 && parts.length <= 8 && parts.every((part) => SLUG.test(part)) ? `${ROUTES.services}/${parts.join('/')}` : null;
+}
+
+/** External https link of an admin announcement (no credentials, nothing else). */
+export function externalLinkOf(destination) {
+  if (destination?.screen !== 'link') return null;
+  try {
+    const url = new URL(destination.params?.url ?? '');
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 /** @param {{ screen: string, params?: Record<string, string> } | null | undefined} destination */
 export function destinationPath(destination) {
+  if (destination?.screen === 'service') return servicePagePath(destination.params?.path) ?? ROUTES.services;
   const base = destination && Object.hasOwn(DESTINATION_ROUTES, destination.screen) ? DESTINATION_ROUTES[destination.screen] : null;
   if (!base) return ROUTES.notifications;
   const id = destination.params?.id;
   if (base === ROUTES.notifications && id && /^[a-f0-9]{24}$/i.test(id)) return `${ROUTES.notifications}?focus=${id}`;
   return base;
+}
+
+/**
+ * Opens a notification's destination: an in-site route with the router, an external https link
+ * (admin announcements) as a normal page load. `options` go to navigate (e.g. { replace: true }).
+ */
+export function openDestination(navigate, destination, options) {
+  const external = externalLinkOf(destination);
+  if (external) {
+    if (options?.replace) window.location.replace(external);
+    else window.location.assign(external);
+    return;
+  }
+  navigate(destinationPath(destination), options);
 }
 
 /** Path opened from a push notification: the inbox resolves the notification, then its destination. */

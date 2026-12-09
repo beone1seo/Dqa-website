@@ -1,4 +1,5 @@
 import { Icon } from '../../design-system/Icon.jsx';
+import { PageSeoContent } from '../../features/seo/SeoManager.jsx';
 import { NotificationPrompt } from './components/NotificationPrompt.jsx';
 import { HomeFooter } from './components/HomeFooter.jsx';
 import { HomeHeader } from './components/HomeHeader.jsx';
@@ -41,10 +42,11 @@ export default function HomePage() {
         <ServicesSection />
         <HealthCheckSection />
         <WhySection goToSection={home.goToSection} />
-        <StepsSection goToSection={home.goToSection} />
+        <StepsSection />
         <AboutSection onPending={home.showComingSoon} />
         <PricingSection onPending={home.showComingSoon} />
         <ContactSection onPending={home.showComingSoon} />
+        <PageSeoContent className="seo-content--home" />
       </main>
 
       <HomeFooter home={home} />
