@@ -6,7 +6,7 @@
  */
 
 /* ------------------------------------------------------------------ side drawer */
-.side-drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; font-family: var(--font-arabic); }
+.side-drawer { position: fixed; inset: 0; z-index: 1000; visibility: hidden; pointer-events: none; font-family: var(--font-arabic); }
 .side-drawer.is-open { visibility: visible; pointer-events: auto; }
 .side-drawer__scrim {
   position: absolute; inset: 0; border: 0; padding: 0; background: rgb(8 26 51 / 0.45);

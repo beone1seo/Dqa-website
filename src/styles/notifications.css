@@ -71,7 +71,8 @@
 /* Home tokens, also available outside the Home page (site layout of the legal / inbox pages). */
 .site,
 .ntf-bell,
-.ntf-drawer-root {
+.ntf-drawer-root,
+.side-drawer {
   --home-navy: var(--color-navy-700);
   --home-orange: var(--color-orange-400);
   --home-orange-text: var(--color-orange-700);

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 import { Icon } from '../../design-system/Icon.jsx';
 
@@ -6,6 +7,8 @@ import { Icon } from '../../design-system/Icon.jsx';
  * Navigation drawer of the website headers on small screens: slides in from the left edge (the
  * side of the menu button in RTL) over a scrim. Escape, the scrim and the close button close it;
  * page scrolling is locked while it is open and focus moves into it, then back to the opener.
+ * Rendered into <body> (like the notification panel), so the sticky header's stacking context and
+ * backdrop-filter cannot trap it: it always opens above the page content.
  */
 export function SideDrawer({ id, open, onClose, label = 'القائمة', children }) {
   const panel = useRef(null);
@@ -28,8 +31,8 @@ export function SideDrawer({ id, open, onClose, label = 'القائمة', childr
     };
   }, [open, onClose]);
 
-  return (
-    <div className={`side-drawer${open ? ' is-open' : ''}`} dir="rtl" inert={!open}>
+  return createPortal(
+    <div className={`side-drawer${open ? ' is-open' : ''}`} dir="rtl" lang="ar" inert={!open}>
       <button type="button" className="side-drawer__scrim" tabIndex={-1} aria-hidden="true" onClick={onClose} />
       <aside id={id} ref={panel} className="side-drawer__panel" role="dialog" aria-modal="true" aria-label={label}>
         <div className="side-drawer__head">
@@ -40,6 +43,7 @@ export function SideDrawer({ id, open, onClose, label = 'القائمة', childr
         </div>
         <div className="side-drawer__body">{children}</div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

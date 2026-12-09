@@ -28,11 +28,10 @@ const CONTACT = { pathname: ROUTES.home, hash: '#contact' };
  * button sits on its left and opens the navigation in a side drawer.
  */
 export function SiteLayout({ children, actions }) {
-  const { status, user, logout } = useAuth();
+  const { status, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const signedIn = status === 'authenticated';
-  const isAdmin = signedIn && user?.role === 'admin';
 
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -65,11 +64,6 @@ export function SiteLayout({ children, actions }) {
                 {item.label}
               </NavLink>
             ))}
-            {isAdmin ? (
-              <NavLink to={ROUTES.admin} className={navClass('site-nav__link')}>
-                لوحة التحكم
-              </NavLink>
-            ) : null}
           </nav>
           <div className="site-header__actions">
             {!signedIn && (
@@ -109,12 +103,6 @@ export function SiteLayout({ children, actions }) {
           ) : null}
         </nav>
         <div className="side-drawer__actions">
-          {isAdmin ? (
-            <Link to={ROUTES.admin} className="site-button site-button--primary" onClick={closeMenu}>
-              <Icon name="settings" size={18} />
-              لوحة التحكم
-            </Link>
-          ) : null}
           {signedIn ? (
             <button type="button" className="site-button site-button--soft" onClick={signOut}>
               تسجيل الخروج
