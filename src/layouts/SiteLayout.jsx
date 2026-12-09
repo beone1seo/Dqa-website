@@ -8,12 +8,13 @@ import { ROUTES } from '../routes/routeConfig.js';
 
 /**
  * Public website frame (header + dark footer) of the content pages, e.g. the legal documents
- * (design references ش / سس). The navigation only lists pages that exist on the website today;
+ * (design references ش / سس) and the services / quick check pages. The navigation only lists
+ * pages that exist on the website today;
  * the current page is marked as selected. `actions` fills the header's end side (e.g. a back
  * button).
  */
 export function SiteLayout({ children, actions }) {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const signedIn = status === 'authenticated';
 
   return (
@@ -30,6 +31,17 @@ export function SiteLayout({ children, actions }) {
             <NavLink to={ROUTES.home} end className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>
               الرئيسية
             </NavLink>
+            <NavLink to={ROUTES.services} className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>
+              جميع الخدمات
+            </NavLink>
+            <NavLink to={ROUTES.healthCheck} className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>
+              الفحص السريع
+            </NavLink>
+            {user?.role === 'admin' && signedIn ? (
+              <NavLink to={ROUTES.admin} className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>
+                لوحة التحكم
+              </NavLink>
+            ) : null}
           </nav>
           <div className="site-header__actions">
             {!signedIn && (

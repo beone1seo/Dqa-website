@@ -4,7 +4,8 @@
  * wording; `mobile: false` marks items the mobile reference leaves out.
  *
  * In-page anchors replace the reference's links to pages that do not exist on the website yet
- * (services, quick check, about, pricing, contact): they scroll to the matching section here.
+ * (about, pricing, contact): they scroll to the matching section here. Services and the quick
+ * check have their own pages, fed by the backend.
  */
 
 export const SECTION_IDS = {
@@ -41,14 +42,7 @@ export const SERVICES = {
   textShort: 'كل ما تحتاجه لإدارة أعمالك في مكان واحد.',
   more: 'عرض جميع الخدمات',
   moreShort: 'الكل',
-  items: [
-    { icon: 'corporate_fare', tone: 'orange', category: 'خدمات قانونية', title: 'تأسيس الشركات والتعديلات القانونية', short: 'تأسيس الشركات والتعديلات', text: 'نساعدك في تأسيس شركتك واستكمال الإجراءات والتعديلات القانونية اللازمة.' },
-    { icon: 'fact_check', tone: 'navy', category: 'خدمات ضريبية', title: 'الفحص الضريبي', text: 'نراجع موقف شركتك الضريبي ونساعدك على الاستعداد للفحص والتعامل مع الالتزامات.' },
-    { icon: 'account_balance', tone: 'orange', category: 'خدمات محاسبية', title: 'إعداد ومراجعة الميزانيات', text: 'إعداد ومراجعة القوائم المالية لمساعدتك على فهم الوضع المالي لشركتك.' },
-    { icon: 'receipt_long', tone: 'navy', category: 'خدمات ضريبية', title: 'الإقرارات الضريبية', text: 'إعداد ومراجعة الإقرارات الضريبية ومساعدتك في تقديمها وفق المتطلبات.' },
-    { icon: 'calculate', tone: 'orange', category: 'خدمات محاسبية', title: 'الالتزامات الشهرية والإدارة المحاسبية', text: 'متابعة العمليات والالتزامات المحاسبية الشهرية وتنظيم الحسابات.', mobile: false },
-    { icon: 'verified_user', tone: 'navy', category: 'خدمات التأمينات', title: 'التأمينات الاجتماعية ومكتب العمل', text: 'مساعدتك في متابعة ملفات التأمينات الاجتماعية وإجراءات مكتب العمل.', mobile: false },
-  ],
+  // The service cards themselves come from the backend (GET /api/services), managed in the Admin Dashboard.
   action: 'اكتشف الخدمة',
   actionShort: 'اكتشف',
 };

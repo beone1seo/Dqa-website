@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom';
 
 import { ROUTES } from '../../../routes/routeConfig.js';
-import { FOOTER, NAV_ITEMS, SECTION_IDS, SERVICES } from '../homeContent.js';
+import { useServiceTree } from '../../../features/catalog/catalog-store.js';
+import { servicePath } from '../../../features/catalog/catalog-utils.js';
+import { FOOTER, NAV_ITEMS, SECTION_IDS } from '../homeContent.js';
 import { HomeLogo } from './HomeBits.jsx';
 
 /** Navy footer: brand, quick links, main services, contact and legal pages. */
 export function HomeFooter({ home }) {
   const { goToSection, signedIn } = home;
+  const { data: services } = useServiceTree();
   const sectionLink = (id, label) => (
     <a key={label} href={`#${id}`} onClick={goToSection(id)}>
       {label}
@@ -26,7 +29,12 @@ export function HomeFooter({ home }) {
         </nav>
         <nav className="home-footer__col home-hide-narrow" aria-labelledby="home-footer-services">
           <h3 id="home-footer-services">{FOOTER.services}</h3>
-          {SERVICES.items.slice(0, 4).map((service) => sectionLink(SECTION_IDS.services, service.title))}
+          {(services ?? []).slice(0, 4).map((service) => (
+            <Link key={service.slug} to={servicePath([service.slug])}>
+              {service.title}
+            </Link>
+          ))}
+          <Link to={ROUTES.services}>جميع الخدمات</Link>
         </nav>
         <nav className="home-footer__col" aria-labelledby="home-footer-contact">
           <h3 id="home-footer-contact">{FOOTER.contact}</h3>

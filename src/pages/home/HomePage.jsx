@@ -38,8 +38,8 @@ export default function HomePage() {
             <NotificationPrompt />
           </div>
         )}
-        <ServicesSection onPending={home.showComingSoon} />
-        <HealthCheckSection onPending={home.showComingSoon} />
+        <ServicesSection />
+        <HealthCheckSection />
         <WhySection goToSection={home.goToSection} />
         <StepsSection goToSection={home.goToSection} />
         <AboutSection onPending={home.showComingSoon} />

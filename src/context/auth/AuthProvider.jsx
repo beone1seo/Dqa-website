@@ -110,8 +110,9 @@ export function AuthProvider({ children }) {
   const login = useCallback(
     async (identifier, password) => {
       try {
-        applySession(await authApi.login(identifier.trim(), password));
-        return 'signedIn';
+        const payload = await authApi.login(identifier.trim(), password);
+        applySession(payload);
+        return payload.user?.role === 'admin' ? 'signedInAdmin' : 'signedIn';
       } catch (error) {
         if (isApiClientError(error) && error.code === 'EMAIL_NOT_VERIFIED') {
           setVerification({ ...error.details, issuedAt: Date.now() });

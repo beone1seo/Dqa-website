@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../context/auth/auth-context.js';
 import { ROUTES } from '../../routes/routeConfig.js';
@@ -17,6 +17,8 @@ export function useHome() {
   const navigate = useNavigate();
   const { status, user, logout, welcomePending, consumeWelcome } = useAuth();
   const signedIn = status === 'authenticated';
+  const isAdmin = signedIn && user?.role === 'admin';
+  const location = useLocation();
   const inApp = signedIn || status === 'guest';
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -40,6 +42,14 @@ export function useHome() {
     target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     target.focus({ preventScroll: true });
   }, []);
+
+  // Arriving with a section hash (e.g. /#contact from a service's booking button): scroll to it once.
+  useEffect(() => {
+    const id = location.hash.replace(/^#/, '');
+    if (!id) return undefined;
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 60);
+    return () => window.clearTimeout(timer);
+  }, [location.hash]);
 
   /** Toast: { text, tone: 'info' | 'success' }. */
   const [notice, setNotice] = useState(null);
@@ -69,6 +79,7 @@ export function useHome() {
 
   return {
     signedIn,
+    isAdmin,
     inApp,
     firstName: user?.firstName ?? '',
     menuOpen,

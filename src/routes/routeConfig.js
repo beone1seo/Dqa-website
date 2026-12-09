@@ -15,6 +15,15 @@ export const ROUTES = Object.freeze({
   privacy: '/privacy',
   /** Notification inbox (signed in). ?open=<id> resolves a tapped push; ?focus=<id> highlights one. */
   notifications: '/notifications',
+  /** Every service (references 12 / 13); a service or sub-service is /services/<slug>/<child-slug>/... */
+  services: '/services',
+  /** Quick health check (references 14 / 16). */
+  healthCheck: '/health-check',
+  /** Admin Dashboard (role admin only). */
+  admin: '/admin',
+  adminServices: '/admin/services',
+  adminHealthCheck: '/admin/health-check',
+  adminUsers: '/admin/users',
 });
 
 /** Public routes of the legal documents (they work when opened directly or refreshed). */

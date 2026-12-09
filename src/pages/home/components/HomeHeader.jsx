@@ -13,7 +13,7 @@ import { HomeLogo } from './HomeBits.jsx';
  *  - signed in: greeting + "تسجيل الخروج".
  */
 export function HomeHeader({ home }) {
-  const { signedIn, firstName, menuOpen, toggleMenu, goToSection, signOut } = home;
+  const { signedIn, isAdmin, firstName, menuOpen, toggleMenu, goToSection, signOut } = home;
 
   const sessionAction = signedIn ? (
     <button type="button" className="home-btn home-btn--outline" onClick={signOut}>
@@ -51,6 +51,12 @@ export function HomeHeader({ home }) {
 
         <div className="home-header__actions">
           {signedIn && firstName ? <span className="home-header__greeting">مرحباً، {firstName}</span> : null}
+          {isAdmin ? (
+            <Link to={ROUTES.admin} className="home-btn home-btn--navy home-header__admin">
+              <Icon name="settings" size={18} />
+              لوحة التحكم
+            </Link>
+          ) : null}
           <span className="home-header__session">{sessionAction}</span>
           <a href={`#${SECTION_IDS.contact}`} className="home-btn home-btn--accent home-header__book" onClick={goToSection(SECTION_IDS.contact)}>
             احجز استشارتك
@@ -76,6 +82,11 @@ export function HomeHeader({ home }) {
             </a>
           ))}
           <div className="home-drawer__actions">
+            {isAdmin ? (
+              <Link to={ROUTES.admin} className="home-btn home-btn--navy">
+                لوحة التحكم
+              </Link>
+            ) : null}
             {signedIn ? (
               <button type="button" className="home-btn home-btn--outline" onClick={signOut}>
                 تسجيل الخروج

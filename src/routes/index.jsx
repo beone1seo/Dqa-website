@@ -1,7 +1,12 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../context/auth/auth-context.js';
+import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
+import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
+import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
+import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
 import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
+import HealthCheckPage from '../pages/health-check/HealthCheckPage.jsx';
 import HomePage from '../pages/home/HomePage.jsx';
 import LegalDocumentModal from '../pages/legal/LegalDocumentModal.jsx';
 import LegalDocumentPage from '../pages/legal/LegalDocumentPage.jsx';
@@ -10,9 +15,11 @@ import NotificationsPage from '../pages/notifications/NotificationsPage.jsx';
 import RegisterPage from '../pages/register/RegisterPage.jsx';
 import ResetPasswordPage from '../pages/reset-password/ResetPasswordPage.jsx';
 import ResetSuccessPage from '../pages/reset-success/ResetSuccessPage.jsx';
+import ServiceDetailPage from '../pages/services/ServiceDetailPage.jsx';
+import ServicesPage from '../pages/services/ServicesPage.jsx';
 import VerifyEmailPage from '../pages/verify-email/VerifyEmailPage.jsx';
 import VerifyResetOtpPage from '../pages/verify-reset-otp/VerifyResetOtpPage.jsx';
-import { SignedInOnly, SignedOutOnly } from './guards.jsx';
+import { AdminOnly, SignedInOnly, SignedOutOnly } from './guards.jsx';
 import { legalBackgroundLocation } from './legalNavigation.js';
 import { ROUTES } from './routeConfig.js';
 import { useServiceWorkerNavigation } from './useServiceWorkerNavigation.js';
@@ -47,6 +54,15 @@ export default function AppRoutes() {
         <Route path={ROUTES.privacy} element={<LegalDocumentPage documentId="privacy" />} />
         {/* Notification inbox and push deep links (signed in; others log in first, then return). */}
         <Route path={ROUTES.notifications} element={<SignedInOnly><NotificationsPage /></SignedInOnly>} />
+        {/* Services catalogue and quick health check: public, content from the backend. */}
+        <Route path={ROUTES.services} element={<ServicesPage />} />
+        <Route path={`${ROUTES.services}/*`} element={<ServiceDetailPage />} />
+        <Route path={ROUTES.healthCheck} element={<HealthCheckPage />} />
+        {/* Admin Dashboard: admins only (the backend checks the role on every admin API call too). */}
+        <Route path={ROUTES.admin} element={<AdminOnly><AdminOverviewPage /></AdminOnly>} />
+        <Route path={ROUTES.adminServices} element={<AdminOnly><AdminServicesPage /></AdminOnly>} />
+        <Route path={ROUTES.adminHealthCheck} element={<AdminOnly><AdminHealthCheckPage /></AdminOnly>} />
+        <Route path={ROUTES.adminUsers} element={<AdminOnly><AdminUsersPage /></AdminOnly>} />
         <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
       </Routes>
 

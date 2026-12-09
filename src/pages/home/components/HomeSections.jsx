@@ -1,13 +1,19 @@
 import heroImage from '../../../assets/home/home-hero.jpg';
 import healthCheckImage from '../../../assets/home/home-health-check.jpg';
+import { Link } from 'react-router-dom';
+
 import { Icon } from '../../../design-system/Icon.jsx';
+import { useServiceTree } from '../../../features/catalog/catalog-store.js';
+import { servicePath } from '../../../features/catalog/catalog-utils.js';
+import { ROUTES } from '../../../routes/routeConfig.js';
 import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
 import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
 
 /**
  * Home page sections (references dqa_web_home_page.html / dqa_web_home_mobile.html). Each section
  * is a <section> with an id the header navigation scrolls to (tabIndex -1 so focus follows).
- * `onPending` is called by actions whose pages do not exist yet.
+ * `onPending` is called by actions whose pages do not exist yet. Services and the quick check are
+ * live: their content comes from the backend (Admin Dashboard).
  */
 
 const NARROW_HIDDEN = 'home-hide-narrow';
@@ -48,7 +54,54 @@ export function HeroSection({ goToSection }) {
   );
 }
 
-export function ServicesSection({ onPending }) {
+export function ServicesSection() {
+  const { data, loading, error, retry } = useServiceTree();
+  const services = data ?? [];
+
+  let body;
+  if (loading && !data) {
+    body = (
+      <div className="home-grid home-grid--3" aria-busy="true" aria-label="جارٍ تحميل الخدمات">
+        {[0, 1, 2].map((index) => (
+          <span key={index} className="home-card home-skeleton" aria-hidden="true" />
+        ))}
+      </div>
+    );
+  } else if (error && !data) {
+    body = (
+      <div className="home-inline-state" role="alert">
+        <span>{error.message || 'تعذر تحميل الخدمات'}</span>
+        <button type="button" className="home-btn home-btn--outline" onClick={retry}>
+          إعادة المحاولة
+        </button>
+      </div>
+    );
+  } else if (services.length === 0) {
+    body = <p className="home-inline-state">ستظهر خدمات دقة هنا فور إضافتها.</p>;
+  } else {
+    body = (
+      <div className="home-grid home-grid--3">
+        {services.map((service, index) => (
+          <Link
+            key={service.slug}
+            to={servicePath([service.slug])}
+            className={`home-card home-card--link home-service${index >= 4 ? ` ${NARROW_HIDDEN}` : ''}`}>
+            <span className="home-card__body">
+              <IconTile icon={service.icon || 'folder_open'} tone={index % 2 ? 'navy' : 'orange'} />
+              {service.category ? <span className="home-card__eyebrow">{service.category}</span> : null}
+              <span className="home-card__title">{service.title}</span>
+              {service.description ? <span className={`home-card__text ${NARROW_HIDDEN}`}>{service.description}</span> : null}
+            </span>
+            <span className="home-card__action">
+              <Copy long={SERVICES.action} short={SERVICES.actionShort} />
+              <ArrowIcon size={18} />
+            </span>
+          </Link>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <section id={SECTION_IDS.services} tabIndex={-1} className="home-section" aria-labelledby="home-services-title">
       <div className="home-container home-stack">
@@ -56,40 +109,19 @@ export function ServicesSection({ onPending }) {
           title={<span id="home-services-title">{SERVICES.title}</span>}
           text={<Copy long={SERVICES.text} short={SERVICES.textShort} />}
           action={
-            <button type="button" className="home-more" onClick={onPending}>
+            <Link to={ROUTES.services} className="home-more">
               <Copy long={SERVICES.more} short={SERVICES.moreShort} />
               <ArrowIcon size={18} />
-            </button>
+            </Link>
           }
         />
-        <div className="home-grid home-grid--3">
-          {SERVICES.items.map((service) => (
-            <button
-              key={service.title}
-              type="button"
-              className={`home-card home-card--link home-service${service.mobile === false ? ` ${NARROW_HIDDEN}` : ''}`}
-              onClick={onPending}>
-              <span className="home-card__body">
-                <IconTile icon={service.icon} tone={service.tone} />
-                <span className="home-card__eyebrow">{service.category}</span>
-                <span className="home-card__title">
-                  <Copy long={service.title} short={service.short} />
-                </span>
-                <span className={`home-card__text ${NARROW_HIDDEN}`}>{service.text}</span>
-              </span>
-              <span className="home-card__action">
-                <Copy long={SERVICES.action} short={SERVICES.actionShort} />
-                <ArrowIcon size={18} />
-              </span>
-            </button>
-          ))}
-        </div>
+        {body}
       </div>
     </section>
   );
 }
 
-export function HealthCheckSection({ onPending }) {
+export function HealthCheckSection() {
   return (
     <section id={SECTION_IDS.healthCheck} tabIndex={-1} className="home-section home-section--muted home-section--tight" aria-labelledby="home-check-title">
       <div className="home-container">
@@ -101,10 +133,10 @@ export function HealthCheckSection({ onPending }) {
             </span>
             <h2 id="home-check-title" className="home-check__title">{HEALTH_CHECK.title}</h2>
             <p className="home-check__text">{HEALTH_CHECK.text}</p>
-            <button type="button" className="home-btn home-btn--accent home-btn--lg home-check__action" onClick={onPending}>
+            <Link to={ROUTES.healthCheck} className="home-btn home-btn--accent home-btn--lg home-check__action">
               {HEALTH_CHECK.action}
               <ArrowIcon />
-            </button>
+            </Link>
           </div>
           <div className="home-check__image">
             <img src={healthCheckImage} alt={HEALTH_CHECK.imageAlt} width={960} height={536} loading="lazy" />
