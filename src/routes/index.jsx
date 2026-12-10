@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../context/auth/auth-context.js';
 import { AdminDock } from '../layouts/AdminDock.jsx';
@@ -8,6 +8,7 @@ import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
 import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
 import AdminPagesPage from '../pages/admin/AdminPagesPage.jsx';
+import AdminPricingPage from '../pages/admin/AdminPricingPage.jsx';
 import AdminReviewRequestDetailPage from '../pages/admin/AdminReviewRequestDetailPage.jsx';
 import AdminReviewRequestsPage from '../pages/admin/AdminReviewRequestsPage.jsx';
 import AdminSeoPage from '../pages/admin/AdminSeoPage.jsx';
@@ -15,12 +16,11 @@ import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
 import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
 import AddDocumentPage from '../pages/documents/AddDocumentPage.jsx';
 import MyDocumentsPage from '../pages/documents/MyDocumentsPage.jsx';
-import AboutPage from '../pages/about/AboutPage.jsx';
+import { ContentPageModalRoute, ContentPageRoute, MissingAddress, PageKeyRoute } from '../features/content-pages/ContentPageRoute.jsx';
 import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
 import HealthCheckPage from '../pages/health-check/HealthCheckPage.jsx';
+import PricingPage from '../pages/pricing/PricingPage.jsx';
 import HomePage from '../pages/home/HomePage.jsx';
-import LegalDocumentModal from '../pages/legal/LegalDocumentModal.jsx';
-import LegalDocumentPage from '../pages/legal/LegalDocumentPage.jsx';
 import LoginPage from '../pages/login/LoginPage.jsx';
 import NotificationsPage from '../pages/notifications/NotificationsPage.jsx';
 import RegisterPage from '../pages/register/RegisterPage.jsx';
@@ -60,10 +60,9 @@ export default function AppRoutes() {
         <Route path={ROUTES.verifyResetOtp} element={<SignedOutOnly><VerifyResetOtpPage /></SignedOutOnly>} />
         <Route path={ROUTES.resetPassword} element={<SignedOutOnly><ResetPasswordPage /></SignedOutOnly>} />
         <Route path={ROUTES.resetSuccess} element={<ResetSuccessPage />} />
-        {/* من نحن and the legal documents: public for everyone, content published from the Dashboard. */}
-        <Route path={ROUTES.about} element={<AboutPage />} />
-        <Route path={ROUTES.terms} element={<LegalDocumentPage documentId="terms" />} />
-        <Route path={ROUTES.privacy} element={<LegalDocumentPage documentId="privacy" />} />
+        {/* Content pages (من نحن, legal documents, custom pages): public, address and content from the Dashboard. */}
+        <Route path={`${ROUTES.pages}/:key`} element={<PageKeyRoute />} />
+        <Route path="/:slug" element={<ContentPageRoute />} />
         {/* Notification inbox and push deep links (signed in; others log in first, then return). */}
         <Route path={ROUTES.notifications} element={<SignedInOnly><NotificationsPage /></SignedInOnly>} />
         {/* The customer's own documents (signed in; the backend scopes every call to the session). */}
@@ -73,6 +72,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.services} element={<ServicesPage />} />
         <Route path={`${ROUTES.services}/*`} element={<ServiceDetailPage />} />
         <Route path={ROUTES.healthCheck} element={<HealthCheckPage />} />
+        {/* "أسعارنا": public, prices managed in "إدارة الأسعار". */}
+        <Route path={ROUTES.pricing} element={<PricingPage />} />
         {/* Admin Dashboard: admins only (the backend checks the role on every admin API call too). */}
         <Route path={ROUTES.admin} element={<AdminOnly><AdminOverviewPage /></AdminOnly>} />
         <Route path={ROUTES.adminServices} element={<AdminOnly><AdminServicesPage /></AdminOnly>} />
@@ -83,8 +84,10 @@ export default function AppRoutes() {
         <Route path={`${ROUTES.adminReviewRequests}/:id`} element={<AdminOnly><AdminReviewRequestDetailPage /></AdminOnly>} />
         <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
         <Route path={ROUTES.adminPages} element={<AdminOnly><AdminPagesPage /></AdminOnly>} />
+        <Route path={ROUTES.adminPricing} element={<AdminOnly><AdminPricingPage /></AdminOnly>} />
         <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
-        <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
+        {/* Anything else: an old address is replaced by the current one, otherwise Home. */}
+        <Route path="*" element={<MissingAddress />} />
       </Routes>
 
       {/* Signed-in admins: Dashboard navigation over the public website (none on the Dashboard pages). */}
@@ -92,8 +95,7 @@ export default function AppRoutes() {
 
       {background && (
         <Routes>
-          <Route path={ROUTES.terms} element={<LegalDocumentModal documentId="terms" />} />
-          <Route path={ROUTES.privacy} element={<LegalDocumentModal documentId="privacy" />} />
+          <Route path="/:slug" element={<ContentPageModalRoute />} />
         </Routes>
       )}
     </SeoProvider>

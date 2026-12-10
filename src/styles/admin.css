@@ -141,6 +141,10 @@
 .adm-warnings li { display: flex; align-items: flex-start; gap: 6px; font: 500 13.5px/1.6 var(--font-arabic); color: var(--adm-navy); }
 .adm-warnings .material-symbols-outlined { color: var(--adm-orange-strong); flex-shrink: 0; }
 
+/* Confirmation shown inside a dialog's form (slug change, restore SEO defaults). */
+.adm-inline-confirm { border-inline-start: 4px solid var(--adm-orange); background: var(--adm-tint-orange); }
+.adm-inline-confirm code { overflow-wrap: anywhere; }
+
 .adm-toast-region { position: fixed; inset-inline: 0; bottom: 20px; z-index: 80; display: flex; justify-content: center; pointer-events: none; padding-inline: 16px; }
 .adm-toast {
   display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 12px; pointer-events: auto;
@@ -342,6 +346,9 @@
 @media (min-width: 640px) { .adm-filters { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .adm-filters { grid-template-columns: repeat(4, 1fr); } }
 .adm-table-wrap { overflow-x: auto; }
+/* Tables whose rows are not links ("إدارة الأسعار" items). */
+.adm-table.adm-table--static { min-width: 640px; }
+.adm-table.adm-table--static tbody tr { cursor: default; }
 .adm-table { width: 100%; border-collapse: collapse; min-width: 820px; font: 500 13.5px/1.5 var(--font-arabic); }
 .adm-table th { text-align: start; padding: 12px 14px; font-weight: 700; font-size: 12.5px; color: var(--adm-slate); background: #f8fafd; border-bottom: 1px solid var(--adm-border); white-space: nowrap; }
 .adm-table td { padding: 12px 14px; border-bottom: 1px solid var(--adm-border); vertical-align: middle; }

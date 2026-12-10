@@ -6,7 +6,7 @@ import { ContentPageStatus } from '../../features/content-pages/ContentBlocks.js
 import { useContentPage } from '../../features/content-pages/content-pages-store.js';
 import { useLegalBack, useLegalLinkProps } from '../../routes/legalNavigation.js';
 import { LegalSections } from './components/LegalSections.jsx';
-import { formatUpdated, LEGAL_PAGE_DESIGN, sectionId } from './legalPageContent.js';
+import { formatUpdated, legalDesign, relatedLegalDocument, sectionId } from './legalPageContent.js';
 import { useActiveSection } from './useActiveSection.js';
 
 /**
@@ -19,14 +19,14 @@ import { useActiveSection } from './useActiveSection.js';
  * Register. The sections are the same component as the full page; the content is the published
  * document (GET /api/pages/:key), the same one whose version the registration accepts.
  *
- * @param {{ documentId: 'terms' | 'privacy' }} props
+ * @param {{ documentId: string }} props page key
  */
 export default function LegalDocumentModal({ documentId }) {
   const dialogRef = useRef(null);
   const resource = useContentPage(documentId);
   const doc = resource.data;
-  const design = LEGAL_PAGE_DESIGN[documentId];
-  const otherId = documentId === 'terms' ? 'privacy' : 'terms';
+  const design = legalDesign(documentId);
+  const otherId = relatedLegalDocument(documentId);
   const other = useContentPage(otherId).data;
   const title = doc?.title ?? '';
   const legalLink = useLegalLinkProps();

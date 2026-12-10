@@ -16,6 +16,7 @@ import {
   StatusChip,
   toApiDestination,
   UserPicker,
+  usePageTitles,
   useServiceSlugPaths,
 } from './components/CampaignParts.jsx';
 import { Button, DetailsSkeleton, Dialog, EmptyState, ErrorState, formatDate, SelectInput, TableSkeleton, TextInput, useToast } from './components/AdminUi.jsx';
@@ -82,7 +83,8 @@ function toBody(form) {
 }
 
 function destinationError(value) {
-  if (value.screen === 'service' && !value.path) return 'اختر الخدمة';
+  if (value.screen === 'service' && !value.serviceId && !value.path) return 'اختر الخدمة';
+  if (value.screen === 'page' && !value.pageKey) return 'اختر الصفحة';
   if (value.screen === 'link' && !isSafeHttpsUrl(value.url.trim())) return 'أدخل رابطاً كاملاً يبدأ بـ https://';
   return null;
 }
@@ -299,6 +301,7 @@ function Composer({ form, setForm, limits, channels, servicePaths, onSaved, onSe
 
 // ---------------------------------------------------------------- confirmation
 function ConfirmSendDialog({ campaign, channels, servicePaths, onClose, onSent, toast }) {
+  const pageTitles = usePageTitles();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
   useEffect(() => setError(null), [campaign]);
@@ -318,8 +321,8 @@ function ConfirmSendDialog({ campaign, channels, servicePaths, onClose, onSent, 
     }
   };
 
-  const webDest = usesWeb(campaign.platform) ? describeDestination(campaign.webDestination, servicePaths) : null;
-  const appDest = usesApp(campaign.platform) ? describeDestination(campaign.appDestination ?? campaign.webDestination, servicePaths) : null;
+  const webDest = usesWeb(campaign.platform) ? describeDestination(campaign.webDestination, servicePaths, pageTitles) : null;
+  const appDest = usesApp(campaign.platform) ? describeDestination(campaign.appDestination ?? campaign.webDestination, servicePaths, pageTitles) : null;
 
   return (
     <Dialog
@@ -386,6 +389,7 @@ function ConfirmSendDialog({ campaign, channels, servicePaths, onClose, onSent, 
 
 // ---------------------------------------------------------------- details
 function CampaignDetailsDialog({ id, servicePaths, onClose, onEdit, onResume, onDeleted, toast }) {
+  const pageTitles = usePageTitles();
   const [state, setState] = useState({ status: 'loading', campaign: null, error: null });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -485,13 +489,13 @@ function CampaignDetailsDialog({ id, servicePaths, onClose, onEdit, onResume, on
             {usesWeb(c.platform) ? (
               <>
                 <dt>الوجهة في الموقع</dt>
-                <dd>{describeDestination(c.webDestination, servicePaths)}</dd>
+                <dd>{describeDestination(c.webDestination, servicePaths, pageTitles)}</dd>
               </>
             ) : null}
             {usesApp(c.platform) ? (
               <>
                 <dt>الوجهة في التطبيق</dt>
-                <dd>{describeDestination(c.appDestination ?? c.webDestination, servicePaths)}</dd>
+                <dd>{describeDestination(c.appDestination ?? c.webDestination, servicePaths, pageTitles)}</dd>
               </>
             ) : null}
             <dt>أنشأه</dt>

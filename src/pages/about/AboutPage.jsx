@@ -137,13 +137,13 @@ export function AboutSections({ sections, withPageHeading = true }) {
 }
 
 /**
- * من نحن (design references dqa_web_about_us_desktop_responsive / dqa_about_us). Every word comes
- * from the Dashboard (GET /api/pages/about): the page is the list of its published sections, each
+ * من نحن (design references dqa_web_about_us_desktop_responsive / dqa_about_us), and every page added
+ * in the Dashboard with the "sections" layout. Every word comes from the Dashboard (GET /api/pages/:key): the page is the list of its published sections, each
  * drawn by its design component (hero, content card, features grid, spotlight band), in the order
  * the admin chose. Unknown section types are skipped.
  */
-export default function AboutPage() {
-  const resource = useContentPage('about');
+export default function AboutPage({ pageKey = 'about' }) {
+  const resource = useContentPage(pageKey);
   const page = resource.data;
   const hero = page?.sections?.find((section) => section.type === 'hero');
   useSeoOverride(

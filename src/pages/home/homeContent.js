@@ -26,9 +26,10 @@ export const NAV_ITEMS = [
   { id: SECTION_IDS.services, label: 'جميع الخدمات' },
   // The quick health check is its own page (questions from the backend), not the Home teaser section.
   { id: SECTION_IDS.healthCheck, label: 'الفحص السريع', route: ROUTES.healthCheck },
-  // من نحن is its own page (content managed in the Dashboard).
-  { id: SECTION_IDS.about, label: 'من نحن', route: ROUTES.about },
-  { id: SECTION_IDS.pricing, label: 'أسعارنا' },
+  // من نحن is its own content page (content and address managed in the Dashboard, by key).
+  { id: SECTION_IDS.about, label: 'من نحن', pageKey: 'about' },
+  // أسعارنا is its own page (prices from the backend, managed in "إدارة الأسعار").
+  { id: SECTION_IDS.pricing, label: 'أسعارنا', route: ROUTES.pricing },
   { id: SECTION_IDS.contact, label: 'تواصل معنا' },
 ];
 

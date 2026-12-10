@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
+import { useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 import { NotificationBell } from '../../../components/notifications/NotificationBell.jsx';
 import { AccountMenu } from '../../../components/shared/AccountMenu.jsx';
-import { SideDrawer } from '../../../components/shared/SideDrawer.jsx';
-import { Icon } from '../../../design-system/Icon.jsx';
+import { MobileNavButton, MobileNavMenu, useMobileNavDismiss } from '../../../components/shared/MobileNav.jsx';
+import { usePageHref } from '../../../features/content-pages/content-pages-store.js';
 import { ROUTES } from '../../../routes/routeConfig.js';
 import { NAV_ITEMS, SECTION_IDS } from '../homeContent.js';
 import { HomeLogo } from './HomeBits.jsx';
@@ -18,10 +19,16 @@ import { HomeLogo } from './HomeBits.jsx';
  */
 export function HomeHeader({ home }) {
   const { signedIn, menuOpen, toggleMenu, closeMenu, goToSection, signOut } = home;
+  const pageHref = usePageHref();
+  const { pathname } = useLocation();
+  const headerRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  useMobileNavDismiss({ open: menuOpen, onClose: closeMenu, headerRef, buttonRef: menuButtonRef });
+  const routeOf = (item) => item.route ?? (item.pageKey ? pageHref(item.pageKey) : null);
 
   const navLink = (item, className, isActive) =>
-    item.route ? (
-      <Link key={item.id} to={item.route} className={className} onClick={closeMenu}>
+    routeOf(item) ? (
+      <Link key={item.id} to={routeOf(item)} className={`${className}${routeOf(item) === pathname ? ' is-active' : ''}`} onClick={closeMenu}>
         {item.label}
       </Link>
     ) : (
@@ -36,7 +43,7 @@ export function HomeHeader({ home }) {
     );
 
   return (
-    <header className="home-header">
+    <header className="home-header" ref={headerRef}>
       <div className="home-container home-header__bar">
         <a href={`#${SECTION_IDS.top}`} className="home-header__brand" onClick={goToSection(SECTION_IDS.top)} aria-label="دقة - أعلى الصفحة">
           <HomeLogo />
@@ -66,41 +73,22 @@ export function HomeHeader({ home }) {
           </a>
         </div>
 
-        <button
-          type="button"
-          className="home-icon-btn home-header__menu"
-          aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-          aria-expanded={menuOpen}
-          aria-controls="home-drawer"
-          onClick={toggleMenu}>
-          <Icon name="menu" size={22} />
-        </button>
+        <MobileNavButton open={menuOpen} onToggle={toggleMenu} controls="home-mobile-nav" buttonRef={menuButtonRef} className="home-icon-btn home-header__menu" />
       </div>
 
-      <SideDrawer id="home-drawer" open={menuOpen} onClose={closeMenu} label="القائمة">
-        <nav className="side-drawer__nav" aria-label="قائمة الجوال">
-          {NAV_ITEMS.map((item, index) => navLink(item, 'side-drawer__link', index === 0))}
-          {signedIn ? (
-            <Link to={ROUTES.myDocuments} className="side-drawer__link" onClick={closeMenu}>
-              مستنداتي
-            </Link>
-          ) : null}
-        </nav>
-        <div className="side-drawer__actions">
-          {signedIn ? (
-            <button type="button" className="home-btn home-btn--outline" onClick={signOut}>
-              تسجيل الخروج
-            </button>
-          ) : (
-            <Link to={ROUTES.login} className="home-btn home-btn--outline" onClick={closeMenu}>
-              تسجيل الدخول
-            </Link>
-          )}
-          <a href={`#${SECTION_IDS.contact}`} className="home-btn home-btn--accent" onClick={goToSection(SECTION_IDS.contact)}>
+      {/* Below 1024px: the menu drops down under the bar (design order: pages, account, booking). */}
+      <MobileNavMenu
+        id="home-mobile-nav"
+        open={menuOpen}
+        onNavigate={closeMenu}
+        onSignOut={signOut}
+        book={
+          <a href={`#${SECTION_IDS.contact}`} className="mobile-nav__book" onClick={goToSection(SECTION_IDS.contact)}>
             احجز استشارتك
           </a>
-        </div>
-      </SideDrawer>
+        }>
+        {NAV_ITEMS.map((item, index) => navLink(item, 'mobile-nav__link', index === 0))}
+      </MobileNavMenu>
     </header>
   );
 }

@@ -1,7 +1,9 @@
 /*
  * Website navigation on small screens and for admins:
- *  - .side-drawer: menu drawer of the Home / site headers (components/shared/SideDrawer.jsx);
- *  - site header below 860px: centred logo, menu button on its left (layouts/SiteLayout.jsx);
+ *  - .mobile-nav: menu of the Home / site headers below 1024px (components/shared/MobileNav.jsx),
+ *    design reference dqa_web_pricing_desktop_responsive.html "Mobile Menu Drawer";
+ *  - .side-drawer: generic side drawer (components/shared/SideDrawer.jsx);
+ *  - site header below 1024px: logo at the start, bell and menu button at the end (layouts/SiteLayout.jsx);
  *  - .adm-dock: Dashboard sidebar next to the public website for admins (layouts/AdminDock.jsx).
  */
 
@@ -47,6 +49,40 @@
 .side-drawer__actions { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid rgb(214 227 255 / 0.6); }
 .side-drawer__actions > * { width: 100%; justify-content: center; gap: 6px; }
 
+/* ------------------------------------------------------------ mobile navigation menu */
+/* Drops down under the header bar, full width, inside the sticky header (so it is always right
+   under the bar). A long menu scrolls inside itself; the page behind keeps its scroll position. */
+.mobile-nav {
+  border-top: 1px solid rgb(214 227 255 / 0.7); background: var(--color-white, #fff);
+  max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  font-family: var(--font-arabic); animation: mobile-nav-in 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.mobile-nav[hidden] { display: none; }
+@keyframes mobile-nav-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .mobile-nav { animation: none; } }
+@media (min-width: 1024px) { .mobile-nav { display: none; } }
+.mobile-nav__list { max-width: 1280px; margin: 0 auto; padding: 16px 24px; display: flex; flex-direction: column; gap: 8px; }
+.mobile-nav__link {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px;
+  background: none; font: 600 14px/21px var(--font-arabic); color: #142b4f; text-align: start; text-decoration: none;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 150ms ease-out;
+}
+.mobile-nav__link:hover { background: rgb(214 227 255 / 0.3); }
+.mobile-nav__link:active { background: rgb(214 227 255 / 0.55); }
+.mobile-nav__link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgb(240 90 34 / 0.45); }
+/* Current page: gray pill, bold orange label (design). */
+.mobile-nav__link.is-active { background: #f4f6f9; color: #ac3400; font-weight: 700; }
+.mobile-nav__link--logout { color: #ac3400; }
+.mobile-nav__account { display: flex; flex-direction: column; gap: 4px; margin-block: 4px; padding-top: 8px; border-top: 1px solid rgb(214 227 255 / 0.6); }
+.mobile-nav__caption { padding-inline: 12px; font: 700 12px/16px var(--font-arabic); color: #354766; }
+.mobile-nav__book {
+  display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; background: #f28c28; color: #142b4f;
+  font: 700 14px/1 var(--font-arabic); text-decoration: none; touch-action: manipulation; transition: opacity 150ms ease-out;
+}
+.mobile-nav__book:hover { opacity: 0.95; }
+.mobile-nav__book:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (max-width: 639.98px) { .mobile-nav__list { padding: 16px; } }
+
 /* ------------------------------------------------- site header (reference م1), responsive */
 .site-header__menu {
   display: none; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px;
@@ -60,12 +96,18 @@
   .site-nav { gap: 16px; }
   .account-menu__name { max-width: 96px; }
 }
-/* Tablets and phones: the navigation moves to the side drawer, opened by the menu button. */
+/* Tablets and phones (design): the navigation moves to the mobile menu; logo at the start, the
+   actions and the menu button at the end. */
 @media (max-width: 1023.98px) {
   .site-header__bar { padding-inline: 24px; }
   .site-nav { display: none; }
-  .site-header__menu { display: inline-grid; }
+  .site-header__actions { margin-inline-start: auto; }
+  .site-header__menu { display: inline-grid; flex-shrink: 0; }
   .site-header__tagline { display: inline; }
+}
+/* Below 768px the account toggle moves into the menu (its dropdown would not fit the screen). */
+@media (max-width: 767.98px) {
+  .site-header__actions .account-menu { display: none; }
 }
 /* Phones: 64px bar; booking and login move to the drawer, the account toggle keeps its avatar. */
 @media (max-width: 639.98px) {
@@ -77,9 +119,6 @@
   .site-header__actions { gap: 8px; min-width: 0; }
   .site-header__actions .site-header__book,
   .site-header__actions .site-header__login { display: none; }
-  .account-menu__toggle { padding: 4px; gap: 0; }
-  .account-menu__name,
-  .account-menu__chevron { display: none; }
   .site-header__actions .ntf-bell__button { width: 36px; height: 36px; }
 }
 /* Phones: page actions (e.g. back) become icon buttons; their text stays for screen readers. */
@@ -89,8 +128,6 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
 }
-/* Booking button inside the drawer */
-.side-drawer__actions .site-header__book { display: inline-flex; }
 
 /* ------------------------------------------- account menu (website navbars, reference م1) */
 .account-menu { position: relative; display: inline-flex; font-family: var(--font-arabic); }
@@ -127,15 +164,12 @@
 .account-menu__item.is-active { background: #fff7f2; color: #ac3400; font-weight: 700; }
 .account-menu__divider { height: 1px; margin-block: 4px; background: rgb(214 227 255 / 0.7); }
 .account-menu__item--logout { color: #ac3400; }
-@media (max-width: 639.98px) {
-  .account-menu__panel { width: min(224px, calc(100vw - 32px)); }
-}
-/* Home header: same round bell; on phones the account toggle keeps only its avatar. */
+/* Never wider than the screen; the panel opens toward the inside of the page from the toggle. */
+.account-menu__panel { max-width: calc(100vw - 32px); }
+/* Home header: same round bell; below 768px the account lives in the mobile menu. */
 .home-header .ntf-bell__button { border-radius: 999px; }
-@media (max-width: 639.98px) {
-  .home-header .account-menu__toggle { padding: 4px; gap: 0; }
-  .home-header .account-menu__name,
-  .home-header .account-menu__chevron { display: none; }
+@media (max-width: 767.98px) {
+  .home-header .account-menu { display: none; }
 }
 
 /* ------------------------------------------------- admin dock on the public website */

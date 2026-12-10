@@ -288,7 +288,8 @@ const errorsUnder = (errors, prefix) => Object.keys(errors).filter((key) => key 
  *   config: object, open: Set<string>, onToggle: (id: string) => void, onDeleteSection: (index: number) => void }} props
  */
 export function ContentPageEditor({ page, content, onChange, errors, config, open, onToggle, onDeleteSection, onAddSection }) {
-  const legal = page.legal;
+  // Legal-layout design (numbered clauses): the legal documents and any page created with that layout.
+  const legal = page.layout ? page.layout === 'legal' : page.legal;
   const { limits } = config;
   /** Error of a field; "path*" = the first error at or under that path. */
   const err = (path) => {

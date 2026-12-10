@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { adminApi } from '../../../api/admin/index.js';
 import { Icon } from '../../../design-system/Icon.jsx';
+import { usePagesList } from '../../../features/content-pages/content-pages-store.js';
 import { Chip, Field } from './AdminUi.jsx';
 
 /** Building blocks of "إدارة الإشعارات": labels, destination picker, recipient search, counters. */
@@ -35,24 +36,39 @@ export const DESTINATION_OPTIONS = [
   { value: 'home', label: 'الصفحة الرئيسية' },
   { value: 'services', label: 'جميع الخدمات' },
   { value: 'service', label: 'خدمة محددة' },
+  { value: 'page', label: 'صفحة محتوى' },
   { value: 'health-check', label: 'الفحص السريع' },
   { value: 'terms', label: 'الشروط والأحكام' },
   { value: 'privacy', label: 'سياسة الخصوصية' },
   { value: 'link', label: 'رابط خارجي (https)' },
 ];
 
-export const EMPTY_DESTINATION = { screen: '', path: '', url: '' };
+export const EMPTY_DESTINATION = { screen: '', serviceId: '', path: '', pageKey: '', url: '' };
 
-/** Form value -> API value (null = none). */
+/**
+ * Form value -> API value (null = none). A service is sent by its stable id (its address is
+ * resolved when the notification is sent and opened, so a later slug change never breaks it); the
+ * slug path is sent only for an older campaign whose service could not be matched.
+ */
 export function toApiDestination(value) {
   if (!value?.screen) return null;
-  if (value.screen === 'service') return { screen: 'service', path: value.path };
+  if (value.screen === 'service') return value.serviceId ? { screen: 'service', serviceId: value.serviceId } : { screen: 'service', path: value.path };
+  if (value.screen === 'page') return { screen: 'page', pageKey: value.pageKey };
   if (value.screen === 'link') return { screen: 'link', url: value.url.trim() };
   return { screen: value.screen };
 }
 
 /** API value -> form value. */
-export const fromApiDestination = (value) => (value ? { screen: value.screen, path: value.path ?? '', url: value.url ?? '' } : { ...EMPTY_DESTINATION });
+export const fromApiDestination = (value) =>
+  value
+    ? { screen: value.screen, serviceId: value.serviceId ?? '', path: value.path ?? '', pageKey: value.pageKey ?? '', url: value.url ?? '' }
+    : { ...EMPTY_DESTINATION };
+
+/** Titles of the published content pages by key (page destinations). */
+export function usePageTitles() {
+  const { data } = usePagesList();
+  return useMemo(() => new Map((data ?? []).map((page) => [page.key, page.title])), [data]);
+}
 
 export function isSafeHttpsUrl(value) {
   if (!value || value.length > 500 || /[\s"'<>\\]/.test(value)) return false;
@@ -78,23 +94,30 @@ export function useServiceSlugPaths(services) {
         titles.unshift(node.title);
         node = node.parentId ? byId.get(node.parentId) : null;
       }
-      return { path: slugs.join('/'), label: titles.join(' › '), depth: service.depth, isActive: service.isActive };
+      return { id: service.id, path: slugs.join('/'), label: titles.join(' › '), depth: service.depth, isActive: service.isActive };
     });
   }, [services]);
 }
 
-export function describeDestination(value, servicePaths) {
+/** Service of a destination: by its id, else (older campaigns) by its slug path. */
+const serviceOf = (value, servicePaths) =>
+  (value.serviceId && servicePaths?.find((s) => s.id === value.serviceId)) || (value.path && servicePaths?.find((s) => s.path === value.path)) || null;
+
+export function describeDestination(value, servicePaths, pageTitles) {
   if (!value) return 'صندوق الإشعارات';
-  if (value.screen === 'service') return servicePaths?.find((s) => s.path === value.path)?.label ?? `خدمة: ${value.path}`;
+  if (value.screen === 'service') return serviceOf(value, servicePaths)?.label ?? `خدمة: ${value.path || value.serviceId}`;
+  if (value.screen === 'page') return `صفحة: ${pageTitles?.get(value.pageKey) ?? value.pageKey}`;
   if (value.screen === 'link') return value.url;
   return DESTINATION_OPTIONS.find((o) => o.value === value.screen)?.label ?? value.screen;
 }
 
 export function DestinationPicker({ label, hint, value, onChange, servicePaths, error }) {
   const id = useId();
+  const { data: pages } = usePagesList();
+  const selectedServiceId = value.screen === 'service' ? (serviceOf(value, servicePaths)?.id ?? '') : '';
   return (
     <div className="adm-stack adm-stack--sm">
-      <Field label={label} hint={hint} error={error && value.screen !== 'service' && value.screen !== 'link' ? error : null} htmlFor={id}>
+      <Field label={label} hint={hint} error={error && !['service', 'page', 'link'].includes(value.screen) ? error : null} htmlFor={id}>
         <select id={id} className="adm-input adm-select" value={value.screen} onChange={(e) => onChange({ ...EMPTY_DESTINATION, screen: e.target.value })}>
           {DESTINATION_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -105,13 +128,32 @@ export function DestinationPicker({ label, hint, value, onChange, servicePaths, 
       </Field>
       {value.screen === 'service' ? (
         <Field label="الخدمة" error={error} htmlFor={`${id}-svc`}>
-          <select id={`${id}-svc`} className="adm-input adm-select" value={value.path} onChange={(e) => onChange({ ...value, path: e.target.value })} aria-invalid={Boolean(error)}>
+          <select
+            id={`${id}-svc`}
+            className="adm-input adm-select"
+            value={selectedServiceId}
+            onChange={(e) => onChange({ ...value, serviceId: e.target.value, path: servicePaths.find((s) => s.id === e.target.value)?.path ?? '' })}
+            aria-invalid={Boolean(error)}>
             <option value="" disabled>
               اختر خدمة…
             </option>
             {servicePaths.map((s) => (
-              <option key={s.path} value={s.path} title={s.label}>
+              <option key={s.id} value={s.id} title={s.label}>
                 {`${'   '.repeat(s.depth)}${s.depth ? '↳ ' : ''}${s.label.split(' › ').pop()}${s.isActive ? '' : ' (غير مفعّلة)'}`}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
+      {value.screen === 'page' ? (
+        <Field label="الصفحة" hint="الصفحات المنشورة. يفتح الإشعار الصفحة على رابطها الحالي حتى لو تغيّر لاحقاً." error={error} htmlFor={`${id}-page`}>
+          <select id={`${id}-page`} className="adm-input adm-select" value={value.pageKey} onChange={(e) => onChange({ ...value, pageKey: e.target.value })} aria-invalid={Boolean(error)}>
+            <option value="" disabled>
+              اختر صفحة…
+            </option>
+            {(pages ?? []).map((page) => (
+              <option key={page.key} value={page.key}>
+                {page.title}
               </option>
             ))}
           </select>

@@ -72,6 +72,26 @@ export const useServiceTree = () => useResource(servicesResource);
 /** @returns {{ data: import('./types.js').HealthCheckFlow | null, loading: boolean, error: unknown, retry: () => void }} */
 export const useHealthCheckFlow = () => useResource(healthCheckResource);
 
+/**
+ * Current address of a service by its stable id, from the catalogue already loaded in this visit
+ * (null when it is not loaded yet or the service is not public). Used by notification links.
+ */
+export function cachedServicePathById(id) {
+  const tree = servicesResource.getSnapshot().data;
+  if (!tree) return null;
+  const walk = (nodes, prefix) => {
+    for (const node of nodes) {
+      const path = [...prefix, node.slug];
+      if (node.id === id) return path;
+      const found = walk(node.children ?? [], path);
+      if (found) return found;
+    }
+    return null;
+  };
+  const path = walk(tree, []);
+  return path ? `/services/${path.map(encodeURIComponent).join('/')}` : null;
+}
+
 /** Called by the Admin Dashboard after a successful change. */
 export function invalidateCatalog() {
   servicesResource.invalidate();

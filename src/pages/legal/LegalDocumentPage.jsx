@@ -9,10 +9,8 @@ import { useLegalBack, useLegalLinkProps } from '../../routes/legalNavigation.js
 import { ROUTES } from '../../routes/routeConfig.js';
 import { LegalSections } from './components/LegalSections.jsx';
 import { LegalToc } from './components/LegalToc.jsx';
-import { formatUpdated, LEGAL_PAGE_DESIGN, sectionId, statusLine } from './legalPageContent.js';
+import { formatUpdated, legalDesign, relatedLegalDocument, sectionId, statusLine } from './legalPageContent.js';
 import { useActiveSection } from './useActiveSection.js';
-
-const otherDocument = (id) => (id === 'terms' ? 'privacy' : 'terms');
 
 /**
  * Terms of Use / Privacy Policy as a full website page (opened from normal navigation, a footer,
@@ -24,14 +22,17 @@ const otherDocument = (id) => (id === 'terms' ? 'privacy' : 'terms');
  * (GET /api/pages/:key); the "last update" is its publication date. The back action returns to
  * the previous in-app screen, or Home when there is none.
  *
- * @param {{ documentId: 'terms' | 'privacy' }} props
+ * Any page with the "legal" layout uses this design (the registration documents, and pages added
+ * in the Dashboard); only the two registration documents show each other as related.
+ *
+ * @param {{ documentId: string }} props page key
  */
 export default function LegalDocumentPage({ documentId }) {
   const resource = useContentPage(documentId);
   const doc = resource.data;
-  const otherId = otherDocument(documentId);
+  const otherId = relatedLegalDocument(documentId);
   const other = useContentPage(otherId).data;
-  const design = LEGAL_PAGE_DESIGN[documentId];
+  const design = legalDesign(documentId);
   useSeoOverride(doc ? { title: doc.title, description: doc.intro || doc.summary } : null);
   const legalLink = useLegalLinkProps();
   const { label: backLabel, back } = useLegalBack();

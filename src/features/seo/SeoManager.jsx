@@ -2,20 +2,23 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useLocation } from 'react-router-dom';
 
 import { assetUrl } from '../catalog/catalog-utils.js';
-import { isDynamicPattern, isSeoExcluded, matchScore, SEO_PAGES, SITE_NAME } from './seo-pages.js';
+import { isDynamicPattern, isSeoExcluded, matchScore, SITE_NAME } from './seo-pages.js';
 import { useSeoSettings } from './seo-store.js';
 
 /**
  * Applies each website page's SEO metadata to <head>: title, description, keywords, robots,
  * canonical URL, Open Graph and Twitter tags.
  *
- * Resolution for the current route: the best-matching page (built-in pages of seo-pages.js and
- * pages saved in the Dashboard) -> the Dashboard settings of that page -> the page's defaults.
+ * Resolution for the current route: the best-matching page of GET /api/seo/pages (built-in pages,
+ * content pages at their current address, pages added in the Dashboard) -> the admin's custom
+ * values of that page -> the page's original defaults (stored separately by the backend).
  * Pages with dynamic content (a service, a legal document) give their own values with
  * useSeoOverride; on dynamic routes ("/services/*") those win over the route-wide settings.
  *
  * Everything is recomputed on every navigation and every managed tag is rewritten or removed, so
- * metadata never leaks from one page to the next. The Dashboard pages are not managed.
+ * metadata never leaks from one page to the next, and each tag exists once: a saved value replaces
+ * the previous one (never appended), a cleared value falls back to the default. The Dashboard pages
+ * are not managed.
  */
 const SeoContext = createContext(null);
 const ATTR = 'data-dqa-seo';
@@ -25,23 +28,18 @@ const clean = (value, max = 400) => {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 };
 
-/** The page entry (built-in or saved custom page) and its saved settings for a path. */
-function resolvePage(pathname, saved) {
-  const savedByKey = new Map((saved ?? []).map((page) => [page.key, page]));
-  const candidates = [
-    ...SEO_PAGES.map((page) => ({ ...page, path: savedByKey.get(page.key)?.path ?? page.path })),
-    ...(saved ?? []).filter((page) => !SEO_PAGES.some((builtIn) => builtIn.key === page.key)).map((page) => ({ key: page.key, path: page.path, defaults: {} })),
-  ];
+/** The best-matching page of the registry for a path (null when none matches). */
+function resolvePage(pathname, pages) {
   let best = null;
   let bestScore = -1;
-  for (const page of candidates) {
+  for (const page of pages ?? []) {
     const score = matchScore(page.path, pathname);
     if (score > bestScore) {
       best = page;
       bestScore = score;
     }
   }
-  return best ? { page: best, settings: savedByKey.get(best.key) ?? null } : { page: null, settings: null };
+  return best;
 }
 
 function absoluteUrl(value, origin) {
@@ -51,46 +49,56 @@ function absoluteUrl(value, origin) {
 }
 
 /** Final metadata of the current page. */
-function computeMeta(pathname, saved, override) {
+function computeMeta(pathname, pages, override) {
   const origin = window.location.origin;
-  const { page, settings } = resolvePage(pathname, saved);
-  const s = settings ?? {};
+  const page = resolvePage(pathname, pages);
+  // Custom values (empty = not set) and the original defaults of the page.
+  const s = page?.custom ?? {};
   const d = page?.defaults ?? {};
   const o = override ?? {};
   const dynamic = page ? isDynamicPattern(page.path) : false;
   // Static pages: Dashboard settings first. Dynamic pages: the page's own content first.
   const pick = (setting, pageValue, fallback) => (dynamic ? pageValue || setting || fallback : setting || pageValue || fallback) || '';
 
-  const title = clean(o.explicitTitle || pick(s.metaTitle, o.title, d.title) || SITE_NAME, 120);
-  const description = clean(o.explicitDescription || pick(s.metaDescription, o.description, d.description), 320);
-  const image = assetUrl(o.explicitImage || pick(s.ogImageUrl, o.image, ''));
-  const canonical = absoluteUrl(s.canonicalUrl, origin) || `${origin}${pathname}`;
-  const robotsIndex = s.robotsIndex ?? d.robotsIndex ?? true;
-  const robotsFollow = s.robotsFollow ?? d.robotsFollow ?? true;
-  const ogTitle = clean(s.ogTitle || title, 120);
-  const ogDescription = clean(s.ogDescription || description, 320);
-  const twitterImage = assetUrl(s.twitterImageUrl) || image;
+  const title = clean(o.explicitTitle || pick(s.metaTitle, o.title, d.metaTitle) || SITE_NAME, 120);
+  const description = clean(o.explicitDescription || pick(s.metaDescription, o.description, d.metaDescription), 320);
+  const image = assetUrl(o.explicitImage || pick(s.ogImageUrl, o.image, d.ogImageUrl));
+  // Canonical: the item's own (a service), the page's custom one, its default, else the page itself.
+  // Dynamic patterns ("/services/*") never apply one canonical to every page below them.
+  const patternCanonical = dynamic ? '' : s.canonicalUrl || d.canonicalUrl;
+  const canonical = absoluteUrl(o.explicitCanonical || patternCanonical, origin) || `${origin}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`;
+  const robotsIndex = o.noindex ? false : (page?.custom ? s.robotsIndex : d.robotsIndex) ?? true;
+  const robotsFollow = (page?.custom ? s.robotsFollow : d.robotsFollow) ?? true;
+  const ogTitle = clean(s.ogTitle || d.ogTitle || title, 120);
+  const ogDescription = clean(s.ogDescription || d.ogDescription || description, 320);
+  const twitterImage = assetUrl(s.twitterImageUrl || d.twitterImageUrl) || image;
 
   return {
     documentTitle: title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`,
     description,
-    keywords: clean(s.keywords, 300),
+    keywords: clean(s.keywords || d.keywords, 300),
     robots: `${robotsIndex ? 'index' : 'noindex'}, ${robotsFollow ? 'follow' : 'nofollow'}`,
     canonical,
     og: { title: ogTitle, description: ogDescription, image, url: canonical },
     twitter: {
-      card: s.twitterCard || (image ? 'summary_large_image' : 'summary'),
-      title: clean(s.twitterTitle || ogTitle, 120),
-      description: clean(s.twitterDescription || ogDescription, 320),
+      card: (page?.custom && s.twitterCard) || (image ? 'summary_large_image' : 'summary'),
+      title: clean(s.twitterTitle || d.twitterTitle || ogTitle, 120),
+      description: clean(s.twitterDescription || d.twitterDescription || ogDescription, 320),
       image: twitterImage,
     },
     content: { heading: s.contentHeading || '', body: s.contentBody || '' },
   };
 }
 
-/** Writes (or removes, when empty) one managed tag. */
+/**
+ * Writes (or removes, when empty) one managed tag. Exactly one tag per name stays in <head>: any
+ * other copy (a static tag of index.html, a duplicate) is removed, so a new value always replaces
+ * the previous one.
+ */
 function setTag(selector, create, value) {
-  let element = document.head.querySelector(`${selector}[${ATTR}]`);
+  const all = [...document.head.querySelectorAll(selector)];
+  let element = all.find((node) => node.hasAttribute(ATTR)) ?? null;
+  for (const node of all) if (node !== element) node.remove();
   if (!value) {
     element?.remove();
     return;

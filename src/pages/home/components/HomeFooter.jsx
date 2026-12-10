@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../routes/routeConfig.js';
 import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
+import { useLegalInfo, usePageHref, usePagesList } from '../../../features/content-pages/content-pages-store.js';
 import { FOOTER, NAV_ITEMS, SECTION_IDS } from '../homeContent.js';
 import { HomeLogo } from './HomeBits.jsx';
 
@@ -10,6 +11,11 @@ import { HomeLogo } from './HomeBits.jsx';
 export function HomeFooter({ home }) {
   const { goToSection, signedIn } = home;
   const { data: services } = useServiceTree();
+  const pageHref = usePageHref();
+  const { data: legal } = useLegalInfo();
+  // Pages added in the Dashboard and marked "show in menus".
+  const menuPages = (usePagesList().data ?? []).filter((page) => page.showInMenu && !page.system);
+  const legalDocs = ['privacy', 'terms'].map((key) => legal?.documents?.find((doc) => doc.key === key)).filter(Boolean);
   const sectionLink = (id, label) => (
     <a key={label} href={`#${id}`} onClick={goToSection(id)}>
       {label}
@@ -26,14 +32,19 @@ export function HomeFooter({ home }) {
         <nav className="home-footer__col" aria-labelledby="home-footer-quick">
           <h3 id="home-footer-quick">{FOOTER.quickLinks}</h3>
           {NAV_ITEMS.filter((item) => item.id !== SECTION_IDS.top && item.id !== SECTION_IDS.contact).map((item) =>
-            item.route ? (
-              <Link key={item.label} to={item.route}>
+            item.route || item.pageKey ? (
+              <Link key={item.label} to={item.route ?? pageHref(item.pageKey)}>
                 {item.label}
               </Link>
             ) : (
               sectionLink(item.id, item.label)
             ),
           )}
+          {menuPages.map((page) => (
+            <Link key={page.key} to={page.path}>
+              {page.title}
+            </Link>
+          ))}
         </nav>
         <nav className="home-footer__col home-hide-narrow" aria-labelledby="home-footer-services">
           <h3 id="home-footer-services">{FOOTER.services}</h3>
@@ -48,8 +59,11 @@ export function HomeFooter({ home }) {
           <h3 id="home-footer-contact">{FOOTER.contact}</h3>
           {sectionLink(SECTION_IDS.contact, 'تواصل معنا')}
           {sectionLink(SECTION_IDS.contact, 'احجز استشارتك')}
-          <Link to={ROUTES.privacy}>سياسة الخصوصية</Link>
-          <Link to={ROUTES.terms}>الشروط والأحكام</Link>
+          {legalDocs.map((doc) => (
+            <Link key={doc.key} to={doc.path}>
+              {doc.title}
+            </Link>
+          ))}
         </nav>
       </div>
       <div className="home-footer__bottom">

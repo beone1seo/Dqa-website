@@ -1,3 +1,5 @@
+import { cachedServicePathById } from '../features/catalog/catalog-store.js';
+import { pageKeyPath } from '../features/content-pages/content-pages-store.js';
 import { adminReviewRequestPath, ROUTES } from './routeConfig.js';
 
 /**
@@ -8,14 +10,17 @@ import { adminReviewRequestPath, ROUTES } from './routeConfig.js';
 const DESTINATION_ROUTES = Object.freeze({
   home: ROUTES.home,
   notifications: ROUTES.notifications,
-  terms: ROUTES.terms,
-  privacy: ROUTES.privacy,
+  // Legal documents by their stable key: /pages/<key> opens their current address (slug).
+  terms: pageKeyPath('terms'),
+  privacy: pageKeyPath('privacy'),
   services: ROUTES.services,
   'health-check': ROUTES.healthCheck,
 });
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
+
+const PAGE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Service / sub-service page from its slug path ("company-formation/new-company"). */
 function servicePagePath(path) {
@@ -36,7 +41,18 @@ export function externalLinkOf(destination) {
 
 /** @param {{ screen: string, params?: Record<string, string> } | null | undefined} destination */
 export function destinationPath(destination) {
-  if (destination?.screen === 'service') return servicePagePath(destination.params?.path) ?? ROUTES.services;
+  // A service by its stable id (current address from the loaded catalogue), else by the slug path
+  // saved with the notification (an old address there is redirected by the service page).
+  if (destination?.screen === 'service') {
+    const id = destination.params?.serviceId;
+    const live = typeof id === 'string' && OBJECT_ID.test(id) ? cachedServicePathById(id) : null;
+    return live ?? servicePagePath(destination.params?.path) ?? ROUTES.services;
+  }
+  // A content page by its stable key.
+  if (destination?.screen === 'page') {
+    const key = destination.params?.key;
+    return typeof key === 'string' && PAGE_KEY.test(key) && key.length <= 60 ? pageKeyPath(key) : ROUTES.home;
+  }
   // Admin review request (admins, website inbox): the request's Dashboard page.
   if (destination?.screen === 'admin-review-request') {
     const id = destination.params?.id;

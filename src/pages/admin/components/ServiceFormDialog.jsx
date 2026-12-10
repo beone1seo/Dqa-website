@@ -5,6 +5,8 @@ import { Icon } from '../../../design-system/Icon.jsx';
 import { assetUrl } from '../../../features/catalog/catalog-utils.js';
 import { IconPicker, ImageField, ServicePicker } from './AdminPickers.jsx';
 import { Button, Dialog, Switch, TextInput } from './AdminUi.jsx';
+import { SlugField } from './SlugControls.jsx';
+import { normalizeSlug } from './slug-utils.js';
 
 const EMPTY = {
   title: '',
@@ -28,6 +30,8 @@ const EMPTY = {
   seoTitle: '',
   seoDescription: '',
   ogImageUrl: '',
+  canonicalUrl: '',
+  robotsIndex: true,
   isActive: true,
   showOnHome: true,
 };
@@ -54,7 +58,31 @@ const FIELD_SECTION = {
   seoTitle: 'seo',
   seoDescription: 'seo',
   ogImageUrl: 'seo',
+  canonicalUrl: 'seo',
+  robotsIndex: 'seo',
+  slug: 'general',
 };
+
+/**
+ * A confirmation shown inside the form (a second modal over this one would also close the form on
+ * Escape).
+ */
+function InlineConfirm({ title, children, confirmLabel, confirmIcon, onConfirm, onCancel, busy }) {
+  return (
+    <div className="adm-card adm-stack adm-stack--sm adm-inline-confirm" role="alertdialog" aria-label={title}>
+      <strong>{title}</strong>
+      {children}
+      <span className="adm-row adm-row--wrap">
+        <Button variant="secondary" onClick={onCancel} disabled={busy}>
+          إلغاء
+        </Button>
+        <Button icon={confirmIcon} busy={busy} onClick={onConfirm} data-autofocus>
+          {confirmLabel}
+        </Button>
+      </span>
+    </div>
+  );
+}
 
 /** Ids of a service and all its descendants (a service cannot be moved under itself). */
 function subtreeIds(services, rootId) {
@@ -138,6 +166,7 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState(null);
+  const [confirm, setConfirm] = useState(null); // 'slug' | 'restore'
 
   useEffect(() => {
     if (!open) return undefined;
@@ -150,31 +179,36 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
       setSection('general');
       setErrors({});
       setFormError(null);
+      setConfirm(null);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [open, service, parentId]);
 
   const excluded = useMemo(() => (service ? subtreeIds(services, service.id) : new Set()), [services, service]);
   const byId = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);
-  const slugPath = useMemo(() => {
-    const parts = [form.slug || service?.slug || '…'];
+  // Address of the parent chain ("company-formation/"), then this service's slug.
+  const parentPath = useMemo(() => {
+    const parts = [];
     let parent = form.parentId ? byId.get(form.parentId) : null;
     while (parent) {
       parts.unshift(parent.slug);
       parent = parent.parentId ? byId.get(parent.parentId) : null;
     }
-    return parts.join('/');
-  }, [byId, form.parentId, form.slug, service]);
+    return parts.map((part) => `${part}/`).join('');
+  }, [byId, form.parentId]);
+  const slugPath = `${parentPath}${normalizeSlug(form.slug) || service?.slug || '…'}`;
+  // An existing service whose own slug changes: confirmed before saving (the old address redirects).
+  const slugChanging = Boolean(service) && Boolean(normalizeSlug(form.slug)) && normalizeSlug(form.slug) !== service.slug;
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const onText = (key) => (event) => set(key)(event.target.value);
   const isRoot = !form.parentId;
 
-  const submit = async (event) => {
-    event?.preventDefault();
+  const submit = async (event, confirmSlugChange = false) => {
+    event?.preventDefault?.();
     const nextErrors = {};
     if (!form.title.trim()) nextErrors.title = 'اسم الخدمة مطلوب';
-    if (form.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug.trim().toLowerCase())) {
+    if (form.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizeSlug(form.slug))) {
       nextErrors.slug = 'حروف إنجليزية صغيرة وأرقام وشرطات فقط';
     }
     const orderText = String(form.order).trim();
@@ -182,6 +216,11 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setSection('general');
+      return;
+    }
+    if (slugChanging && !confirmSlugChange) {
+      setSection('general');
+      setConfirm('slug');
       return;
     }
 
@@ -205,23 +244,47 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
       seoTitle: form.seoTitle,
       seoDescription: form.seoDescription,
       ogImageUrl: form.ogImageUrl,
+      canonicalUrl: form.canonicalUrl.trim(),
+      robotsIndex: form.robotsIndex !== false,
       isActive: form.isActive,
       showOnHome: form.showOnHome,
-      ...(form.slug.trim() && { slug: form.slug.trim().toLowerCase() }),
+      ...(normalizeSlug(form.slug) && { slug: normalizeSlug(form.slug) }),
+      ...(slugChanging && { confirmSlugChange: true }),
       // Empty order: a new service goes last; an edited one keeps its place.
       ...(orderText && { order: Number(orderText) }),
     };
     setSaving(true);
     setFormError(null);
+    setConfirm(null);
     try {
       const result = service ? await adminApi.updateService(service.id, body) : await adminApi.createService(body);
-      onSaved(result.service, service ? 'تم حفظ التعديلات' : 'تمت إضافة الخدمة');
+      onSaved(result.service, slugChanging ? 'تم حفظ التعديلات. الرابط القديم يحوّل إلى الرابط الجديد.' : service ? 'تم حفظ التعديلات' : 'تمت إضافة الخدمة');
     } catch (error) {
+      if (error?.code === 'SLUG_CHANGE_CONFIRMATION_REQUIRED') {
+        setSection('general');
+        setConfirm('slug');
+        return;
+      }
       const fieldErrors = error?.fieldErrors ?? {};
       setErrors(fieldErrors);
       const first = Object.keys(fieldErrors)[0];
       if (first) setSection(FIELD_SECTION[first] ?? 'general');
       setFormError(error?.message || 'تعذر الحفظ');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  /** "عودة للوضع الافتراضي" of the SEO tab: clears the custom SEO values only (content untouched). */
+  const restoreSeo = async () => {
+    setSaving(true);
+    setFormError(null);
+    try {
+      const result = await adminApi.restoreServiceSeo(service.id);
+      setConfirm(null);
+      onSaved(result.service, 'تمت العودة لإعدادات SEO الافتراضية');
+    } catch (error) {
+      setFormError(error?.message || 'تعذرت العودة للوضع الافتراضي');
     } finally {
       setSaving(false);
     }
@@ -252,6 +315,22 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
           <p className="adm-alert" role="alert">
             <Icon name="error" size={18} /> {formError}
           </p>
+        ) : null}
+
+        {confirm === 'slug' ? (
+          <InlineConfirm
+            title="تغيير رابط الخدمة؟"
+            confirmLabel="تأكيد تغيير الرابط والحفظ"
+            confirmIcon="alt_route"
+            busy={saving}
+            onCancel={() => setConfirm(null)}
+            onConfirm={() => submit(null, true)}>
+            <span className="adm-muted">الرابط الحالي</span>
+            <code dir="ltr">{service?.path ?? `/services/${service?.slug}`}</code>
+            <span className="adm-muted">الرابط الجديد</span>
+            <code dir="ltr">{`/services/${slugPath}`}</code>
+            <p className="adm-muted">الرابط القديم وروابط خدماته الفرعية ستظل تعمل وتحوّل للرابط الجديد. الإشعارات والروابط الداخلية تتبع الخدمة تلقائياً.</p>
+          </InlineConfirm>
         ) : null}
 
         <div className="adm-tabs" role="tablist" aria-label="أقسام الخدمة">
@@ -295,14 +374,15 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
                 maxLength={6}
               />
               <TextInput label="التصنيف" hint={isRoot ? 'مثل: خدمات قانونية' : 'اتركه فارغاً لاستخدام تصنيف الخدمة الرئيسية'} value={form.category} onChange={onText('category')} error={errors.category} maxLength={60} />
-              <TextInput
-                label="المعرّف في الرابط (slug)"
-                hint="اختياري. حروف إنجليزية صغيرة وأرقام وشرطات، يُنشأ تلقائياً إن تُرك فارغاً."
-                dir="ltr"
+              <SlugField
+                kind="service"
                 value={form.slug}
-                onChange={onText('slug')}
+                onChange={set('slug')}
+                exclude={service?.id}
+                current={service?.slug}
+                prefix={`/services/${parentPath}`}
+                hint={service ? 'عند تغييره يظل الرابط القديم يعمل ويحوّل للرابط الجديد.' : 'اختياري. يُنشأ تلقائياً إن تُرك فارغاً.'}
                 error={errors.slug}
-                maxLength={80}
               />
             </div>
             <TextInput label="الوصف" multiline rows={3} value={form.description} onChange={onText('description')} error={errors.description} maxLength={600} />
@@ -432,6 +512,42 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
                 onChange={set('ogImageUrl')}
                 error={errors.ogImageUrl}
               />
+              <TextInput
+                label="الرابط الأساسي (Canonical URL)"
+                hint="فارغ = رابط صفحة الخدمة نفسها (الموصى به). رابط كامل https:// أو مسار يبدأ بـ /."
+                dir="ltr"
+                value={form.canonicalUrl}
+                onChange={onText('canonicalUrl')}
+                error={errors.canonicalUrl}
+                maxLength={500}
+              />
+              <Switch
+                checked={form.robotsIndex !== false}
+                onChange={set('robotsIndex')}
+                label="السماح بالظهور في محركات البحث (index)"
+                description="عند الإيقاف تُضاف noindex وتُستبعد الصفحة من خريطة الموقع."
+              />
+              {service ? (
+                confirm === 'restore' ? (
+                  <InlineConfirm
+                    title="العودة للوضع الافتراضي؟"
+                    confirmLabel="عودة للوضع الافتراضي"
+                    confirmIcon="restart_alt"
+                    busy={saving}
+                    onCancel={() => setConfirm(null)}
+                    onConfirm={restoreSeo}>
+                    <p className="adm-muted">
+                      {`ستُحذف قيم SEO المخصصة لهذه الخدمة وتُستخدم القيم الافتراضية: العنوان "${service.seoDefaults?.title || service.title}"، والوصف من وصف الصفحة، وصورة رأس الصفحة، وفهرسة مسموحة. لن يتأثر محتوى الخدمة ولا أي إعدادات أخرى، والتعديلات غير المحفوظة في النموذج ستُلغى.`}
+                    </p>
+                  </InlineConfirm>
+                ) : (
+                  <span>
+                    <Button variant="secondary" icon="restart_alt" onClick={() => setConfirm('restore')} disabled={saving}>
+                      عودة للوضع الافتراضي
+                    </Button>
+                  </span>
+                )
+              ) : null}
             </div>
             <SeoPreview form={form} slugPath={slugPath} />
           </div>

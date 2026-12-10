@@ -1,29 +1,29 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
 import { AccountMenu } from '../components/shared/AccountMenu.jsx';
 import { LegalLinks } from '../components/shared/LegalLinks.jsx';
-import { SideDrawer } from '../components/shared/SideDrawer.jsx';
+import { MobileNavButton, MobileNavMenu, useMobileNavDismiss } from '../components/shared/MobileNav.jsx';
 import { NotificationBell } from '../components/notifications/NotificationBell.jsx';
 import { useAuth } from '../context/auth/auth-context.js';
 import { PageSeoContent } from '../features/seo/SeoManager.jsx';
-import { Icon } from '../design-system/Icon.jsx';
 import { HomeLogo } from '../pages/home/components/HomeBits.jsx';
+import { usePageHref, usePagesList } from '../features/content-pages/content-pages-store.js';
 import { ROUTES } from '../routes/routeConfig.js';
 
 /** Home contact section (the existing way to reach the office and book a consultation). */
 const CONTACT = { pathname: ROUTES.home, hash: '#contact' };
 
 /**
- * Website navigation (reference م1): pages (the current one is marked as selected) and the Home
- * sections that have no page of their own (أسعارنا, تواصل معنا).
+ * Website navigation (reference م1, item order of dqa_web_pricing_desktop_responsive.html): pages
+ * (the current one is marked as selected) and the Home contact section (تواصل معنا).
  */
 const NAV = [
   { to: ROUTES.home, label: 'الرئيسية', end: true },
   { to: ROUTES.services, label: 'جميع الخدمات' },
   { to: ROUTES.healthCheck, label: 'الفحص السريع' },
-  { to: ROUTES.about, label: 'من نحن' },
-  { section: { pathname: ROUTES.home, hash: '#pricing' }, label: 'أسعارنا' },
+  { pageKey: 'about', label: 'من نحن' },
+  { to: ROUTES.pricing, label: 'أسعارنا' },
   { section: CONTACT, label: 'تواصل معنا' },
 ];
 
@@ -32,8 +32,8 @@ const NAV = [
  * (design references ش / سس), the services / quick check pages and مستنداتي. Navbar of reference
  * م1: DQA logo + tagline, the navigation (current page selected), the notifications bell, the
  * account menu (signed in) or "تسجيل الدخول", and "احجز استشارتك". `actions` adds page actions
- * (e.g. a back button) before the bell. Below 1024px the navigation moves to a side drawer opened
- * by the menu button.
+ * (e.g. a back button) before the bell. Below 1024px the navigation moves to the mobile menu that
+ * drops down under the bar (components/shared/MobileNav.jsx), opened by the menu button.
  */
 export function SiteLayout({ children, actions }) {
   const { status, logout } = useAuth();
@@ -43,7 +43,10 @@ export function SiteLayout({ children, actions }) {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  // A link inside the drawer navigated: close it.
+  const headerRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  useMobileNavDismiss({ open: menuOpen, onClose: closeMenu, headerRef, buttonRef: menuButtonRef });
+  // A link inside the menu navigated: close it.
   useEffect(() => {
     const timer = window.setTimeout(() => setMenuOpen(false), 0);
     return () => window.clearTimeout(timer);
@@ -54,6 +57,10 @@ export function SiteLayout({ children, actions }) {
     void logout().then(() => navigate(ROUTES.home, { replace: true }));
   };
 
+  const pageHref = usePageHref();
+  const pagesList = usePagesList().data;
+  // Pages added in the Dashboard and marked "show in menus" (footer).
+  const menuPages = (pagesList ?? []).filter((page) => page.showInMenu && !page.system);
   const navClass = (base) => ({ isActive }) => `${base}${isActive ? ' is-active' : ''}`;
   const navItem = (item, base, onClick) =>
     item.section ? (
@@ -61,7 +68,7 @@ export function SiteLayout({ children, actions }) {
         {item.label}
       </Link>
     ) : (
-      <NavLink key={item.label} to={item.to} end={item.end} className={navClass(base)} onClick={onClick}>
+      <NavLink key={item.label} to={item.to ?? pageHref(item.pageKey)} end={item.end} className={navClass(base)} onClick={onClick}>
         {item.label}
       </NavLink>
     );
@@ -71,7 +78,7 @@ export function SiteLayout({ children, actions }) {
       <a className="skip-link" href="#site-main">
         تخطي إلى المحتوى
       </a>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="site-header__bar">
           <Link to={ROUTES.home} className="site-header__brand" aria-label="دقة - الصفحة الرئيسية">
             <HomeLogo />
@@ -94,47 +101,27 @@ export function SiteLayout({ children, actions }) {
               احجز استشارتك
             </Link>
           </div>
-          <button
-            type="button"
+          <MobileNavButton
+            open={menuOpen}
+            onToggle={() => setMenuOpen((open) => !open)}
+            controls="site-mobile-nav"
+            buttonRef={menuButtonRef}
             className="site-header__menu"
-            aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            aria-expanded={menuOpen}
-            aria-controls="site-drawer"
-            onClick={() => setMenuOpen((open) => !open)}>
-            <Icon name="menu" size={22} />
-          </button>
+          />
         </div>
-      </header>
-
-      <SideDrawer id="site-drawer" open={menuOpen} onClose={closeMenu} label="القائمة">
-        <nav className="side-drawer__nav" aria-label="قائمة الجوال">
-          {NAV.map((item) => navItem(item, 'side-drawer__link', closeMenu))}
-          {signedIn ? (
-            <>
-              <NavLink to={ROUTES.myDocuments} className={navClass('side-drawer__link')} onClick={closeMenu}>
-                مستنداتي
-              </NavLink>
-              <NavLink to={ROUTES.notifications} className={navClass('side-drawer__link')} onClick={closeMenu}>
-                الإشعارات
-              </NavLink>
-            </>
-          ) : null}
-        </nav>
-        <div className="side-drawer__actions">
-          {signedIn ? (
-            <button type="button" className="site-button site-button--soft" onClick={signOut}>
-              تسجيل الخروج
-            </button>
-          ) : (
-            <Link to={ROUTES.login} className="site-button site-button--soft" onClick={closeMenu}>
-              تسجيل الدخول
+        <MobileNavMenu
+          id="site-mobile-nav"
+          open={menuOpen}
+          onNavigate={closeMenu}
+          onSignOut={signOut}
+          book={
+            <Link to={CONTACT} className="mobile-nav__book" onClick={closeMenu}>
+              احجز استشارتك
             </Link>
-          )}
-          <Link to={CONTACT} className="site-header__book" onClick={closeMenu}>
-            احجز استشارتك
-          </Link>
-        </div>
-      </SideDrawer>
+          }>
+          {NAV.map((item) => navItem(item, 'mobile-nav__link', closeMenu))}
+        </MobileNavMenu>
+      </header>
 
       <main id="site-main" className="site-main" tabIndex={-1}>
         {children}
@@ -144,6 +131,22 @@ export function SiteLayout({ children, actions }) {
       <footer className="site-footer">
         <div className="site-footer__bar">
           <span>© {new Date().getFullYear()} مكتب دقة للحلول المالية والمراجعة. جميع الحقوق محفوظة.</span>
+          {menuPages.length ? (
+            <nav className="legal-links legal-links--inverse" aria-label="صفحات">
+              {menuPages.map((page, index) => (
+                <span key={page.key} className="legal-links__item">
+                  {index > 0 && (
+                    <span className="legal-links__dot" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  <NavLink to={page.path} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
+                    {page.title}
+                  </NavLink>
+                </span>
+              ))}
+            </nav>
+          ) : null}
           <LegalLinks className="legal-links--inverse" />
         </div>
       </footer>

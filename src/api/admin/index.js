@@ -43,6 +43,16 @@ export const adminApi = {
   reorderServices: (parentId, orderedIds) => api.put('/admin/services/reorder', { parentId, orderedIds }, json),
   serviceImpact: (id) => api.get(`/admin/services/${encodeURIComponent(id)}/impact`),
   deleteService: (id, force = false) => api.delete(`/admin/services/${encodeURIComponent(id)}${force ? '?force=true' : ''}`),
+  /** Clears the service's custom SEO values: its generated defaults apply again. */
+  restoreServiceSeo: (id) => api.post(`/admin/services/${encodeURIComponent(id)}/seo/restore-defaults`, {}, json),
+
+  // Slugs (addresses) and old addresses
+  /** @param {'service' | 'page'} kind @param {string} slug @param {string} [exclude] service id / page key being edited */
+  checkSlug: (kind, slug, exclude) => api.get('/admin/slugs/check', { params: { kind, slug, ...(exclude && { exclude }) } }),
+  redirects: () => api.get('/admin/redirects'),
+  /** Server-side 301 rules of the website (.htaccess): real synchronization state, and "sync now". */
+  redirectSync: () => api.get('/admin/redirects/sync'),
+  runRedirectSync: () => api.post('/admin/redirects/sync', {}, json),
 
   // Quick health check
   healthCheck: () => api.get('/admin/health-check'),
@@ -146,8 +156,29 @@ export const adminApi = {
   saveContentDraft: (key, expectedRevision, content) => api.put(`/admin/pages/${encodeURIComponent(key)}/draft`, { expectedRevision, content }, json),
   publishContentPage: (key, body) => api.post(`/admin/pages/${encodeURIComponent(key)}/publish`, body, json),
   discardContentDraft: (key, expectedRevision) => api.post(`/admin/pages/${encodeURIComponent(key)}/discard`, { expectedRevision }, json),
+  /** @param {{ title: string, slug?: string, layout: 'sections' | 'legal', showInMenu?: boolean }} body */
+  createContentPage: (body) => api.post('/admin/pages', body, json),
+  /** @param {{ slug?: string, showInMenu?: boolean, confirmSlugChange?: boolean }} body */
+  updateContentPageSettings: (key, body) => api.patch(`/admin/pages/${encodeURIComponent(key)}/settings`, body, json),
+  deleteContentPage: (key) => api.delete(`/admin/pages/${encodeURIComponent(key)}`),
+  reorderContentPages: (orderedKeys) => api.put('/admin/pages/reorder', { orderedKeys }, json),
+
+  // "إدارة الأسعار" (public: GET /api/pricing)
+  pricing: () => api.get('/admin/pricing'),
+  savePricingSettings: (body) => api.put('/admin/pricing/settings', body, json),
+  createPricingSection: (body) => api.post('/admin/pricing/sections', body, json),
+  updatePricingSection: (id, body) => api.patch(`/admin/pricing/sections/${encodeURIComponent(id)}`, body, json),
+  deletePricingSection: (id) => api.delete(`/admin/pricing/sections/${encodeURIComponent(id)}`),
+  reorderPricingSections: (orderedIds) => api.put('/admin/pricing/sections/reorder', { orderedIds }, json),
+  createPricingItem: (sectionId, body) => api.post(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items`, body, json),
+  updatePricingItem: (sectionId, itemId, body) =>
+    api.patch(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items/${encodeURIComponent(itemId)}`, body, json),
+  deletePricingItem: (sectionId, itemId) => api.delete(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items/${encodeURIComponent(itemId)}`),
+  reorderPricingItems: (sectionId, orderedIds) => api.put(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items/reorder`, { orderedIds }, json),
 
   seoPages: () => api.get('/admin/seo/pages'),
   saveSeoPage: (key, body) => api.put(`/admin/seo/pages/${encodeURIComponent(key)}`, body, json),
   resetSeoPage: (key) => api.delete(`/admin/seo/pages/${encodeURIComponent(key)}`),
+  /** "عودة للوضع الافتراضي": the page's original default SEO applies again. */
+  restoreSeoDefaults: (key) => api.post(`/admin/seo/pages/${encodeURIComponent(key)}/restore-defaults`, {}, json),
 };

@@ -6,6 +6,7 @@ import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { assetUrl, resolvePath, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
+import { useOldAddressRedirect } from '../../routes/useOldAddressRedirect.js';
 import { CatalogError, ServiceNotFound, ServiceVisual, usesImage } from './ServiceBits.jsx';
 import { ServiceSeo } from './ServiceSeo.jsx';
 
@@ -31,15 +32,16 @@ export default function ServiceDetailPage() {
   const params = useParams();
   const path = (params['*'] ?? '').split('/').filter(Boolean).map((part) => decodeURIComponent(part));
   const { data, loading, error, retry } = useServiceTree();
+  const chain = data ? resolvePath(data, path) : null;
+  // An address that matches no current service may be an old one (a slug changed): it is replaced
+  // by the service's current address; the not-found state shows only when nothing lives there.
+  const oldAddress = useOldAddressRedirect(Boolean(data) && !chain);
 
   let content;
   if (loading && !data) content = <ServiceDetailSkeleton />;
   else if (error && !data) content = <StateFrame><CatalogError error={error} onRetry={retry} /></StateFrame>;
-  else {
-    const chain = resolvePath(data ?? [], path);
-    if (!chain) content = <StateFrame><ServiceNotFound /></StateFrame>;
-    else content = <ServiceDetail chain={chain} path={path} />;
-  }
+  else if (!chain) content = oldAddress === 'none' ? <StateFrame><ServiceNotFound /></StateFrame> : <ServiceDetailSkeleton />;
+  else content = <ServiceDetail chain={chain} path={path} />;
 
   return (
     <SiteLayout>

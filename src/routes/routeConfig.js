@@ -11,10 +11,12 @@ export const ROUTES = Object.freeze({
   verifyResetOtp: '/verify-reset-otp',
   resetPassword: '/reset-password',
   resetSuccess: '/reset-success',
-  /** من نحن (content managed in the Dashboard, "إدارة الصفحات"). */
-  about: '/about',
-  terms: '/terms',
-  privacy: '/privacy',
+  /**
+   * Content pages (من نحن, the legal documents, pages added in the Dashboard) have no fixed address:
+   * each lives at /<slug>, slug managed in the Dashboard ("إدارة الصفحات") and read from the API.
+   * /pages/<key> is the stable address of a page by key: it redirects to the current slug.
+   */
+  pages: '/pages',
   /** The signed-in customer's documents, and adding one (designs dqa_web_my_documents / add_document). */
   myDocuments: '/documents',
   addDocument: '/documents/new',
@@ -24,6 +26,8 @@ export const ROUTES = Object.freeze({
   services: '/services',
   /** Quick health check (references 14 / 16). */
   healthCheck: '/health-check',
+  /** "أسعارنا" (designs dqa_web_pricing_desktop_responsive / dqa_pricing), prices from GET /api/pricing. */
+  pricing: '/pricing',
   /** Admin Dashboard (role admin only). */
   admin: '/admin',
   adminServices: '/admin/services',
@@ -35,14 +39,13 @@ export const ROUTES = Object.freeze({
   adminReviewRequests: '/admin/review-requests',
   /** Website SEO per page. */
   adminSeo: '/admin/seo',
-  /** Managed content pages: من نحن, سياسة الخصوصية, الشروط والأحكام. */
+  /** Managed content pages: system pages and pages added by admins. */
   adminPages: '/admin/pages',
+  /** "إدارة الأسعار": pricing sections and items. */
+  adminPricing: '/admin/pricing',
   /** Notification campaigns (compose, send, history). */
   adminNotifications: '/admin/notifications',
 });
 
 /** Admin page of one review request. */
 export const adminReviewRequestPath = (id) => `${ROUTES.adminReviewRequests}/${encodeURIComponent(id)}`;
-
-/** Public routes of the legal documents (they work when opened directly or refreshed). */
-export const LEGAL_PATHS = Object.freeze({ terms: ROUTES.terms, privacy: ROUTES.privacy });

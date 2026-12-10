@@ -64,6 +64,8 @@ const schema = z.object({
  */
 export default function AddDocumentPage() {
   const [limitsText, setLimitsText] = useState('');
+  /** The server refuses uploads right now (private storage not ready): said before a file is picked. */
+  const [uploadsOff, setUploadsOff] = useState(false);
   const [progress, setProgress] = useState(null);
   const [saved, setSaved] = useState(null); // name of the last saved document
   const [toast, setToast] = useState(null);
@@ -77,6 +79,7 @@ export default function AddDocumentPage() {
       .then((summary) => {
         if (!active) return;
         serverLimits.maxFileBytes = summary.limits.maxFileBytes;
+        setUploadsOff(summary.uploadsAvailable === false);
         setLimitsText(`الصيغ المدعومة: ${summary.limits.fileTypes.join(', ')} (بحد أقصى ${formatBytes(summary.limits.maxFileBytes)})`);
       })
       .catch(() => {
@@ -139,6 +142,13 @@ export default function AddDocumentPage() {
 
             <TextArea label="وصف أو ملاحظات (اختياري)" rows={3} placeholder="أضف أي ملاحظات حول المستند أو تاريخ الانتهاء..." maxLength={500} {...field('notes')} />
 
+            {uploadsOff && !formError ? (
+              <div className="mydocs-error-box" role="alert">
+                <Icon name="error" size={20} />
+                <p>رفع المستندات غير متاح حالياً، حاول مرة أخرى لاحقاً. مستنداتك المحفوظة متاحة كالمعتاد.</p>
+              </div>
+            ) : null}
+
             {formError ? (
               <div className="mydocs-error-box" role="alert">
                 <Icon name="error" size={20} />
@@ -161,7 +171,7 @@ export default function AddDocumentPage() {
               <Link to={ROUTES.myDocuments} className="mydocs-btn mydocs-btn--outline mydocs-btn--lg" aria-disabled={submitting || undefined} onClick={(event) => submitting && event.preventDefault()}>
                 إلغاء
               </Link>
-              <button type="submit" className="mydocs-btn mydocs-btn--primary mydocs-btn--lg" disabled={submitting} aria-busy={submitting || undefined}>
+              <button type="submit" className="mydocs-btn mydocs-btn--primary mydocs-btn--lg" disabled={submitting || uploadsOff} aria-busy={submitting || undefined}>
                 {submitting ? <span className="dqa-spinner" aria-hidden="true" /> : <Icon name="save" size={20} />}
                 <span>{submitting ? 'جارٍ الحفظ...' : 'حفظ المستند'}</span>
               </button>

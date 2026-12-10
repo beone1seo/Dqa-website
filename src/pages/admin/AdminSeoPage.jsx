@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
-import { SEO_GROUPS, SEO_PAGES, SITE_NAME } from '../../features/seo/seo-pages.js';
+import { SEO_GROUPS, SITE_NAME } from '../../features/seo/seo-pages.js';
 import { invalidateSeo } from '../../features/seo/seo-store.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ImageField } from './components/AdminPickers.jsx';
@@ -25,9 +25,13 @@ import {
 
 /**
  * "إدارة SEO": the SEO settings of every website page (title, description, keywords, canonical,
- * robots, Open Graph, Twitter card, optional SEO text). Pages come from the website's page
- * registry (features/seo/seo-pages.js) plus custom pages added here; a page without saved settings
- * uses its defaults. Saved changes apply on the website's next page load.
+ * robots, Open Graph, Twitter card, optional SEO text). Pages come from the backend registry
+ * (GET /api/admin/seo/pages: built-in pages, content pages at their current address, pages added
+ * here), each with its original defaults kept apart from the custom values:
+ *  - "حفظ" replaces the custom values (a cleared field drops its previous value: the default applies),
+ *  - "عودة للوضع الافتراضي" (after a confirmation) removes the custom values: the original defaults
+ *    apply again, whatever was saved before. Page content and other settings are untouched.
+ * Saved changes apply on the website's next page load.
  */
 
 const TITLE_RANGE = [50, 60];
@@ -54,6 +58,24 @@ const EMPTY_FORM = {
   contentHeading: '',
   contentBody: '',
 };
+
+/** The fields PUT /api/admin/seo/pages/:key accepts (strict schema): nothing else is ever sent. */
+const FORM_FIELDS = Object.keys(EMPTY_FORM);
+
+/**
+ * Only the editable SEO values of a saved record. `custom` may carry record metadata (id, key, dates,
+ * editor...) depending on the API version; sending those back made every save after the first one
+ * fail with "طلب غير صالح" (unknown fields), until "استعادة الوضع الافتراضي" cleared the record.
+ */
+function editableValues(source) {
+  const values = {};
+  if (!source) return values;
+  for (const key of FORM_FIELDS) {
+    const value = source[key];
+    if (typeof value === typeof EMPTY_FORM[key]) values[key] = value;
+  }
+  return values;
+}
 
 function isValidCanonical(value) {
   if (!value) return true;
@@ -96,14 +118,14 @@ function RangeCounter({ value, range }) {
 /** Search result and social card previews of the final values (falls back like the website does). */
 function SeoPreviews({ form, page }) {
   const host = typeof window !== 'undefined' ? window.location.host : '';
-  const title = form.metaTitle || page.defaults?.title || SITE_NAME;
+  const title = form.metaTitle || page.defaults?.metaTitle || SITE_NAME;
   const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`;
-  const description = form.metaDescription || page.defaults?.description || 'وصف الصفحة في نتائج البحث.';
+  const description = form.metaDescription || page.defaults?.metaDescription || 'وصف الصفحة في نتائج البحث.';
   const displayPath = form.canonicalUrl && !form.canonicalUrl.startsWith('/') ? form.canonicalUrl.replace(/^https:\/\//, '') : `${host}${form.canonicalUrl || page.path.replace(/\/\*$/, '/…')}`;
-  const ogTitle = form.ogTitle || title;
-  const ogDescription = form.ogDescription || description;
-  const ogImage = assetUrl(form.ogImageUrl);
-  const twitterImage = assetUrl(form.twitterImageUrl) || ogImage;
+  const ogTitle = form.ogTitle || page.defaults?.ogTitle || title;
+  const ogDescription = form.ogDescription || page.defaults?.ogDescription || description;
+  const ogImage = assetUrl(form.ogImageUrl || page.defaults?.ogImageUrl);
+  const twitterImage = assetUrl(form.twitterImageUrl || page.defaults?.twitterImageUrl) || ogImage;
   const large = form.twitterCard === 'summary_large_image';
 
   return (
@@ -156,16 +178,27 @@ function SeoPreviews({ form, page }) {
 }
 
 /** One page's SEO form; also used by "إدارة الصفحات" for the managed pages' SEO tab. */
-export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
-  const isCustom = page.group === 'custom';
+export function SeoEditor({ page, onSaved, onReset, toast }) {
+  const saved = page.custom;
+  const isCustom = page.removable === true;
+  // No custom values: the switches and the card type show the page's defaults, texts stay empty
+  // (each field shows its default as a hint).
   const initial = useMemo(
-    () => ({ ...EMPTY_FORM, ...(saved ?? {}), path: saved?.path ?? page.path, label: saved?.label || page.label || '' }),
+    () => ({
+      ...EMPTY_FORM,
+      robotsIndex: page.defaults?.robotsIndex !== false,
+      robotsFollow: page.defaults?.robotsFollow !== false,
+      twitterCard: page.defaults?.twitterCard || EMPTY_FORM.twitterCard,
+      ...editableValues(saved),
+      path: page.path,
+      label: page.label || '',
+    }),
     [saved, page],
   );
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [confirm, setConfirm] = useState(null); // 'restore' | 'delete'
   const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
@@ -186,8 +219,10 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
     }
     setSaving(true);
     try {
-      const body = { ...form };
-      for (const key of Object.keys(body)) if (typeof body[key] === 'string') body[key] = body[key].trim();
+      // Exactly the allow-listed fields (the same structure on every save, first or later).
+      const body = {};
+      for (const key of FORM_FIELDS) body[key] = typeof form[key] === 'string' ? form[key].trim() : form[key];
+      // The whole record is replaced: a cleared field removes its previous value.
       await adminApi.saveSeoPage(page.key, body);
       invalidateSeo();
       toast.success('تم حفظ إعدادات SEO');
@@ -201,13 +236,15 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
   };
 
   const reset = async () => {
+    const kind = confirm;
     setResetting(true);
     try {
-      await adminApi.resetSeoPage(page.key);
+      if (kind === 'delete') await adminApi.resetSeoPage(page.key);
+      else await adminApi.restoreSeoDefaults(page.key);
       invalidateSeo();
-      toast.success(isCustom ? 'تم حذف الصفحة المضافة' : 'تمت استعادة الإعدادات الافتراضية');
-      setConfirmReset(false);
-      onReset();
+      toast.success(kind === 'delete' ? 'تم حذف الصفحة المضافة' : 'تمت العودة للوضع الافتراضي');
+      setConfirm(null);
+      onReset(kind);
     } catch (error) {
       toast.error(error?.message || 'تعذر تنفيذ العملية');
     } finally {
@@ -228,10 +265,10 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
         </div>
         <div className="adm-row adm-row--wrap">
           {saved ? <Chip tone="success" icon="check">إعدادات مخصصة</Chip> : <Chip tone="muted">الإعدادات الافتراضية</Chip>}
-          {saved?.updatedAt ? (
+          {saved && (page.updatedAt || saved.updatedAt) ? (
             <span className="adm-muted">
-              آخر تعديل {formatDate(saved.updatedAt, true)}
-              {saved.updatedBy ? ` · ${saved.updatedBy.fullName}` : ''}
+              آخر تعديل {formatDate(page.updatedAt || saved.updatedAt, true)}
+              {(page.updatedBy || saved.updatedBy)?.fullName ? ` · ${(page.updatedBy || saved.updatedBy).fullName}` : ''}
             </span>
           ) : null}
         </div>
@@ -260,7 +297,7 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
           <div className="adm-field-with-counter">
             <TextInput
               label="Meta Title"
-              hint={`فارغ = "${page.defaults?.title || SITE_NAME}". يُضاف اسم الموقع تلقائياً.`}
+              hint={`فارغ = "${page.defaults?.metaTitle || SITE_NAME}" (الافتراضي). يُضاف اسم الموقع تلقائياً.`}
               value={form.metaTitle}
               onChange={onText('metaTitle')}
               error={errors.metaTitle}
@@ -273,7 +310,7 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
               label="Meta Description"
               multiline
               rows={3}
-              hint="فارغ = الوصف الافتراضي للصفحة."
+              hint={page.defaults?.metaDescription ? `فارغ = الوصف الافتراضي: "${page.defaults.metaDescription}"` : 'فارغ = الوصف الافتراضي للصفحة.'}
               value={form.metaDescription}
               onChange={onText('metaDescription')}
               error={errors.metaDescription}
@@ -293,7 +330,7 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
             label="الرابط الأساسي (Canonical URL)"
             dir="ltr"
             placeholder="https://… أو /services"
-            hint="فارغ = رابط الصفحة نفسها."
+            hint={page.defaults?.canonicalUrl ? `فارغ = ${page.defaults.canonicalUrl} (الافتراضي)` : 'فارغ = رابط الصفحة نفسها.'}
             value={form.canonicalUrl}
             onChange={onText('canonicalUrl')}
             error={errors.canonicalUrl}
@@ -357,25 +394,37 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
       </div>
 
       <div className="adm-sticky-actions adm-row">
-        {saved ? (
-          <Button variant="ghost" icon={isCustom ? 'delete' : 'restart_alt'} onClick={() => setConfirmReset(true)} disabled={saving}>
-            {isCustom ? 'حذف الصفحة' : 'استعادة الافتراضي'}
+        {isCustom ? (
+          <Button variant="ghost" icon="delete" onClick={() => setConfirm('delete')} disabled={saving}>
+            حذف الصفحة
           </Button>
         ) : null}
+        <Button
+          variant="secondary"
+          icon="restart_alt"
+          onClick={() => setConfirm('restore')}
+          disabled={saving || !saved}
+          title={saved ? undefined : 'الصفحة تستخدم الإعدادات الافتراضية بالفعل'}>
+          عودة للوضع الافتراضي
+        </Button>
         <Button icon="save" busy={saving} onClick={save} disabled={!dirty && Boolean(saved)}>
           حفظ
         </Button>
       </div>
 
       <Dialog
-        open={confirmReset}
-        title={isCustom ? 'حذف الصفحة المضافة؟' : 'استعادة الإعدادات الافتراضية؟'}
-        description={isCustom ? 'ستُحذف إعدادات هذه الصفحة نهائياً.' : 'ستُحذف الإعدادات المخصصة وتعود الصفحة لقيمها الافتراضية.'}
-        onClose={() => setConfirmReset(false)}
+        open={Boolean(confirm)}
+        title={confirm === 'delete' ? 'حذف الصفحة المضافة؟' : 'العودة للوضع الافتراضي؟'}
+        description={
+          confirm === 'delete'
+            ? 'ستُحذف إعدادات هذه الصفحة نهائياً.'
+            : 'ستُحذف كل قيم SEO المخصصة لهذه الصفحة وتعود القيم الأصلية الافتراضية (وليس آخر قيم محفوظة). لن يتأثر محتوى الصفحة ولا أي إعدادات أخرى.'
+        }
+        onClose={() => setConfirm(null)}
         busy={resetting}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirmReset(false)} disabled={resetting}>
+            <Button variant="ghost" onClick={() => setConfirm(null)} disabled={resetting}>
               إلغاء
             </Button>
             <Button variant="danger" busy={resetting} onClick={reset}>
@@ -383,9 +432,140 @@ export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
             </Button>
           </>
         }>
-        <p className="adm-muted">{form.label || page.label}</p>
+        <div className="adm-stack adm-stack--sm">
+          <strong>{form.label || page.label}</strong>
+          {confirm === 'restore' ? (
+            <>
+              <span className="adm-muted">{`العنوان الافتراضي: ${page.defaults?.metaTitle || SITE_NAME}`}</span>
+              {page.defaults?.metaDescription ? <span className="adm-muted">{`الوصف الافتراضي: ${page.defaults.metaDescription}`}</span> : null}
+              <span className="adm-muted">{`الفهرسة: ${page.defaults?.robotsIndex === false ? 'noindex' : 'index'}, ${page.defaults?.robotsFollow === false ? 'nofollow' : 'follow'}`}</span>
+            </>
+          ) : null}
+        </div>
       </Dialog>
     </section>
+  );
+}
+
+const SYNC_STATUS = {
+  synced: { tone: 'success', label: 'مُفعّلة على الخادم' },
+  pending: { tone: 'orange', label: 'جارٍ التحديث' },
+  failed: { tone: 'danger', label: 'فشل التحديث' },
+  disabled: { tone: 'muted', label: 'عند نشر الموقع فقط' },
+};
+
+const formatTime = (iso) => (iso ? new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+
+/**
+ * State of the website's server-side 301 rules (.htaccess block generated from the redirect
+ * records). Shows exactly what the server reports: "synced" only after the file was written and
+ * verified; a failure keeps its reason and can be retried. While a sync is pending, it is checked
+ * again a few seconds later.
+ */
+function RedirectSyncCard() {
+  const [state, setState] = useState({ status: 'loading', data: null });
+  const [running, setRunning] = useState(false);
+
+  const load = useCallback(() => {
+    adminApi
+      .redirectSync()
+      .then((data) => setState({ status: 'success', data }))
+      .catch(() => setState((s) => ({ ...s, status: 'error' })));
+  }, []);
+  useEffect(load, [load]);
+  useEffect(() => {
+    if (state.data?.status !== 'pending') return undefined;
+    const timer = window.setTimeout(load, 4000);
+    return () => window.clearTimeout(timer);
+  }, [state.data, load]);
+
+  const syncNow = async () => {
+    setRunning(true);
+    try {
+      setState({ status: 'success', data: await adminApi.runRedirectSync() });
+    } catch {
+      setState((s) => ({ ...s, status: 'error' }));
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const data = state.data;
+  const meta = data ? SYNC_STATUS[data.status] ?? SYNC_STATUS.failed : null;
+  return (
+    <section className="adm-card adm-stack adm-stack--sm" aria-labelledby="redirect-sync-title">
+      <div className="adm-card__head">
+        <h2 id="redirect-sync-title" className="adm-card__title">
+          <Icon name="alt_route" size={20} />
+          تحويلات 301 على خادم الموقع
+        </h2>
+        {meta ? <Chip tone={meta.tone}>{meta.label}</Chip> : null}
+      </div>
+      {state.status === 'loading' && !data ? <RowsSkeleton rows={1} label="جارٍ التحقق من التحويلات" /> : null}
+      {state.status === 'error' && !data ? <ErrorState error={{ message: 'تعذر معرفة حالة التحويلات' }} onRetry={load} /> : null}
+      {data ? (
+        <>
+          {data.status === 'synced' ? (
+            <p className="adm-muted">{`الروابط القديمة تُحوَّل من الخادم مباشرةً (HTTP 301) إلى الرابط الحالي. عدد القواعد: ${data.rules.toLocaleString('ar-EG')}. آخر تحديث: ${formatTime(data.lastSuccessAt)}.`}</p>
+          ) : null}
+          {data.status === 'pending' ? <p className="adm-muted">يجري تحديث قواعد التحويل على الخادم بعد آخر تعديل…</p> : null}
+          {data.status === 'failed' ? (
+            <p className="adm-muted" role="alert">
+              {`لم يتم تحديث التحويلات على الخادم: ${data.failure?.message ?? 'خطأ غير معروف'}. الروابط القديمة ما زالت تعمل داخل الموقع لكن بدون تحويل 301 من الخادم حتى ينجح التحديث.`}
+              {data.lastSuccessAt ? ` آخر تحديث ناجح: ${formatTime(data.lastSuccessAt)}.` : ''}
+            </p>
+          ) : null}
+          {data.status === 'disabled' ? (
+            <p className="adm-muted">
+              التحديث التلقائي لملف الخادم غير مفعّل (WEBSITE_HTACCESS_PATH). تُضاف تحويلات 301 للروابط القديمة عند كل نشر جديد للموقع؛ حتى ذلك الحين يحوّل الموقع نفسه الروابط القديمة.
+            </p>
+          ) : null}
+          {data.configured ? (
+            <span>
+              <Button variant="secondary" icon="sync" onClick={syncNow} busy={running}>
+                تحديث الآن
+              </Button>
+            </span>
+          ) : null}
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * Old addresses kept after slug changes (read-only): each one redirects to the item's current
+ * address. They are created and removed automatically (slug change, new item at the address,
+ * deletion).
+ */
+function RedirectsPanel() {
+  const [state, setState] = useState({ status: 'idle', redirects: [] });
+  const load = () => {
+    setState((s) => ({ ...s, status: 'loading' }));
+    adminApi
+      .redirects()
+      .then((data) => setState({ status: 'success', redirects: data.redirects ?? [] }))
+      .catch(() => setState((s) => ({ ...s, status: 'error' })));
+  };
+  return (
+    <details className="adm-card adm-stack" onToggle={(event) => event.currentTarget.open && state.status === 'idle' && load()}>
+      <summary className="adm-card__title">الروابط القديمة المحوَّلة</summary>
+      <p className="adm-muted">عند تغيير معرّف خدمة أو صفحة يظل رابطها القديم يعمل ويحوّل إلى الرابط الحالي. تُدار تلقائياً.</p>
+      {state.status === 'loading' ? <RowsSkeleton rows={3} label="جارٍ تحميل الروابط" /> : null}
+      {state.status === 'error' ? <ErrorState error={{ message: 'تعذر تحميل الروابط القديمة' }} onRetry={load} /> : null}
+      {state.status === 'success' && state.redirects.length === 0 ? <EmptyState icon="alt_route" title="لا توجد روابط قديمة" /> : null}
+      {state.redirects.length ? (
+        <ul className="adm-stack adm-stack--sm">
+          {state.redirects.map((entry) => (
+            <li key={entry.id} className="adm-row adm-row--wrap" dir="ltr">
+              <code>{entry.fromPath}</code>
+              <span aria-hidden="true">→</span>
+              {entry.toPath ? <code>{entry.toPath}</code> : <Chip tone="muted">غير متاح حالياً</Chip>}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </details>
   );
 }
 
@@ -406,7 +586,10 @@ function AddPageDialog({ open, existingKeys, onClose, onAdd }) {
     else if (existingKeys.has(form.key)) found.key = 'هذا المعرّف مستخدم';
     if (!PATH_PATTERN.test(form.path)) found.path = 'مسار غير صالح. مثال: /offers';
     setErrors(found);
-    if (Object.keys(found).length === 0) onAdd({ key: form.key, label: form.label.trim(), path: form.path, group: 'custom', defaults: {} });
+    if (Object.keys(found).length === 0) {
+      const label = form.label.trim();
+      onAdd({ key: form.key, label, path: form.path, group: 'custom', removable: true, custom: null, defaults: { metaTitle: label, robotsIndex: true, robotsFollow: true } });
+    }
   };
 
   return (
@@ -455,7 +638,7 @@ function AddPageDialog({ open, existingKeys, onClose, onAdd }) {
 
 export default function AdminSeoPage() {
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
-  const [selectedKey, setSelectedKey] = useState(SEO_PAGES[0].key);
+  const [selectedKey, setSelectedKey] = useState('home');
   const [draftPage, setDraftPage] = useState(null);
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
@@ -470,16 +653,12 @@ export default function AdminSeoPage() {
   }, []);
   useEffect(load, [load]);
 
-  const savedByKey = useMemo(() => new Map((state.data?.pages ?? []).map((page) => [page.key, page])), [state.data]);
+  // Every page from the backend registry (with its defaults and custom values), plus a page being added.
   const pages = useMemo(() => {
-    const builtIn = SEO_PAGES.map((page) => ({ ...page, path: savedByKey.get(page.key)?.path ?? page.path }));
-    const custom = (state.data?.pages ?? [])
-      .filter((page) => !SEO_PAGES.some((p) => p.key === page.key))
-      .map((page) => ({ key: page.key, label: page.label || page.key, path: page.path, group: 'custom', defaults: {} }));
-    const all = [...builtIn, ...custom];
+    const all = (state.data?.pages ?? []).map((page) => ({ ...page, label: page.label || page.key }));
     if (draftPage && !all.some((p) => p.key === draftPage.key)) all.push(draftPage);
     return all;
-  }, [savedByKey, state.data, draftPage]);
+  }, [state.data, draftPage]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -520,7 +699,7 @@ export default function AdminSeoPage() {
                   <span className="adm-preview__label">{group.label}</span>
                   <ul>
                     {items.map((page) => {
-                      const saved = savedByKey.get(page.key);
+                      const saved = page.custom;
                       const noindex = saved ? saved.robotsIndex === false : page.defaults?.robotsIndex === false;
                       return (
                         <li key={page.key}>
@@ -529,7 +708,7 @@ export default function AdminSeoPage() {
                             className={`adm-seo-pages__item${page.key === selected?.key ? ' is-active' : ''}`}
                             aria-current={page.key === selected?.key ? 'true' : undefined}
                             onClick={() => setSelectedKey(page.key)}>
-                            <span className="adm-seo-pages__name">{saved?.label || page.label}</span>
+                            <span className="adm-seo-pages__name">{page.label}</span>
                             <span className="adm-seo-pages__path" dir="ltr">
                               {page.path}
                             </span>
@@ -551,20 +730,22 @@ export default function AdminSeoPage() {
             <SeoEditor
               key={selected.key}
               page={selected}
-              saved={savedByKey.get(selected.key) ?? null}
               toast={toast}
               onSaved={() => {
                 setDraftPage(null);
                 load();
               }}
-              onReset={() => {
-                if (selected.group === 'custom') setSelectedKey(SEO_PAGES[0].key);
+              onReset={(kind) => {
+                if (kind === 'delete') setSelectedKey('home');
                 load();
               }}
             />
           ) : null}
         </div>
       ) : null}
+
+      {state.data ? <RedirectSyncCard /> : null}
+      {state.data ? <RedirectsPanel /> : null}
 
       <AddPageDialog
         open={adding}

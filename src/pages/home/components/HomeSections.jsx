@@ -250,7 +250,7 @@ export function AboutSection({ onPending }) {
   );
 }
 
-export function PricingSection({ onPending }) {
+export function PricingSection() {
   return (
     <section id={SECTION_IDS.pricing} tabIndex={-1} className="home-section home-section--muted home-section--top-border" aria-labelledby="home-pricing-title">
       <div className="home-container home-stack">
@@ -258,10 +258,10 @@ export function PricingSection({ onPending }) {
           title={<span id="home-pricing-title">{PRICING.title}</span>}
           text={<Copy long={PRICING.text} short={PRICING.textShort} />}
           action={
-            <button type="button" className="home-btn home-btn--accent home-pricing__more" onClick={onPending}>
+            <Link to={ROUTES.pricing} className="home-btn home-btn--accent home-pricing__more">
               <Copy long={PRICING.more} short={PRICING.moreShort} />
               <ArrowIcon size={18} />
-            </button>
+            </Link>
           }
         />
         <div className="home-grid home-grid--3 home-pricing">

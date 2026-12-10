@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 import process from 'node:process'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
@@ -31,6 +33,83 @@ function assertProductionApiUrl(mode) {
   }
 }
 
+/**
+ * robots.txt of the built site, generated at build time so it always names the sitemap of the
+ * configured backend: the sitemap is built live by the API (GET <VITE_API_URL>/sitemap.xml) from
+ * the services, content pages and SEO settings managed in the Dashboard. A static file in dist/:
+ * the hosting rules (public/.htaccess) already serve real files as they are.
+ */
+function robotsTxt() {
+  let apiUrl = ''
+  return {
+    name: 'dqa-robots-txt',
+    apply: 'build',
+    configResolved(config) {
+      apiUrl = (loadEnv(config.mode, process.cwd(), 'VITE_').VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+    },
+    generateBundle() {
+      const lines = ['User-agent: *', 'Allow: /', 'Disallow: /admin', '']
+      if (/^https:\/\//.test(apiUrl)) lines.push(`Sitemap: ${apiUrl}/sitemap.xml`, '')
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: lines.join('\n') })
+    },
+  }
+}
+
+const REDIRECTS_BEGIN = '# BEGIN DQA-REDIRECTS'
+const REDIRECTS_END = '# END DQA-REDIRECTS'
+
+/**
+ * Server-side 301 redirects of old addresses (a service or page slug changed in the Dashboard).
+ * After the build, the managed block of dist/.htaccess (copied from public/.htaccess) is filled with
+ * the rules the API generates from its redirect records (GET <VITE_API_URL>/api/redirects/htaccess),
+ * so every deployment ships the current rules. Between deployments the API keeps the published file
+ * current itself when it may write it (backend WEBSITE_HTACCESS_PATH).
+ * Never fails the build: if the API cannot be reached, a warning is printed and the block stays
+ * empty (old addresses then still work through the website's own fallback, without a 301).
+ */
+function redirectRules() {
+  let apiUrl = ''
+  let outDir = 'dist'
+  return {
+    name: 'dqa-redirect-rules',
+    apply: 'build',
+    configResolved(config) {
+      apiUrl = (loadEnv(config.mode, process.cwd(), 'VITE_').VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    async closeBundle() {
+      const file = path.join(outDir, '.htaccess')
+      const warn = (reason) => console.warn(`[dqa-redirect-rules] ${reason}: dist/.htaccess keeps an empty redirect block.`)
+      let content
+      try {
+        content = await readFile(file, 'utf8')
+      } catch {
+        return warn('dist/.htaccess not found')
+      }
+      const begin = content.indexOf(REDIRECTS_BEGIN)
+      const end = content.indexOf(REDIRECTS_END, begin)
+      if (begin === -1 || end === -1) return warn('redirect markers missing in public/.htaccess')
+      if (!/^https?:\/\//.test(apiUrl)) return warn('VITE_API_URL is not set')
+
+      let block
+      try {
+        const response = await fetch(`${apiUrl}/api/redirects/htaccess`, { signal: AbortSignal.timeout(15_000) })
+        if (!response.ok) return warn(`the API answered ${response.status}`)
+        block = (await response.text()).trim()
+      } catch (error) {
+        return warn(`the API could not be reached (${error?.message ?? error})`)
+      }
+      if (!block.startsWith(REDIRECTS_BEGIN) || !block.endsWith(REDIRECTS_END)) return warn('unexpected answer from the API')
+
+      const eol = content.includes('\r\n') ? '\r\n' : '\n'
+      const next = content.slice(0, begin) + block.replace(/\r?\n/g, eol) + content.slice(end + REDIRECTS_END.length)
+      await writeFile(file, next, 'utf8')
+      const rules = block.split(/\r?\n/).filter((line) => line.trim().startsWith('RewriteRule')).length
+      console.log(`[dqa-redirect-rules] dist/.htaccess: ${rules} redirect rule(s) from the API.`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
   if (command === 'build' && mode === 'production') assertProductionApiUrl(mode)
@@ -39,7 +118,9 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      babel({ presets: [reactCompilerPreset()] })
+      babel({ presets: [reactCompilerPreset()] }),
+      robotsTxt(),
+      redirectRules(),
     ],
     build: {
       outDir: 'dist',

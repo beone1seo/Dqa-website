@@ -1,46 +1,74 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { invalidateContentPage } from '../../features/content-pages/content-pages-store.js';
-import { SEO_PAGES } from '../../features/seo/seo-pages.js';
 import { invalidateSeo } from '../../features/seo/seo-store.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { AboutSections } from '../about/AboutPage.jsx';
 import { LegalSections } from '../legal/components/LegalSections.jsx';
-import { LEGAL_PAGE_DESIGN } from '../legal/legalPageContent.js';
-import { SeoEditor } from './AdminSeoPage.jsx';
+import { legalDesign } from '../legal/legalPageContent.js';
 import { ContentPageEditor } from './components/ContentPageEditor.jsx';
 import { newSection, SECTION_LABELS, toPayload } from './components/content-page-model.js';
-import { apiFieldErrors, Button, CardsSkeleton, Chip, Dialog, ErrorState, formatDate, RowsSkeleton, Switch, useToast } from './components/AdminUi.jsx';
+import { SlugChangeDialog, SlugField } from './components/SlugControls.jsx';
+import { normalizeSlug } from './components/slug-utils.js';
+import {
+  apiFieldErrors,
+  Button,
+  CardsSkeleton,
+  Chip,
+  Dialog,
+  ErrorState,
+  formatDate,
+  IconButton,
+  RowsSkeleton,
+  SelectInput,
+  Switch,
+  TextInput,
+  useToast,
+} from './components/AdminUi.jsx';
 
 /**
- * "إدارة الصفحات": the managed content pages (من نحن, سياسة الخصوصية, الشروط والأحكام), the single
- * source of the website and the mobile app.
+ * "إدارة الصفحات": the managed content pages, the single source of the website and the mobile app:
+ * the system pages (من نحن, سياسة الخصوصية, الشروط والأحكام: never deleted) and pages added here.
+ * Pages are added (as unpublished drafts), reordered (menus and lists) and, for added pages, deleted.
  *
+ *  - الرابط والإعدادات: the page's address (slug; changing an existing one asks for a confirmation,
+ *    and the old address keeps redirecting) and whether it is listed in the site / app menus.
  *  - المحتوى: page fields and sections (add / edit / reorder / delete sections and their blocks).
  *    "حفظ المسودة" stores the draft (visitors keep seeing the published version); "نشر" publishes
  *    it (saving first). A legal document can be published as a new version: new registrations
  *    must then accept it. "تجاهل التعديلات" returns to the published version.
- *  - SEO: the page's SEO settings (the same settings as "إدارة SEO", per page key).
  *  - معاينة: the draft drawn with the website's own components.
  * Concurrent edits are refused (409) instead of overwriting another admin's draft.
  */
 
 const TABS = [
   { id: 'content', label: 'المحتوى', icon: 'edit_note' },
-  { id: 'seo', label: 'SEO', icon: 'travel_explore' },
+  { id: 'settings', label: 'الرابط والإعدادات', icon: 'link' },
   { id: 'preview', label: 'معاينة', icon: 'visibility' },
 ];
 
 const snapshot = (content) => JSON.stringify(content);
 
-function PageList({ pages, selectedKey, onSelect }) {
+/** Design of the page: numbered clauses ("legal" layout) or the من نحن sections. */
+const isLegalLayout = (page) => (page?.layout ? page.layout === 'legal' : Boolean(page?.legal));
+
+const LAYOUT_LABELS = { sections: 'أقسام (تصميم من نحن)', legal: 'بنود (تصميم الوثائق القانونية)' };
+
+function PageList({ pages, selectedKey, onSelect, onAdd, onMove, moving }) {
   return (
     <nav className="adm-card adm-seo-pages" aria-label="الصفحات">
+      <Button variant="secondary" icon="add" onClick={onAdd}>
+        إضافة صفحة
+      </Button>
       <ul>
-        {pages.map((page) => (
-          <li key={page.key}>
+        {pages.map((page, index) => (
+          <li key={page.key} className="adm-row">
+            <span className="adm-stack adm-stack--sm">
+              <IconButton icon="arrow_upward" label={`نقل ${page.label} لأعلى`} onClick={() => onMove(index, -1)} disabled={moving || index === 0} />
+              <IconButton icon="arrow_downward" label={`نقل ${page.label} لأسفل`} onClick={() => onMove(index, 1)} disabled={moving || index === pages.length - 1} />
+            </span>
             <button
               type="button"
               className={`adm-seo-pages__item${page.key === selectedKey ? ' is-active' : ''}`}
@@ -54,6 +82,8 @@ function PageList({ pages, selectedKey, onSelect }) {
                 {page.published ? <Chip tone="success">منشورة</Chip> : <Chip tone="muted">غير منشورة</Chip>}
                 {page.hasUnpublishedChanges ? <Chip tone="orange">تعديلات غير منشورة</Chip> : null}
                 {page.legalVersion ? <Chip tone="navy">{`الإصدار ${page.legalVersion}`}</Chip> : null}
+                {page.system ? <Chip tone="muted">أساسية</Chip> : null}
+                {page.showInMenu ? <Chip tone="muted" icon="menu">في القوائم</Chip> : null}
               </span>
             </button>
           </li>
@@ -63,12 +93,190 @@ function PageList({ pages, selectedKey, onSelect }) {
   );
 }
 
+/** New page: title, address and design. It starts as an unpublished draft. */
+function AddPageDialog({ open, layouts, onClose, onCreated, toast }) {
+  const [form, setForm] = useState({ title: '', slug: '', layout: 'sections', showInMenu: false });
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  const close = () => {
+    if (saving) return;
+    setForm({ title: '', slug: '', layout: 'sections', showInMenu: false });
+    setErrors({});
+    onClose();
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const slug = normalizeSlug(form.slug);
+    if (!form.title.trim()) {
+      setErrors({ title: 'العنوان مطلوب' });
+      return;
+    }
+    setSaving(true);
+    try {
+      const result = await adminApi.createContentPage({ title: form.title.trim(), layout: form.layout, showInMenu: form.showInMenu, ...(slug && { slug }) });
+      toast.success('تمت إضافة الصفحة كمسودة. انشرها لتظهر للزوار.');
+      setForm({ title: '', slug: '', layout: 'sections', showInMenu: false });
+      setErrors({});
+      onCreated(result.page);
+    } catch (error) {
+      const fields = apiFieldErrors(error);
+      if (Object.keys(fields).length) setErrors(fields);
+      else toast.error(error?.message || 'تعذر إضافة الصفحة');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      title="إضافة صفحة"
+      description="تُضاف الصفحة كمسودة غير منشورة: أضف محتواها ثم انشرها لتظهر على الموقع والتطبيق."
+      onClose={close}
+      busy={saving}
+      footer={
+        <>
+          <Button variant="secondary" onClick={close} disabled={saving}>
+            إلغاء
+          </Button>
+          <Button icon="add" busy={saving} type="submit" form="adm-add-page">
+            إضافة
+          </Button>
+        </>
+      }>
+      <form id="adm-add-page" className="adm-stack" onSubmit={submit} noValidate>
+        <TextInput label="عنوان الصفحة" required maxLength={120} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} error={errors.title} />
+        <SlugField
+          kind="page"
+          value={form.slug}
+          onChange={(slug) => setForm((f) => ({ ...f, slug }))}
+          prefix="/"
+          hint="فارغ = يُنشأ تلقائياً. لا يمكن استخدام عناوين صفحات الموقع الثابتة."
+          error={errors.slug}
+        />
+        <SelectInput label="التصميم" value={form.layout} onChange={(e) => setForm((f) => ({ ...f, layout: e.target.value }))} error={errors.layout}>
+          {layouts.map((layout) => (
+            <option key={layout} value={layout}>
+              {LAYOUT_LABELS[layout] ?? layout}
+            </option>
+          ))}
+        </SelectInput>
+        <Switch checked={form.showInMenu} onChange={(showInMenu) => setForm((f) => ({ ...f, showInMenu }))} label="إظهار في قوائم الموقع والتطبيق" />
+      </form>
+    </Dialog>
+  );
+}
+
+/** Address (slug) and menu settings of one page, plus deletion of an added page. */
+function PageSettings({ page, onSaved, onDeleted, toast }) {
+  const [slug, setSlug] = useState(page.slug ?? '');
+  const [showInMenu, setShowInMenu] = useState(Boolean(page.showInMenu));
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [confirm, setConfirm] = useState(null); // 'slug' | 'delete'
+
+  const nextSlug = normalizeSlug(slug);
+  const slugChanged = nextSlug !== page.slug;
+  const changed = slugChanged || showInMenu !== Boolean(page.showInMenu);
+
+  const save = async (confirmSlugChange = false) => {
+    if (slugChanged && !confirmSlugChange) {
+      setConfirm('slug');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const result = await adminApi.updateContentPageSettings(page.key, {
+        ...(slugChanged && { slug: nextSlug, confirmSlugChange: true }),
+        showInMenu,
+      });
+      setConfirm(null);
+      toast.success(slugChanged ? 'تم تغيير الرابط. الرابط القديم يحوّل إلى الجديد.' : 'تم حفظ الإعدادات');
+      onSaved(result.page);
+    } catch (err) {
+      setConfirm(null);
+      const fields = apiFieldErrors(err);
+      if (fields.slug) setError(fields.slug);
+      else toast.error(err?.message || 'تعذر حفظ الإعدادات');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    setSaving(true);
+    try {
+      await adminApi.deleteContentPage(page.key);
+      toast.success('تم حذف الصفحة');
+      setConfirm(null);
+      onDeleted(page.key);
+    } catch (err) {
+      toast.error(err?.message || 'تعذر حذف الصفحة');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="adm-card adm-stack">
+      <SlugField
+        kind="page"
+        value={slug}
+        onChange={setSlug}
+        exclude={page.key}
+        current={page.slug}
+        prefix="/"
+        required
+        hint="عند تغييره يظل الرابط القديم يعمل ويحوّل للرابط الجديد."
+        error={error}
+      />
+      <Switch checked={showInMenu} onChange={setShowInMenu} label="إظهار في قوائم الموقع والتطبيق" description="تظهر الصفحة المنشورة في تذييل الموقع وقائمة التطبيق." />
+      <p className="adm-muted">{`التصميم: ${LAYOUT_LABELS[page.layout] ?? page.layout}`}</p>
+      <div className="adm-row adm-row--wrap">
+        <Button icon="save" onClick={() => save(false)} disabled={!changed || saving || !nextSlug} busy={saving && confirm !== 'delete'}>
+          حفظ الإعدادات
+        </Button>
+        {!page.system ? (
+          <Button variant="ghost" icon="delete" onClick={() => setConfirm('delete')} disabled={saving}>
+            حذف الصفحة
+          </Button>
+        ) : (
+          <span className="adm-muted">صفحة أساسية: لا يمكن حذفها.</span>
+        )}
+      </div>
+
+      <SlugChangeDialog open={confirm === 'slug'} oldPath={`/${page.slug}`} newPath={`/${nextSlug}`} busy={saving} onCancel={() => setConfirm(null)} onConfirm={() => save(true)} />
+
+      <Dialog
+        open={confirm === 'delete'}
+        title={`حذف ${page.label}؟`}
+        description="ستُحذف الصفحة ومحتواها وإعدادات SEO الخاصة بها نهائياً، ولن يعمل رابطها بعد الآن."
+        onClose={() => setConfirm(null)}
+        busy={saving}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirm(null)} disabled={saving}>
+              إلغاء
+            </Button>
+            <Button variant="danger" icon="delete" onClick={remove} busy={saving}>
+              حذف نهائياً
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
 function Preview({ page, content }) {
   if (!content.sections.length) return <p className="adm-card adm-muted">لا توجد أقسام لعرضها.</p>;
-  if (page.legal) {
+  if (isLegalLayout(page)) {
     return (
       <div className="adm-cms-preview adm-cms-preview--legal" dir="rtl">
-        <LegalSections documentId={`preview-${page.key}`} sections={content.sections} numberBadges={LEGAL_PAGE_DESIGN[page.key]?.numberBadges} />
+        <LegalSections documentId={`preview-${page.key}`} sections={content.sections} numberBadges={legalDesign(page.key).numberBadges} />
       </div>
     );
   }
@@ -94,7 +302,8 @@ export default function AdminPagesPage() {
   const [busy, setBusy] = useState(null); // 'save' | 'publish' | 'discard'
   const [confirm, setConfirm] = useState(null); // { kind: 'switch', key } | { kind: 'delete', index } | { kind: 'discard' } | { kind: 'publish' }
   const [newVersion, setNewVersion] = useState(true);
-  const [seo, setSeo] = useState({ status: 'idle', pages: null });
+  const [adding, setAdding] = useState(false);
+  const [moving, setMoving] = useState(false);
 
   const dirty = content !== null && snapshot(content) !== baseline;
   const config = list.data?.config;
@@ -129,18 +338,6 @@ export default function AdminPagesPage() {
     [applyPage],
   );
   useEffect(() => loadPage(selectedKey), [loadPage, selectedKey]);
-
-  const seoRequested = useRef(false);
-  const loadSeo = useCallback(() => {
-    seoRequested.current = true;
-    adminApi
-      .seoPages()
-      .then((data) => setSeo({ status: 'success', pages: data.pages ?? [] }))
-      .catch(() => setSeo((s) => ({ ...s, status: 'error' })));
-  }, []);
-  useEffect(() => {
-    if (tab === 'seo' && !seoRequested.current) loadSeo();
-  }, [tab, loadSeo]);
 
   // Leaving the browser tab with unsaved changes asks for confirmation.
   useEffect(() => {
@@ -185,7 +382,7 @@ export default function AdminPagesPage() {
   /** Saves the draft when it changed; returns the page as saved (or null on failure). */
   const saveDraft = async () => {
     if (!dirty) return page;
-    const result = await adminApi.saveContentDraft(page.key, page.draftRevision, toPayload(content, page.legal));
+    const result = await adminApi.saveContentDraft(page.key, page.draftRevision, toPayload(content, isLegalLayout(page)));
     applyPage(result.page);
     loadList();
     return result.page;
@@ -252,17 +449,52 @@ export default function AdminPagesPage() {
     });
 
   const addSection = (type) => {
-    const section = newSection(type, page.legal);
+    const section = newSection(type, isLegalLayout(page));
     setContent((c) => ({ ...c, sections: [...c.sections, section] }));
     setOpen((current) => new Set(current).add(section.id));
   };
 
-  const seoPage = useMemo(() => SEO_PAGES.find((entry) => entry.key === selectedKey), [selectedKey]);
+  /** Moves a page one place up / down (order of the menus and lists), saved at once. */
+  const movePage = async (index, delta) => {
+    const keys = (list.data?.pages ?? []).map((p) => p.key);
+    const target = index + delta;
+    if (target < 0 || target >= keys.length) return;
+    [keys[index], keys[target]] = [keys[target], keys[index]];
+    setMoving(true);
+    try {
+      const data = await adminApi.reorderContentPages(keys);
+      setList({ status: 'success', data, error: null });
+      invalidateContentPage(keys[index]);
+    } catch (error) {
+      toast.error(error?.message || 'تعذر تغيير الترتيب');
+      loadList();
+    } finally {
+      setMoving(false);
+    }
+  };
+
+  /** After a settings change: the page and the public caches (content, SEO) follow the new address. */
+  const onSettingsSaved = (next) => {
+    setDetail((d) => ({ ...d, page: { ...d.page, ...next, draft: d.page.draft } }));
+    invalidateContentPage(next.key);
+    invalidateSeo();
+    loadList();
+  };
+
+  const onPageDeleted = (key) => {
+    invalidateContentPage(key);
+    invalidateSeo();
+    setContent(null);
+    setTab('content');
+    setSelectedKey('about');
+    loadList();
+  };
+
   const pages = list.data?.pages ?? [];
   const hasChanges = dirty || page?.hasUnpublishedChanges;
 
   return (
-    <AdminLayout title="إدارة الصفحات" subtitle="محتوى صفحات من نحن وسياسة الخصوصية والشروط والأحكام على الموقع والتطبيق">
+    <AdminLayout title="إدارة الصفحات" subtitle="صفحات المحتوى على الموقع والتطبيق: من نحن، الوثائق القانونية والصفحات المضافة">
       {list.status === 'loading' && !list.data ? (
         <div className="adm-seo-layout">
           <RowsSkeleton rows={3} label="جارٍ تحميل الصفحات" />
@@ -273,7 +505,7 @@ export default function AdminPagesPage() {
 
       {list.data ? (
         <div className="adm-seo-layout">
-          <PageList pages={pages} selectedKey={selectedKey} onSelect={selectPage} />
+          <PageList pages={pages} selectedKey={selectedKey} onSelect={selectPage} onAdd={() => setAdding(true)} onMove={movePage} moving={moving} />
 
           <div className="adm-stack">
             {detail.status === 'error' && detail.key === selectedKey ? (
@@ -349,39 +581,12 @@ export default function AdminPagesPage() {
                   />
                 ) : null}
 
-                {tab === 'seo' ? (
-                  seo.status === 'success' && seoPage ? (
-                    <SeoEditor
-                      key={seoPage.key}
-                      page={seoPage}
-                      saved={seo.pages.find((entry) => entry.key === seoPage.key) ?? null}
-                      toast={toast}
-                      onSaved={() => {
-                        invalidateSeo();
-                        loadSeo();
-                      }}
-                      onReset={() => {
-                        invalidateSeo();
-                        loadSeo();
-                      }}
-                    />
-                  ) : seo.status === 'error' ? (
-                    <ErrorState
-                      error={{ message: 'تعذر تحميل إعدادات SEO' }}
-                      onRetry={() => {
-                        setSeo((current) => ({ ...current, status: 'idle' }));
-                        loadSeo();
-                      }}
-                    />
-                  ) : (
-                    <CardsSkeleton count={2} lines={4} label="جارٍ تحميل إعدادات SEO" />
-                  )
-                ) : null}
+                {tab === 'settings' ? <PageSettings key={`${page.key}:${page.slug}`} page={page} toast={toast} onSaved={onSettingsSaved} onDeleted={onPageDeleted} /> : null}
 
                 {tab === 'preview' ? (
                   <div className="adm-stack">
                     <p className="adm-muted">معاينة المسودة الحالية بتصميم الموقع (قبل الحفظ والنشر).</p>
-                    <Preview page={page} content={toPayload(content, page.legal)} />
+                    <Preview page={page} content={toPayload(content, isLegalLayout(page))} />
                   </div>
                 ) : null}
               </>
@@ -416,7 +621,7 @@ export default function AdminPagesPage() {
 
       <Dialog
         open={confirm?.kind === 'delete'}
-        title={page?.legal ? 'حذف البند؟' : 'حذف القسم؟'}
+        title={isLegalLayout(page) ? 'حذف البند؟' : 'حذف القسم؟'}
         description={
           confirm?.kind === 'delete' && content
             ? `سيُحذف "${content.sections[confirm.index]?.title?.trim() || SECTION_LABELS[content.sections[confirm.index]?.type]?.label || 'القسم'}" من المسودة. يمكنك التراجع قبل النشر بـ "تجاهل التعديلات".`
@@ -483,6 +688,20 @@ export default function AdminPagesPage() {
           />
         ) : null}
       </Dialog>
+
+      <AddPageDialog
+        open={adding}
+        layouts={config?.layouts ?? ['sections', 'legal']}
+        toast={toast}
+        onClose={() => setAdding(false)}
+        onCreated={(created) => {
+          setAdding(false);
+          loadList();
+          setContent(null);
+          setTab('content');
+          setSelectedKey(created.key);
+        }}
+      />
 
       {toast.element}
     </AdminLayout>

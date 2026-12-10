@@ -35,6 +35,18 @@ function isErrorBody(value) {
 }
 
 /**
+ * Message of an error answered by the hosting layer (reverse proxy / web server) instead of the API,
+ * so without the API's JSON body: e.g. a request body above the proxy's size limit (413) or the
+ * API process being down or restarting (502 / 503 / 504).
+ * @param {number} status
+ */
+function nonApiErrorMessage(status) {
+  if (status === 413) return 'حجم الملف أكبر من المسموح به، اختر ملفاً أصغر';
+  if (status === 502 || status === 503 || status === 504) return 'الخدمة غير متاحة مؤقتاً، حاول مرة أخرى بعد قليل';
+  return 'حدث خطأ غير متوقع، حاول مرة أخرى';
+}
+
+/**
  * Turns any Axios/unknown error into an ApiClientError.
  * @param {unknown} error
  * @returns {ApiClientError}
@@ -57,7 +69,7 @@ export function normalizeApiError(error) {
           details: body.details,
         });
       }
-      return new ApiClientError('حدث خطأ غير متوقع، حاول مرة أخرى', 'http', error.response.status, { details: body });
+      return new ApiClientError(nonApiErrorMessage(error.response.status), 'http', error.response.status, { details: body });
     }
     return new ApiClientError('تعذر الاتصال بالخادم، تحقق من اتصالك بالإنترنت', 'network');
   }

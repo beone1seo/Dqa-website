@@ -8,6 +8,7 @@ import { PasswordInput } from '../../components/ui/PasswordInput.jsx';
 import { PhoneInput } from '../../components/ui/PhoneInput.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { AuthLayout } from '../../layouts/AuthLayout.jsx';
+import { useLegalInfo } from '../../features/content-pages/content-pages-store.js';
 import { useLegalLinkProps } from '../../routes/legalNavigation.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { ANNUAL_TRANSACTION_VOLUME_QUESTION, ANNUAL_TRANSACTION_VOLUMES } from '../../utils/validation.js';
@@ -18,6 +19,9 @@ import { useRegister } from './useRegister.js';
 export default function RegisterPage() {
   const navigate = useNavigate();
   const legalLink = useLegalLinkProps();
+  const legalDocuments = useLegalInfo().data?.documents ?? [];
+  const terms = legalDocuments.find((doc) => doc.key === 'terms');
+  const privacy = legalDocuments.find((doc) => doc.key === 'privacy');
   const { field, submit, submitting, formError, password, volume, setVolume } = useRegister();
 
   return (
@@ -45,9 +49,16 @@ export default function RegisterPage() {
         </div>
         {password && <PasswordStrengthMeter password={password} />}
         {/* Required, unchecked by default. The documents open in a modal over this page, so nothing typed here is lost. */}
+        {/* Labels and addresses of the documents come from the API (titles and slugs managed in the Dashboard). */}
         <Checkbox {...field('legalConsent')}>
-          أوافق على <Link {...legalLink('terms', { presentation: 'modal' })}>شروط الاستخدام</Link> و
-          <Link {...legalLink('privacy', { presentation: 'modal' })}>سياسة الخصوصية</Link>
+          {terms && privacy ? (
+            <>
+              أوافق على <Link {...legalLink('terms', { presentation: 'modal' })}>{terms.title}</Link> و
+              <Link {...legalLink('privacy', { presentation: 'modal' })}>{privacy.title}</Link>
+            </>
+          ) : (
+            'أوافق على المستندات القانونية'
+          )}
         </Checkbox>
         <FormAlert message={formError} />
         <Button type="submit" label="إنشاء حساب" trailingIcon="arrow_forward" loading={submitting} />
