@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { NotificationBell } from '../../../components/notifications/NotificationBell.jsx';
+import { AccountMenu } from '../../../components/shared/AccountMenu.jsx';
 import { SideDrawer } from '../../../components/shared/SideDrawer.jsx';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { ROUTES } from '../../../routes/routeConfig.js';
@@ -12,21 +13,11 @@ import { HomeLogo } from './HomeBits.jsx';
  * 1024px, a centred logo with the menu button on its left that opens a side drawer. Session
  * actions follow the real auth state:
  *  - signed out / guest: "تسجيل الدخول" (Login page; Register is reachable from it),
- *  - signed in: greeting + "تسجيل الخروج".
+ *  - signed in: the account menu (reference م1: avatar + name; مستنداتي, الإشعارات, تسجيل الخروج).
  * Items with a `route` (the quick health check) open their page; the others scroll to a section.
  */
 export function HomeHeader({ home }) {
-  const { signedIn, firstName, menuOpen, toggleMenu, closeMenu, goToSection, signOut } = home;
-
-  const sessionAction = signedIn ? (
-    <button type="button" className="home-btn home-btn--outline" onClick={signOut}>
-      تسجيل الخروج
-    </button>
-  ) : (
-    <Link to={ROUTES.login} className="home-btn home-btn--outline">
-      تسجيل الدخول
-    </Link>
-  );
+  const { signedIn, menuOpen, toggleMenu, closeMenu, goToSection, signOut } = home;
 
   const navLink = (item, className, isActive) =>
     item.route ? (
@@ -60,17 +51,19 @@ export function HomeHeader({ home }) {
         </nav>
 
         <div className="home-header__actions">
-          {signedIn && firstName ? <span className="home-header__greeting">مرحباً، {firstName}</span> : null}
+          <NotificationBell />
           {signedIn ? (
-            <Link to={ROUTES.myDocuments} className="home-btn home-btn--outline">
-              مستنداتي
-            </Link>
-          ) : null}
-          <span className="home-header__session">{sessionAction}</span>
+            <AccountMenu onSignOut={signOut} />
+          ) : (
+            <span className="home-header__session">
+              <Link to={ROUTES.login} className="home-btn home-btn--outline">
+                تسجيل الدخول
+              </Link>
+            </span>
+          )}
           <a href={`#${SECTION_IDS.contact}`} className="home-btn home-btn--accent home-header__book" onClick={goToSection(SECTION_IDS.contact)}>
             احجز استشارتك
           </a>
-          <NotificationBell />
         </div>
 
         <button

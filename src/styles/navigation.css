@@ -47,22 +47,40 @@
 .side-drawer__actions { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid rgb(214 227 255 / 0.6); }
 .side-drawer__actions > * { width: 100%; justify-content: center; gap: 6px; }
 
-/* ------------------------------------------------------- site header, small screens */
+/* ------------------------------------------------- site header (reference م1), responsive */
 .site-header__menu {
   display: none; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px;
   background: #f4f6f9; color: #142b4f; cursor: pointer; transition: background-color 150ms ease-out;
 }
 .site-header__menu:hover { background: #d6e3ff; }
 .site-header__menu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-@media (max-width: 860px) {
-  .site-header__bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas: 'actions brand menu';
-  }
-  .site-header__brand { grid-area: brand; justify-self: center; }
-  .site-header__actions { grid-area: actions; justify-self: start; min-width: 0; gap: 8px; }
-  .site-header__menu { grid-area: menu; justify-self: end; display: inline-grid; }
+/* Narrower desktops: the tagline makes room for the six links. */
+@media (max-width: 1279.98px) {
+  .site-header__tagline { display: none; }
+  .site-nav { gap: 16px; }
+  .account-menu__name { max-width: 96px; }
+}
+/* Tablets and phones: the navigation moves to the side drawer, opened by the menu button. */
+@media (max-width: 1023.98px) {
+  .site-header__bar { padding-inline: 24px; }
+  .site-nav { display: none; }
+  .site-header__menu { display: inline-grid; }
+  .site-header__tagline { display: inline; }
+}
+/* Phones: 64px bar; booking and login move to the drawer, the account toggle keeps its avatar. */
+@media (max-width: 639.98px) {
+  .site-header__bar { height: 64px; padding-inline: 16px; gap: 8px; }
+  .site-header__brand { gap: 8px; min-width: 0; }
+  .site-header__brand .home-logo img { width: 32px; height: 32px; }
+  .site-header__brand .home-logo__word { font-size: 18px; }
+  .site-header__tagline { display: none; }
+  .site-header__actions { gap: 8px; min-width: 0; }
+  .site-header__actions .site-header__book,
+  .site-header__actions .site-header__login { display: none; }
+  .account-menu__toggle { padding: 4px; gap: 0; }
+  .account-menu__name,
+  .account-menu__chevron { display: none; }
+  .site-header__actions .ntf-bell__button { width: 36px; height: 36px; }
 }
 /* Phones: page actions (e.g. back) become icon buttons; their text stays for screen readers. */
 @media (max-width: 560px) {
@@ -70,6 +88,54 @@
   .site-header__actions .site-button > span {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
+}
+/* Booking button inside the drawer */
+.side-drawer__actions .site-header__book { display: inline-flex; }
+
+/* ------------------------------------------- account menu (website navbars, reference م1) */
+.account-menu { position: relative; display: inline-flex; font-family: var(--font-arabic); }
+.account-menu__toggle {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 4px 10px 4px 8px;
+  border: 1px solid #d6e3ff; border-radius: 12px; background: var(--color-white, #fff); color: #142b4f;
+  font: 700 13px/18px var(--font-arabic); cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.account-menu__toggle:hover { background: rgb(214 227 255 / 0.3); }
+.account-menu__toggle[aria-expanded='true'] { background: rgb(214 227 255 / 0.3); border-color: #c4d5f7; }
+.account-menu__toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(240 90 34 / 0.35); }
+.account-menu__avatar {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 999px;
+  background: #142b4f; color: var(--color-white, #fff); font: 700 12px/1 var(--font-arabic);
+}
+.account-menu__name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu__chevron { color: #354766; transition: transform 150ms ease-out; }
+.account-menu__toggle[aria-expanded='true'] .account-menu__chevron { transform: rotate(180deg); }
+.account-menu__panel {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 50; width: 224px; padding-bottom: 6px;
+  background: var(--color-white, #fff); border: 1px solid rgb(214 227 255 / 0.8); border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(8 26 51 / 0.14); overflow: hidden;
+}
+.account-menu__head { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-bottom: 1px solid rgb(214 227 255 / 0.7); }
+.account-menu__head-name { font: 700 13px/18px var(--font-arabic); color: #142b4f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu__head-email { font: 500 11px/16px var(--font-latin, sans-serif); letter-spacing: 0.04em; color: #354766; text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu__item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 16px; border: 0;
+  background: none; color: #354766; font: 600 13px/18px var(--font-arabic); text-align: start; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+.account-menu__item:hover { background: #f4f6f9; }
+.account-menu__item:focus-visible { outline: none; background: #f4f6f9; box-shadow: inset 0 0 0 2px rgb(240 90 34 / 0.35); }
+.account-menu__item.is-active { background: #fff7f2; color: #ac3400; font-weight: 700; }
+.account-menu__divider { height: 1px; margin-block: 4px; background: rgb(214 227 255 / 0.7); }
+.account-menu__item--logout { color: #ac3400; }
+@media (max-width: 639.98px) {
+  .account-menu__panel { width: min(224px, calc(100vw - 32px)); }
+}
+/* Home header: same round bell; on phones the account toggle keeps only its avatar. */
+.home-header .ntf-bell__button { border-radius: 999px; }
+@media (max-width: 639.98px) {
+  .home-header .account-menu__toggle { padding: 4px; gap: 0; }
+  .home-header .account-menu__name,
+  .home-header .account-menu__chevron { display: none; }
 }
 
 /* ------------------------------------------------- admin dock on the public website */

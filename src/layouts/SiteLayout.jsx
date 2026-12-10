@@ -1,31 +1,39 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
-import { BrandLockup } from '../components/shared/BrandLockup.jsx';
+import { AccountMenu } from '../components/shared/AccountMenu.jsx';
 import { LegalLinks } from '../components/shared/LegalLinks.jsx';
 import { SideDrawer } from '../components/shared/SideDrawer.jsx';
 import { NotificationBell } from '../components/notifications/NotificationBell.jsx';
 import { useAuth } from '../context/auth/auth-context.js';
 import { PageSeoContent } from '../features/seo/SeoManager.jsx';
 import { Icon } from '../design-system/Icon.jsx';
+import { HomeLogo } from '../pages/home/components/HomeBits.jsx';
 import { ROUTES } from '../routes/routeConfig.js';
 
-/** Pages of the website navigation (the current one is marked as selected). */
+/** Home contact section (the existing way to reach the office and book a consultation). */
+const CONTACT = { pathname: ROUTES.home, hash: '#contact' };
+
+/**
+ * Website navigation (reference م1): pages (the current one is marked as selected) and the Home
+ * sections that have no page of their own (أسعارنا, تواصل معنا).
+ */
 const NAV = [
   { to: ROUTES.home, label: 'الرئيسية', end: true },
   { to: ROUTES.services, label: 'جميع الخدمات' },
   { to: ROUTES.healthCheck, label: 'الفحص السريع' },
+  { to: ROUTES.about, label: 'من نحن' },
+  { section: { pathname: ROUTES.home, hash: '#pricing' }, label: 'أسعارنا' },
+  { section: CONTACT, label: 'تواصل معنا' },
 ];
-
-/** Home contact section (the existing way to reach the office). */
-const CONTACT = { pathname: ROUTES.home, hash: '#contact' };
 
 /**
  * Public website frame (header + dark footer) of the content pages, e.g. the legal documents
- * (design references ش / سس) and the services / quick check pages. The navigation only lists
- * pages that exist on the website today; the current page is marked as selected. `actions` fills
- * the header's end side (e.g. a back button). Below 860px the DQA logo is centred, the menu
- * button sits on its left and opens the navigation in a side drawer.
+ * (design references ش / سس), the services / quick check pages and مستنداتي. Navbar of reference
+ * م1: DQA logo + tagline, the navigation (current page selected), the notifications bell, the
+ * account menu (signed in) or "تسجيل الدخول", and "احجز استشارتك". `actions` adds page actions
+ * (e.g. a back button) before the bell. Below 1024px the navigation moves to a side drawer opened
+ * by the menu button.
  */
 export function SiteLayout({ children, actions }) {
   const { status, logout } = useAuth();
@@ -47,6 +55,16 @@ export function SiteLayout({ children, actions }) {
   };
 
   const navClass = (base) => ({ isActive }) => `${base}${isActive ? ' is-active' : ''}`;
+  const navItem = (item, base, onClick) =>
+    item.section ? (
+      <Link key={item.label} to={item.section} className={base} onClick={onClick}>
+        {item.label}
+      </Link>
+    ) : (
+      <NavLink key={item.label} to={item.to} end={item.end} className={navClass(base)} onClick={onClick}>
+        {item.label}
+      </NavLink>
+    );
 
   return (
     <div className="site" dir="rtl" lang="ar">
@@ -56,29 +74,25 @@ export function SiteLayout({ children, actions }) {
       <header className="site-header">
         <div className="site-header__bar">
           <Link to={ROUTES.home} className="site-header__brand" aria-label="دقة - الصفحة الرئيسية">
-            <BrandLockup />
+            <HomeLogo />
+            <span className="site-header__tagline">دقة للحلول المالية والمراجعة</span>
           </Link>
           <nav className="site-nav" aria-label="التنقل الرئيسي">
-            {NAV.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navClass('site-nav__link')}>
-                {item.label}
-              </NavLink>
-            ))}
+            {NAV.map((item) => navItem(item, 'site-nav__link'))}
           </nav>
           <div className="site-header__actions">
-            {!signedIn && (
+            {actions}
+            <NotificationBell className="ntf-bell--site" />
+            {signedIn ? (
+              <AccountMenu onSignOut={signOut} />
+            ) : (
               <Link to={ROUTES.login} className="site-header__login">
                 تسجيل الدخول
               </Link>
             )}
-            {signedIn && (
-              <Link to={ROUTES.myDocuments} className="site-button site-button--soft" aria-label="مستنداتي">
-                <Icon name="folder_open" size={18} />
-                <span>مستنداتي</span>
-              </Link>
-            )}
-            <NotificationBell className="ntf-bell--site" />
-            {actions}
+            <Link to={CONTACT} className="site-header__book">
+              احجز استشارتك
+            </Link>
           </div>
           <button
             type="button"
@@ -94,14 +108,7 @@ export function SiteLayout({ children, actions }) {
 
       <SideDrawer id="site-drawer" open={menuOpen} onClose={closeMenu} label="القائمة">
         <nav className="side-drawer__nav" aria-label="قائمة الجوال">
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={navClass('side-drawer__link')} onClick={closeMenu}>
-              {item.label}
-            </NavLink>
-          ))}
-          <Link to={CONTACT} className="side-drawer__link" onClick={closeMenu}>
-            تواصل معنا
-          </Link>
+          {NAV.map((item) => navItem(item, 'side-drawer__link', closeMenu))}
           {signedIn ? (
             <>
               <NavLink to={ROUTES.myDocuments} className={navClass('side-drawer__link')} onClick={closeMenu}>
@@ -123,6 +130,9 @@ export function SiteLayout({ children, actions }) {
               تسجيل الدخول
             </Link>
           )}
+          <Link to={CONTACT} className="site-header__book" onClick={closeMenu}>
+            احجز استشارتك
+          </Link>
         </div>
       </SideDrawer>
 
