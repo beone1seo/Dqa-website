@@ -244,7 +244,8 @@ function EmptyLibrary() {
 
 function DocumentCard({ doc, downloading, onPreview, onDownload, onDelete }) {
   const visual = fileVisual(doc);
-  const request = doc.requests?.[0];
+  // A request under active review locks deletion; otherwise show the latest request it belongs to.
+  const request = doc.requests?.find((r) => r.locksDeletion) ?? doc.requests?.[0];
   return (
     <article className="mydocs-doc">
       <div className="mydocs-doc__main">
@@ -261,10 +262,10 @@ function DocumentCard({ doc, downloading, onPreview, onDownload, onDelete }) {
             <Icon name="calendar_today" size={12} />
             <span>{formatDate(doc.uploadedAt)}</span>
           </p>
-          {doc.locked && request ? (
-            <p className="mydocs-doc__lock">
-              <Icon name="lock" size={12} />
-              <span>{`مرفق بطلب ${request.number} · ${request.statusLabel}`}</span>
+          {request ? (
+            <p className={`mydocs-doc__lock${doc.locked ? '' : ' is-free'}`}>
+              <Icon name={doc.locked ? 'lock' : 'link'} size={12} />
+              <span>{doc.locked ? `قيد المراجعة في الطلب ${request.number}` : `مرفق بطلب ${request.number} · ${request.statusLabel}`}</span>
             </p>
           ) : null}
         </div>
@@ -279,8 +280,8 @@ function DocumentCard({ doc, downloading, onPreview, onDownload, onDelete }) {
         <button
           type="button"
           className={`mydocs-icon-btn mydocs-icon-btn--danger${doc.locked ? ' is-locked' : ''}`}
-          aria-label={doc.locked ? `${doc.name}: لا يمكن حذفه لأنه مرفق بطلب مراجعة` : `حذف ${doc.name}`}
-          title={doc.locked ? 'لا يمكن حذفه: مرفق بطلب مراجعة' : 'حذف'}
+          aria-label={doc.locked ? `${doc.name}: لا يمكن حذفه أثناء المراجعة` : `حذف ${doc.name}`}
+          title={doc.locked ? 'لا يمكن حذفه أثناء مرحلة المراجعة' : 'حذف'}
           onClick={onDelete}>
           <Icon name={doc.locked ? 'lock' : 'delete'} size={18} />
         </button>
@@ -363,13 +364,16 @@ function PreviewDialog({ doc, onClose, onDownload, downloading }) {
 }
 
 /**
- * Delete confirmation. Names the document; Cancel never calls the API. A locked document (attached
- * to a review request) gets an explanation instead of a delete button.
+ * Delete confirmation. Names the document; Cancel never calls the API. A document locked by a request
+ * under active review gets an explanation instead of a delete button; one attached only to requests
+ * outside that stage can be deleted (the request keeps its name in its history).
  */
 function DeleteDialog({ state, onCancel, onConfirm }) {
   const doc = state?.doc;
   const locked = Boolean(state?.locked);
   const requests = doc?.requests ?? [];
+  const lockingNumbers = requests.filter((r) => r.locksDeletion).map((r) => r.number);
+  const otherNumbers = requests.filter((r) => !r.locksDeletion).map((r) => r.number);
   return (
     <Modal open={Boolean(state)} onClose={onCancel} labelledBy="mydocs-delete-title" busy={Boolean(state?.deleting)}>
       {doc ? (
@@ -385,12 +389,18 @@ function DeleteDialog({ state, onCancel, onConfirm }) {
             </p>
             {locked ? (
               <p className="mydocs-muted">
-                {requests.length
-                  ? `هذا المستند مرفق بطلب المراجعة ${requests.map((r) => r.number).join('، ')}، ويُحفظ ضمن سجل الطلب، لذلك لا يمكن حذفه. يمكنك تعديل اسمه أو ملاحظاته فقط.`
-                  : 'هذا المستند مرفق بطلب مراجعة ويُحفظ ضمن سجل الطلب، لذلك لا يمكن حذفه.'}
+                {state.error ||
+                  (lockingNumbers.length
+                    ? `هذا المستند قيد المراجعة الآن ضمن الطلب ${lockingNumbers.join('، ')}، لذلك لا يمكن حذفه حالياً. يمكنك حذفه بعد انتهاء مرحلة المراجعة.`
+                    : 'هذا المستند قيد المراجعة الآن، لذلك لا يمكن حذفه حالياً. يمكنك حذفه بعد انتهاء مرحلة المراجعة.')}
               </p>
             ) : (
-              <p className="mydocs-muted">سيتم حذف المستند وملفه نهائياً من حسابك ولا يمكن التراجع عن ذلك.</p>
+              <>
+                <p className="mydocs-muted">سيتم حذف المستند وملفه نهائياً من حسابك ولا يمكن التراجع عن ذلك.</p>
+                {otherNumbers.length ? (
+                  <p className="mydocs-muted">{`المستند مرفق بالطلب ${otherNumbers.join('، ')}؛ سيبقى اسمه في سجل الطلب فقط.`}</p>
+                ) : null}
+              </>
             )}
             {state.error && !locked ? (
               <p className="mydocs-alert" role="alert">

@@ -95,6 +95,8 @@ export function describeEvent(event) {
       return `عُدّلت بيانات الملف ${file}`;
     case 'file_visibility_changed':
       return data.visible ? `أصبح الملف ${file} متاحاً للعميل` : `أُخفي الملف ${file} عن العميل`;
+    case 'document_removed':
+      return data.fileName ? `حذف العميل المستند ${file} من مستنداته (خارج مرحلة المراجعة)` : 'حذف العميل أحد مستندات الطلب من مستنداته';
     case 'assigned':
       return data.assignedTo ? `أُسند الطلب إلى ${data.assignedTo}` : 'أُلغي إسناد الطلب';
     default:
@@ -117,6 +119,7 @@ export const EVENT_ICONS = {
   file_updated: 'edit',
   file_visibility_changed: 'visibility',
   assigned: 'person_add',
+  document_removed: 'folder_delete',
 };
 
 /** Egyptian number for display: +201012345678 / 01012345678 -> 0101 234 5678. */
