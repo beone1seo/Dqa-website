@@ -61,6 +61,11 @@ export function HomeHeader({ home }) {
 
         <div className="home-header__actions">
           {signedIn && firstName ? <span className="home-header__greeting">مرحباً، {firstName}</span> : null}
+          {signedIn ? (
+            <Link to={ROUTES.myDocuments} className="home-btn home-btn--outline">
+              مستنداتي
+            </Link>
+          ) : null}
           <span className="home-header__session">{sessionAction}</span>
           <a href={`#${SECTION_IDS.contact}`} className="home-btn home-btn--accent home-header__book" onClick={goToSection(SECTION_IDS.contact)}>
             احجز استشارتك
@@ -82,6 +87,11 @@ export function HomeHeader({ home }) {
       <SideDrawer id="home-drawer" open={menuOpen} onClose={closeMenu} label="القائمة">
         <nav className="side-drawer__nav" aria-label="قائمة الجوال">
           {NAV_ITEMS.map((item, index) => navLink(item, 'side-drawer__link', index === 0))}
+          {signedIn ? (
+            <Link to={ROUTES.myDocuments} className="side-drawer__link" onClick={closeMenu}>
+              مستنداتي
+            </Link>
+          ) : null}
         </nav>
         <div className="side-drawer__actions">
           {signedIn ? (

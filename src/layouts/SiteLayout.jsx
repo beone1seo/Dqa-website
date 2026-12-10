@@ -71,6 +71,12 @@ export function SiteLayout({ children, actions }) {
                 تسجيل الدخول
               </Link>
             )}
+            {signedIn && (
+              <Link to={ROUTES.myDocuments} className="site-button site-button--soft" aria-label="مستنداتي">
+                <Icon name="folder_open" size={18} />
+                <span>مستنداتي</span>
+              </Link>
+            )}
             <NotificationBell className="ntf-bell--site" />
             {actions}
           </div>
@@ -97,9 +103,14 @@ export function SiteLayout({ children, actions }) {
             تواصل معنا
           </Link>
           {signedIn ? (
-            <NavLink to={ROUTES.notifications} className={navClass('side-drawer__link')} onClick={closeMenu}>
-              الإشعارات
-            </NavLink>
+            <>
+              <NavLink to={ROUTES.myDocuments} className={navClass('side-drawer__link')} onClick={closeMenu}>
+                مستنداتي
+              </NavLink>
+              <NavLink to={ROUTES.notifications} className={navClass('side-drawer__link')} onClick={closeMenu}>
+                الإشعارات
+              </NavLink>
+            </>
           ) : null}
         </nav>
         <div className="side-drawer__actions">

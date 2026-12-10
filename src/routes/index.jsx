@@ -7,9 +7,13 @@ import AdminDocumentsPage from '../pages/admin/AdminDocumentsPage.jsx';
 import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
 import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
+import AdminReviewRequestDetailPage from '../pages/admin/AdminReviewRequestDetailPage.jsx';
+import AdminReviewRequestsPage from '../pages/admin/AdminReviewRequestsPage.jsx';
 import AdminSeoPage from '../pages/admin/AdminSeoPage.jsx';
 import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
 import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
+import AddDocumentPage from '../pages/documents/AddDocumentPage.jsx';
+import MyDocumentsPage from '../pages/documents/MyDocumentsPage.jsx';
 import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
 import HealthCheckPage from '../pages/health-check/HealthCheckPage.jsx';
 import HomePage from '../pages/home/HomePage.jsx';
@@ -59,6 +63,9 @@ export default function AppRoutes() {
         <Route path={ROUTES.privacy} element={<LegalDocumentPage documentId="privacy" />} />
         {/* Notification inbox and push deep links (signed in; others log in first, then return). */}
         <Route path={ROUTES.notifications} element={<SignedInOnly><NotificationsPage /></SignedInOnly>} />
+        {/* The customer's own documents (signed in; the backend scopes every call to the session). */}
+        <Route path={ROUTES.myDocuments} element={<SignedInOnly><MyDocumentsPage /></SignedInOnly>} />
+        <Route path={ROUTES.addDocument} element={<SignedInOnly><AddDocumentPage /></SignedInOnly>} />
         {/* Services catalogue and quick health check: public, content from the backend. */}
         <Route path={ROUTES.services} element={<ServicesPage />} />
         <Route path={`${ROUTES.services}/*`} element={<ServiceDetailPage />} />
@@ -69,6 +76,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminHealthCheck} element={<AdminOnly><AdminHealthCheckPage /></AdminOnly>} />
         <Route path={ROUTES.adminUsers} element={<AdminOnly><AdminUsersPage /></AdminOnly>} />
         <Route path={ROUTES.adminDocuments} element={<AdminOnly><AdminDocumentsPage /></AdminOnly>} />
+        <Route path={ROUTES.adminReviewRequests} element={<AdminOnly><AdminReviewRequestsPage /></AdminOnly>} />
+        <Route path={`${ROUTES.adminReviewRequests}/:id`} element={<AdminOnly><AdminReviewRequestDetailPage /></AdminOnly>} />
         <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
         <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
         <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

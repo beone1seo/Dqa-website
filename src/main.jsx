@@ -16,6 +16,7 @@ import './styles/admin.css';
 import './styles/navigation.css';
 import './styles/health-check.css';
 import './styles/skeleton.css';
+import './styles/documents.css';
 import { AuthProvider } from './context/auth/AuthProvider.jsx';
 import { InboxProvider } from './context/inbox/InboxProvider.jsx';
 import { NotificationsProvider } from './context/notifications/NotificationsProvider.jsx';

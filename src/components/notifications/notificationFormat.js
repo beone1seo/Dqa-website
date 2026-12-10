@@ -6,9 +6,20 @@ const TYPE_ICONS = {
   password_changed: 'key',
   password_reset: 'lock_reset',
   campaign: 'campaign',
+  // Review requests (category 'review'); other review types use the category icon.
+  review_request_info_required: 'assignment_late',
+  review_request_offer_sent: 'request_quote',
+  review_request_offer_accepted: 'thumb_up',
+  review_request_offer_rejected: 'thumb_down',
+  review_request_completed: 'task_alt',
+  review_request_deliverable_added: 'attach_file',
+  review_request_customer_replied: 'reply',
+  review_request_message: 'chat',
 };
 
-export const iconOf = (notification) => TYPE_ICONS[notification.type] ?? (notification.category === 'security' ? 'shield' : 'notifications');
+const CATEGORY_ICONS = { security: 'shield', review: 'rate_review' };
+
+export const iconOf = (notification) => TYPE_ICONS[notification.type] ?? CATEGORY_ICONS[notification.category] ?? 'notifications';
 
 const plural = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`);
 

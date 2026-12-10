@@ -125,3 +125,35 @@ textarea.dqa-field__input { height: auto; resize: vertical; min-height: 66px; pa
 .dqa-checkbox.is-disabled { opacity: 0.7; }
 .dqa-checkbox.is-disabled .dqa-checkbox__input,
 .dqa-checkbox.is-disabled .dqa-checkbox__label { cursor: not-allowed; }
+
+/* Select (SelectField.jsx): the field control around a native <select> with its own arrow. */
+.dqa-select { position: relative; padding-inline-end: 40px; }
+.dqa-select .dqa-field__input { appearance: none; -webkit-appearance: none; cursor: pointer; font: 500 14px/1.5 var(--font-arabic); color: var(--color-text-primary); }
+.dqa-select .dqa-field__input:disabled { cursor: not-allowed; }
+.dqa-select__arrow { position: absolute; inset-inline-end: 14px; color: var(--color-text-secondary); pointer-events: none; }
+
+/* File drop zone (FileDropInput.jsx): same state priority, error > focused > dragging > normal. */
+.dqa-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 16px;
+  text-align: center;
+  border: 2px dashed var(--color-slate-400);
+  border-radius: 16px;
+  background: var(--color-surface-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dqa-drop:hover:not(.is-disabled):not(.is-invalid), .dqa-drop.is-dragging { border-color: var(--input-border-focus); background: #fff8f5; }
+.dqa-drop:focus-within { border-color: var(--input-border-focus); box-shadow: var(--input-ring-focus); }
+.dqa-drop.is-invalid, .dqa-drop.is-invalid:focus-within { border-color: var(--input-border-error); box-shadow: var(--input-ring-error); }
+.dqa-drop.is-disabled { cursor: not-allowed; opacity: 0.7; }
+.dqa-drop__icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: #ffede8; color: var(--color-orange-700); }
+.dqa-drop__title { font: 700 16px/24px var(--font-arabic); color: var(--color-navy-700); text-wrap: balance; }
+.dqa-drop__hint { font: 600 12px/18px var(--font-arabic); color: var(--color-text-secondary); }
+/* Visually hidden but focusable (keyboard users tab to it; the label shows the focus ring). */
+.dqa-drop__input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }

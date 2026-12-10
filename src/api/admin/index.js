@@ -78,6 +78,58 @@ export const adminApi = {
     }
   },
 
+  // Review requests ("طلبات المراجعة"). Every action returns the whole updated request (AdminDetail).
+  reviewRequests: (params) => api.get('/admin/review-requests', { params }),
+  reviewReviewers: () => api.get('/admin/review-requests/reviewers'),
+  reviewRequest: (id) => api.get(`/admin/review-requests/${encodeURIComponent(id)}`),
+  reviewEvents: (id, params) => api.get(`/admin/review-requests/${encodeURIComponent(id)}/events`, { params }),
+  /** @param {{ status: string, message?: string }} body */
+  reviewChangeStatus: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/status`, body, json),
+  /** @param {string | null} adminId null clears the reviewer */
+  reviewAssign: (id, adminId) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/assign`, { adminId }, json),
+  reviewMessage: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/messages`, { body }, json),
+  reviewNote: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/notes`, { body }, json),
+  reviewSendOffer: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/offers`, body, json),
+  /**
+   * Uploads a DQA file (multipart). `onProgress(0..100)` follows the upload.
+   * @param {string} id
+   * @param {{ file: File, kind: string, name: string, description?: string, customerVisible: boolean }} fields
+   * @param {(percent: number) => void} [onProgress]
+   */
+  reviewUploadFile: (id, { file, kind, name, description, customerVisible }, onProgress) => {
+    const body = new FormData();
+    body.append('kind', kind);
+    body.append('name', name);
+    if (description) body.append('description', description);
+    body.append('customerVisible', customerVisible ? 'true' : 'false');
+    body.append('file', file);
+    return api.post(`/admin/review-requests/${encodeURIComponent(id)}/files`, body, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 180_000,
+      onUploadProgress: (event) => {
+        if (onProgress && event.total) onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+      },
+    });
+  },
+  /** @param {{ name?: string, description?: string | null, kind?: string, customerVisible?: boolean }} body */
+  reviewUpdateFile: (id, fileId, body) => api.patch(`/admin/review-requests/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}`, body, json),
+  /**
+   * A DQA file of the request as a Blob (admin session; no public URL exists).
+   * @param {string} id @param {string} fileId @param {'inline' | 'attachment'} disposition @returns {Promise<Blob>}
+   */
+  reviewFile: async (id, fileId, disposition = 'attachment') => {
+    try {
+      const response = await apiClient.get(`/admin/review-requests/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}`, {
+        params: { disposition },
+        responseType: 'blob',
+        timeout: 120_000,
+      });
+      return response.data;
+    } catch (error) {
+      throw await blobErrorToApiError(error);
+    }
+  },
+
   // Notification campaigns (saving never sends; send() queues the confirmed campaign)
   campaignConfig: () => api.get('/admin/notifications/config'),
   campaigns: (params) => api.get('/admin/notifications/campaigns', { params }),

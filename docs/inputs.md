@@ -31,6 +31,8 @@ Do not restyle inputs in feature CSS. To change a state for the whole site, edit
 | `SearchInput`   | search boxes                     | `type="search"`, `search` icon, `role="searchbox"`. Pass `aria-label` when there is no `label`. |
 | `TextArea`      | multi-line text                  | `rows` (default 4), vertical resize. |
 | `Checkbox`      | yes/no choices (e.g. consent)    | Works with `register`; the label (`children`) may contain links, which do not toggle the box. Same error / focus states. |
+| `SelectField`   | a choice from a short fixed list | Native `<select>` with the field styles; `options: [{ value, label }]`; works with `register`. |
+| `FileDropInput` | choosing one file                | Click or drop; controlled through `onSelect(file)` (connect with `useController`); `title`, `hint`, `accept`. The caller draws the selected-file card. |
 | `OtpInput`      | one-time codes                   | Controlled: `value`, `onChange(digits)`, `onComplete`, `length` (default 6), `error`, `disabled`, `autoFocus`. Arabic-Indic digits are converted to 0-9. |
 
 Import them from `src/components/ui` (there is an `index.js`) or from their own files.

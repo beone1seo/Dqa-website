@@ -1,4 +1,4 @@
-import { ROUTES } from './routeConfig.js';
+import { adminReviewRequestPath, ROUTES } from './routeConfig.js';
 
 /**
  * Notification deep links. The backend stores a stable destination identifier with each
@@ -15,6 +15,7 @@ const DESTINATION_ROUTES = Object.freeze({
 });
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
 /** Service / sub-service page from its slug path ("company-formation/new-company"). */
 function servicePagePath(path) {
@@ -36,6 +37,14 @@ export function externalLinkOf(destination) {
 /** @param {{ screen: string, params?: Record<string, string> } | null | undefined} destination */
 export function destinationPath(destination) {
   if (destination?.screen === 'service') return servicePagePath(destination.params?.path) ?? ROUTES.services;
+  // Admin review request (admins, website inbox): the request's Dashboard page.
+  if (destination?.screen === 'admin-review-request') {
+    const id = destination.params?.id;
+    return typeof id === 'string' && OBJECT_ID.test(id) ? adminReviewRequestPath(id) : ROUTES.adminReviewRequests;
+  }
+  // Customer review request: the website has no customer request page yet (the app has), so the
+  // notification stays readable in the inbox.
+  if (destination?.screen === 'review-request') return ROUTES.notifications;
   const base = destination && Object.hasOwn(DESTINATION_ROUTES, destination.screen) ? DESTINATION_ROUTES[destination.screen] : null;
   if (!base) return ROUTES.notifications;
   const id = destination.params?.id;
