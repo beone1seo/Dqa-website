@@ -1,4 +1,22 @@
-import { api } from '../client.js';
+import { api, apiClient, ApiClientError, isApiClientError } from '../client.js';
+
+/**
+ * With `responseType: 'blob'` an error body arrives as a Blob: read its JSON envelope so the
+ * dashboard shows the backend's Arabic message (e.g. "المستند غير موجود").
+ * @param {unknown} error
+ */
+async function blobErrorToApiError(error) {
+  if (!isApiClientError(error) || !(error.details instanceof Blob)) return error;
+  try {
+    const body = JSON.parse(await error.details.text());
+    if (body && body.success === false && typeof body.message === 'string') {
+      return new ApiClientError(body.message, error.kind, error.status, { code: body.code ?? null, fieldErrors: body.errors ?? {} });
+    }
+  } catch {
+    /* not JSON: keep the generic error */
+  }
+  return error;
+}
 
 /**
  * Admin Dashboard endpoints (/api/admin). The backend only answers signed-in admins (role
@@ -38,6 +56,27 @@ export const adminApi = {
   // Users (read-only, no internal ids: a user is addressed by email)
   users: (params) => api.get('/admin/users', { params }),
   userDetails: (email) => api.get('/admin/users/details', { params: { email } }),
+
+  // Customer documents (read-only: view and download)
+  documentsSummary: () => api.get('/admin/documents/summary'),
+  documentCustomers: (params) => api.get('/admin/documents/customers', { params }),
+  customerDocuments: (params) => api.get('/admin/documents/customers/documents', { params }),
+  /**
+   * The file as a Blob, fetched with the admin session (the API never exposes public file URLs).
+   * @param {string} id @param {'inline' | 'attachment'} disposition @returns {Promise<Blob>}
+   */
+  documentFile: async (id, disposition = 'attachment') => {
+    try {
+      const response = await apiClient.get(`/admin/documents/${encodeURIComponent(id)}/file`, {
+        params: { disposition },
+        responseType: 'blob',
+        timeout: 120_000,
+      });
+      return response.data;
+    } catch (error) {
+      throw await blobErrorToApiError(error);
+    }
+  },
 
   // Notification campaigns (saving never sends; send() queues the confirmed campaign)
   campaignConfig: () => api.get('/admin/notifications/config'),

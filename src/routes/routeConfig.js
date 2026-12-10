@@ -24,6 +24,8 @@ export const ROUTES = Object.freeze({
   adminServices: '/admin/services',
   adminHealthCheck: '/admin/health-check',
   adminUsers: '/admin/users',
+  /** Customers and their uploaded documents (read-only). */
+  adminDocuments: '/admin/documents',
   /** Website SEO per page. */
   adminSeo: '/admin/seo',
   /** Notification campaigns (compose, send, history). */

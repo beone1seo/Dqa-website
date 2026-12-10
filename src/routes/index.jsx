@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/auth/auth-context.js';
 import { AdminDock } from '../layouts/AdminDock.jsx';
 import { SeoProvider } from '../features/seo/SeoManager.jsx';
+import AdminDocumentsPage from '../pages/admin/AdminDocumentsPage.jsx';
 import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
 import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
@@ -67,6 +68,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminServices} element={<AdminOnly><AdminServicesPage /></AdminOnly>} />
         <Route path={ROUTES.adminHealthCheck} element={<AdminOnly><AdminHealthCheckPage /></AdminOnly>} />
         <Route path={ROUTES.adminUsers} element={<AdminOnly><AdminUsersPage /></AdminOnly>} />
+        <Route path={ROUTES.adminDocuments} element={<AdminOnly><AdminDocumentsPage /></AdminOnly>} />
         <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
         <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
         <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
