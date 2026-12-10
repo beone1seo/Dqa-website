@@ -2,6 +2,7 @@ import heroImage from '../../../assets/home/home-hero.jpg';
 import healthCheckImage from '../../../assets/home/home-health-check.jpg';
 import { Link } from 'react-router-dom';
 
+import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/shared/Skeleton.jsx';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
@@ -61,12 +62,21 @@ export function ServicesSection() {
 
   let body;
   if (loading && !data) {
+    // Same grid and card frame as the loaded services: icon tile, eyebrow, title, text, action.
     body = (
-      <div className="home-grid home-grid--3" aria-busy="true" aria-label="جارٍ تحميل الخدمات">
+      <SkeletonGroup label="جارٍ تحميل الخدمات" className="home-grid home-grid--3">
         {[0, 1, 2].map((index) => (
-          <span key={index} className="home-card home-skeleton" aria-hidden="true" />
+          <div key={index} className="home-card home-card--link home-service">
+            <div className="home-card__body">
+              <Skeleton width={48} height={48} radius={12} />
+              <SkeletonText lineHeight={16} width="35%" />
+              <SkeletonText lineHeight={24} width="70%" />
+              <SkeletonText lineHeight={23} lines={2} className={NARROW_HIDDEN} />
+            </div>
+            <SkeletonText lineHeight={21} width="40%" />
+          </div>
         ))}
-      </div>
+      </SkeletonGroup>
     );
   } else if (error && !data) {
     body = (

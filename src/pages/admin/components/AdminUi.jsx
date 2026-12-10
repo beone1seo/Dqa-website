@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/shared/Skeleton.jsx';
 import { Icon } from '../../../design-system/Icon.jsx';
 
 /**
@@ -154,6 +155,112 @@ export function Chip({ tone = 'neutral', icon, children, title }) {
   );
 }
 
+/*
+ * Content-shaped first-load placeholders of the dashboard (shared Skeleton primitives). Pages keep
+ * showing loaded data while refreshing (`is-loading`), so these only stand in for data never loaded.
+ */
+
+/** Figures row (Overview): .adm-stats grid of stat cards (icon, label, value, note). */
+export function StatsSkeleton({ count = 4, label = 'جارٍ تحميل الأرقام' }) {
+  return (
+    <SkeletonGroup label={label} className="adm-stats">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="adm-stat">
+          <Skeleton width={44} height={44} radius={12} />
+          <div className="adm-stat__copy" style={{ flex: 1 }}>
+            <SkeletonText lineHeight={20} width="60%" />
+            <SkeletonText lineHeight={33} width="35%" />
+            <SkeletonText lineHeight={18} width="80%" />
+          </div>
+        </div>
+      ))}
+    </SkeletonGroup>
+  );
+}
+
+/** Table with its real column headers and placeholder rows. `columns`: header labels ('' = no label). */
+export function TableSkeleton({ columns, rows = 6, label = 'جارٍ تحميل البيانات' }) {
+  return (
+    <SkeletonGroup label={label} className="adm-card adm-card--flush">
+      <div className="adm-table-wrap">
+        <table className="adm-table" aria-hidden="true">
+          <thead>
+            <tr>
+              {columns.map((column, index) => (
+                <th key={index} scope="col">{column}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: rows }, (_, row) => (
+              <tr key={row}>
+                {columns.map((_, index) => (
+                  <td key={index}>
+                    <SkeletonText lineHeight={20} width={index === 0 ? '80%' : `${45 + ((row + index) % 4) * 10}%`} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </SkeletonGroup>
+  );
+}
+
+/** Tree / list rows (services tree, page lists): toggle, icon, title and meta line. */
+export function RowsSkeleton({ rows = 6, label = 'جارٍ التحميل' }) {
+  return (
+    <SkeletonGroup label={label} className="adm-card adm-card--flush">
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="adm-node">
+          <Skeleton width={28} height={28} radius={8} />
+          <Skeleton width={36} height={36} radius={10} />
+          <div className="adm-node__copy">
+            <SkeletonText lineHeight={22} width={`${40 + (index % 3) * 15}%`} />
+            <SkeletonText lineHeight={18} width="30%" />
+          </div>
+        </div>
+      ))}
+    </SkeletonGroup>
+  );
+}
+
+/** Stacked content cards (question lists, editors): title line and a few text lines each. */
+export function CardsSkeleton({ count = 3, lines = 3, label = 'جارٍ التحميل', className = 'adm-stack' }) {
+  return (
+    <SkeletonGroup label={label} className={className}>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="adm-card">
+          <SkeletonText lineHeight={24} width="45%" />
+          <SkeletonText lineHeight={22} lines={lines} lastWidth="55%" />
+        </div>
+      ))}
+    </SkeletonGroup>
+  );
+}
+
+/** Dialog details (user, campaign): chips row, then label / value pairs. */
+export function DetailsSkeleton({ rows = 5, label = 'جارٍ التحميل' }) {
+  return (
+    <SkeletonGroup label={label} className="adm-stack">
+      <div className="adm-row adm-row--wrap">
+        <Skeleton width={84} height={26} radius={999} />
+        <Skeleton width={64} height={26} radius={999} />
+      </div>
+      <div className="adm-details">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index}>
+            <SkeletonText lineHeight={18} width="25%" />
+            <SkeletonText lineHeight={22} width={`${50 + (index % 3) * 15}%`} />
+          </div>
+        ))}
+      </div>
+    </SkeletonGroup>
+  );
+}
+
+/** Spinner: kept only for short in-dialog checks (e.g. a deletion's impact), not for page data. */
 export function LoadingState({ label = 'جارٍ التحميل…' }) {
   return (
     <div className="adm-state" role="status" aria-live="polite">

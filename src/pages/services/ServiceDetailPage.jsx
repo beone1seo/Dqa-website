@@ -1,11 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
+import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 
 import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { assetUrl, resolvePath, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
-import { CatalogError, CatalogLoading, ServiceNotFound, ServiceVisual, usesImage } from './ServiceBits.jsx';
+import { CatalogError, ServiceNotFound, ServiceVisual, usesImage } from './ServiceBits.jsx';
 import { ServiceSeo } from './ServiceSeo.jsx';
 
 /** Home contact section (the existing way to reach the office). */
@@ -32,7 +33,7 @@ export default function ServiceDetailPage() {
   const { data, loading, error, retry } = useServiceTree();
 
   let content;
-  if (loading && !data) content = <StateFrame><CatalogLoading /></StateFrame>;
+  if (loading && !data) content = <ServiceDetailSkeleton />;
   else if (error && !data) content = <StateFrame><CatalogError error={error} onRetry={retry} /></StateFrame>;
   else {
     const chain = resolvePath(data ?? [], path);
@@ -44,6 +45,46 @@ export default function ServiceDetailPage() {
     <SiteLayout>
       <div className="svc-page sd-page">{content}</div>
     </SiteLayout>
+  );
+}
+
+/** First load: the page's own frame (breadcrumb band, navy banner, sub-service grid) as placeholders. */
+function ServiceDetailSkeleton() {
+  return (
+    <>
+      <section className="sd-top">
+        <div className="sd-container sd-top__inner">
+          <SkeletonGroup label="جارٍ تحميل الخدمة" className="sd-top__bar">
+            <SkeletonText lineHeight={21} width="min(260px, 60%)" />
+            <Skeleton width={72} height={16} radius={8} />
+          </SkeletonGroup>
+          <SkeletonGroup label="جارٍ تحميل الخدمة" inverse className="sd-banner">
+            <div className="sd-banner__grid">
+              <div className="sd-banner__copy">
+                <Skeleton width={140} height={22} radius={999} />
+                <SkeletonText lineHeight={40} width="70%" />
+                <SkeletonText lineHeight={24} lines={2} lastWidth="50%" />
+              </div>
+            </div>
+          </SkeletonGroup>
+        </div>
+      </section>
+      <section className="sd-subs">
+        <div className="sd-container sd-subs__inner">
+          <SkeletonGroup label="جارٍ تحميل الخدمات الفرعية" className="sd-grid">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="sd-card">
+                <div className="sd-card__body">
+                  <Skeleton width={48} height={48} radius={12} />
+                  <SkeletonText lineHeight={26} width="65%" />
+                  <SkeletonText lineHeight={22} lines={2} lastWidth="55%" />
+                </div>
+              </div>
+            ))}
+          </SkeletonGroup>
+        </div>
+      </section>
+    </>
   );
 }
 

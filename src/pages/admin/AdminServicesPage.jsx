@@ -5,7 +5,7 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { invalidateCatalog } from '../../features/catalog/catalog-store.js';
 import { assetUrl, normalizeArabic } from '../../features/catalog/catalog-utils.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, Chip, EmptyState, ErrorState, IconButton, LoadingState, useToast } from './components/AdminUi.jsx';
+import { Button, Chip, EmptyState, ErrorState, IconButton, RowsSkeleton, useToast } from './components/AdminUi.jsx';
 import { DeleteServiceDialog, ServiceFormDialog } from './components/ServiceDialogs.jsx';
 
 /** Children per parent id ('' = main services), in display order. */
@@ -194,7 +194,7 @@ export default function AdminServicesPage() {
           خدمة رئيسية
         </Button>
       }>
-      {state.status === 'loading' ? <LoadingState label="جارٍ تحميل الخدمات…" /> : null}
+      {state.status === 'loading' ? <RowsSkeleton rows={8} label="جارٍ تحميل الخدمات" /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={() => void load()} /> : null}
       {state.status === 'success' ? (
         <div className="adm-stack">

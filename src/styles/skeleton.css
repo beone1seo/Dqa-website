@@ -1,0 +1,36 @@
+/*
+ * Shared content-shaped loading placeholders (src/components/shared/Skeleton.jsx).
+ *  - A group stays invisible for its first 150ms (its space is already reserved), so very short
+ *    requests never flash a skeleton.
+ *  - Blocks shimmer softly in the reading direction; with reduced motion they are static.
+ *  - Inside a navy surface (banners), use the inverse group.
+ */
+/* Placeholders reuse the real cards' classes: no hover / press effects on them. */
+.sk-group { animation: sk-reveal 1ms linear 150ms both; pointer-events: none; }
+@keyframes sk-reveal { from { visibility: hidden; } to { visibility: visible; } }
+
+.sk {
+  --sk-bone: #e7ecf3;
+  --sk-shine: rgb(255 255 255 / 0.6);
+  position: relative; display: block; overflow: hidden; flex-shrink: 0;
+  max-width: 100%; border-radius: 8px; background: var(--sk-bone);
+}
+.sk::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(100%);
+  background: linear-gradient(90deg, transparent, var(--sk-shine), transparent);
+  animation: sk-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes sk-shimmer { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+.sk--circle { border-radius: 50%; }
+.sk-group--inverse .sk { --sk-bone: rgb(255 255 255 / 0.14); --sk-shine: rgb(255 255 255 / 0.12); }
+
+/* Text: one bar per line, vertically centred in the real line height. */
+.sk-text { display: flex; flex-direction: column; align-items: stretch; width: 100%; min-width: 0; }
+.sk-text__line { display: flex; align-items: center; justify-content: flex-start; }
+.sk-text--center .sk-text__line { justify-content: center; }
+
+.sk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::after { display: none; animation: none; }
+}

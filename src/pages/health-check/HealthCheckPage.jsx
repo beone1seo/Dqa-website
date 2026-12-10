@@ -9,7 +9,8 @@ import { progressOf } from '../../features/catalog/health-check-flow.js';
 import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
-import { CatalogEmpty, CatalogError, CatalogLoading } from '../services/ServiceBits.jsx';
+import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';
+import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { CONTACT_LINK } from '../services/ServiceDetailPage.jsx';
 
 /**
@@ -70,7 +71,7 @@ export default function HealthCheckPage() {
   const progress = ready ? progressOf(flow, history, activeId, emergency) : 0;
 
   let body;
-  if (loading && !flow) body = <CatalogLoading label="جارٍ تحميل الفحص السريع…" />;
+  if (loading && !flow) body = <QuestionSkeleton />;
   else if (error && !flow) body = <CatalogError error={error} onRetry={retry} />;
   else if (!ready) {
     body = (
@@ -174,6 +175,31 @@ export default function HealthCheckPage() {
         </section>
       </div>
     </SiteLayout>
+  );
+}
+
+/** First load of the flow: question heading and answer options as placeholders (the banner stays). */
+function QuestionSkeleton() {
+  return (
+    // `display: contents`: heading and options stay direct flex items of .hq-question__inner (same gaps).
+    <SkeletonGroup label="جارٍ تحميل الفحص السريع" style={{ display: 'contents' }}>
+      <div className="hq-question__heading">
+        <SkeletonText lineHeight={32} width="60%" />
+        <SkeletonText lineHeight={20} width="40%" />
+      </div>
+      <div className="hq-options">
+        {[0, 1, 2, 3].map((index) => (
+          <div key={index} className="hq-option">
+            <Skeleton width={40} height={40} radius={12} />
+            <span className="hq-option__copy">
+              <SkeletonText lineHeight={22} width="55%" />
+              <SkeletonText lineHeight={19} width="80%" />
+            </span>
+            <Skeleton circle width={32} height={32} />
+          </div>
+        ))}
+      </div>
+    </SkeletonGroup>
   );
 }
 

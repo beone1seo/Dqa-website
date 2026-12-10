@@ -15,7 +15,8 @@ import {
   EmptyState,
   ErrorState,
   formatDate,
-  LoadingState,
+  RowsSkeleton,
+  CardsSkeleton,
   SelectInput,
   Switch,
   TextInput,
@@ -495,7 +496,12 @@ export default function AdminSeoPage() {
           إضافة صفحة
         </Button>
       }>
-      {state.status === 'loading' && !state.data ? <LoadingState /> : null}
+      {state.status === 'loading' && !state.data ? (
+        <div className="adm-seo-layout">
+          <RowsSkeleton rows={7} label="جارٍ تحميل صفحات الموقع" />
+          <CardsSkeleton count={2} lines={4} label="جارٍ تحميل بيانات SEO" />
+        </div>
+      ) : null}
       {state.status === 'error' && !state.data ? <ErrorState error={state.error} onRetry={load} /> : null}
       {state.data ? (
         <div className="adm-seo-layout">

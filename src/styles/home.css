@@ -479,9 +479,6 @@
 }
 
 /* ---------------------------------------------------------------- live services (backend) */
-.home-skeleton { min-height: 200px; background: linear-gradient(90deg, var(--home-muted) 0%, #ffffff 50%, var(--home-muted) 100%); background-size: 200% 100%; animation: home-shimmer 1.4s ease-in-out infinite; }
-@keyframes home-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .home-skeleton { animation: none; } }
 .home-inline-state { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px; border-radius: 16px; border: 1px dashed var(--home-border); color: var(--home-slate); font: 500 15px/1.6 var(--font-arabic); }
 .home-header__admin { display: none; gap: 6px; height: 40px; padding-inline: 14px; }
 @media (min-width: 1024px) { .home-header__admin { display: inline-flex; } }

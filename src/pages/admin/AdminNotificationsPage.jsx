@@ -18,7 +18,7 @@ import {
   UserPicker,
   useServiceSlugPaths,
 } from './components/CampaignParts.jsx';
-import { Button, Dialog, EmptyState, ErrorState, formatDate, LoadingState, SelectInput, TextInput, useToast } from './components/AdminUi.jsx';
+import { Button, DetailsSkeleton, Dialog, EmptyState, ErrorState, formatDate, SelectInput, TableSkeleton, TextInput, useToast } from './components/AdminUi.jsx';
 
 /**
  * "إدارة الإشعارات": compose an announcement, save it as a draft, then send it after a
@@ -468,7 +468,7 @@ function CampaignDetailsDialog({ id, servicePaths, onClose, onEdit, onResume, on
           </>
         ) : null
       }>
-      {state.status === 'loading' && !c ? <LoadingState /> : null}
+      {state.status === 'loading' && !c ? <DetailsSkeleton label="جارٍ تحميل الإشعار" /> : null}
       {state.status === 'error' && !c ? <ErrorState error={state.error} onRetry={load} /> : null}
       {c ? (
         <div className="adm-stack">
@@ -672,7 +672,9 @@ function History({ refreshKey, onOpen }) {
         </select>
       </div>
 
-      {state.status === 'loading' && !data ? <LoadingState /> : null}
+      {state.status === 'loading' && !data ? (
+        <TableSkeleton label="جارٍ تحميل الإشعارات" columns={['الإشعار', 'التاريخ', 'بواسطة', 'المنصة', 'المستلمون', 'النتيجة', 'الحالة']} />
+      ) : null}
       {state.status === 'error' && !data ? <ErrorState error={state.error} onRetry={load} /> : null}
       {data ? (
         data.items.length === 0 ? (

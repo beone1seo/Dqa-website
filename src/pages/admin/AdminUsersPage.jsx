@@ -3,7 +3,7 @@ import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, Chip, Dialog, EmptyState, ErrorState, LoadingState, SelectInput, TextInput, formatDate } from './components/AdminUi.jsx';
+import { Button, Chip, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, TableSkeleton, TextInput, formatDate } from './components/AdminUi.jsx';
 
 const STATUS_TONE = { active: 'success', pending: 'orange', locked: 'danger' };
 const VOLUMES = [
@@ -49,7 +49,7 @@ function UserDetailsDialog({ email, onClose }) {
   const user = state.user;
   return (
     <Dialog open={Boolean(email)} title={user?.fullName ?? 'بيانات المستخدم'} description={email} onClose={onClose} size="lg">
-      {state.status === 'loading' ? <LoadingState /> : null}
+      {state.status === 'loading' ? <DetailsSkeleton rows={6} label="جارٍ تحميل بيانات المستخدم" /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} /> : null}
       {user ? (
         <div className="adm-stack">
@@ -245,7 +245,9 @@ export default function AdminUsersPage() {
           </section>
         ) : null}
 
-        {state.status === 'loading' && !data ? <LoadingState /> : null}
+        {state.status === 'loading' && !data ? (
+          <TableSkeleton label="جارٍ تحميل المستخدمين" columns={['الاسم', 'البريد الإلكتروني', 'الموبايل', 'تاريخ التسجيل', 'الحالة', 'آخر دخول', '']} />
+        ) : null}
         {state.status === 'error' && !data ? <ErrorState error={state.error} onRetry={load} /> : null}
         {data ? (
           data.items.length === 0 ? (

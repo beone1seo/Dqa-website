@@ -5,7 +5,7 @@ import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
-import { Button, ErrorState, LoadingState } from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, ErrorState, StatsSkeleton } from './components/AdminUi.jsx';
 
 function Stat({ icon, label, value, note, tone = 'navy' }) {
   return (
@@ -48,7 +48,12 @@ export default function AdminOverviewPage() {
           تحديث
         </Button>
       }>
-      {state.status === 'loading' && !data ? <LoadingState /> : null}
+      {state.status === 'loading' && !data ? (
+        <div className="adm-stack">
+          <StatsSkeleton />
+          <CardsSkeleton count={2} lines={5} className="adm-grid-2" label="جارٍ تحميل الملخص" />
+        </div>
+      ) : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={load} /> : null}
       {data ? (
         <div className="adm-stack">

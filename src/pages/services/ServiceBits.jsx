@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { Icon } from '../../design-system/Icon.jsx';
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
 
@@ -66,12 +67,27 @@ export function SubServiceCard({ node, to, compact = false }) {
   );
 }
 
-export function CatalogLoading({ label = 'جارٍ التحميل…' }) {
+/**
+ * First load of the catalogue (cached data is shown while it refreshes): placeholders shaped like
+ * the "جميع الخدمات" accordion cards (icon, category, title, text, + toggle), in the same list.
+ */
+export function CatalogLoading({ label = 'جارٍ التحميل…', count = 5 }) {
   return (
-    <div className="svc-state" role="status" aria-live="polite">
-      <span className="svc-spinner" aria-hidden="true" />
-      <span>{label}</span>
-    </div>
+    <SkeletonGroup label={label} className="svc-list">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="svc-acc">
+          <div className="svc-acc__header">
+            <Skeleton circle width={46} height={46} style={{ alignSelf: 'flex-start' }} />
+            <span className="svc-acc__copy">
+              <SkeletonText lineHeight={19} width="25%" />
+              <SkeletonText lineHeight={24} width="60%" />
+              <SkeletonText lineHeight={22} lines={2} lastWidth="45%" />
+            </span>
+            <Skeleton circle width={38} height={38} />
+          </div>
+        </div>
+      ))}
+    </SkeletonGroup>
   );
 }
 

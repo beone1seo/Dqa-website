@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useInbox } from '../../context/inbox/inbox-context.js';
+import { Skeleton, SkeletonGroup, SkeletonText } from '../shared/Skeleton.jsx';
 import { Icon } from '../../design-system/Icon.jsx';
 import { openDestination } from '../../routes/notificationDestinations.js';
 import { ROUTES } from '../../routes/routeConfig.js';
@@ -95,11 +96,22 @@ export function NotificationList({ focusId = null, onNavigate, headingId, compac
         </p>
       )}
 
-      {inbox.status === 'loading' && (
-        <div className="ntf-state" role="status">
-          <span className="ntf-spinner" aria-hidden="true" />
-          جارٍ تحميل الإشعارات...
-        </div>
+      {/* First load only (the inbox never drops loaded items while refreshing): item-shaped placeholders. */}
+      {inbox.status === 'loading' && !hasItems && (
+        <SkeletonGroup label="جارٍ تحميل الإشعارات" className="ntf-items">
+          {Array.from({ length: compact ? 3 : 5 }, (_, index) => (
+            <div key={index} className="ntf-item">
+              <div className="ntf-item__main">
+                <Skeleton width={38} height={38} radius={12} />
+                <span className="ntf-item__text" style={{ flex: 1 }}>
+                  <SkeletonText lineHeight={22} width="50%" />
+                  <SkeletonText lineHeight={21} lines={2} lastWidth="70%" />
+                  <SkeletonText lineHeight={18} width="20%" />
+                </span>
+              </div>
+            </div>
+          ))}
+        </SkeletonGroup>
       )}
 
       {inbox.status === 'error' && (

@@ -4,7 +4,7 @@ import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { invalidateCatalog } from '../../features/catalog/catalog-store.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, Chip, Dialog, EmptyState, ErrorState, IconButton, LoadingState, useToast } from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, LoadingState, useToast } from './components/AdminUi.jsx';
 import { FlowMap, HealthCheckSettingsForm } from './components/HealthCheckParts.jsx';
 import { DESTINATIONS, QuestionEditorDialog } from './components/QuestionEditorDialog.jsx';
 
@@ -135,7 +135,7 @@ export default function AdminHealthCheckPage() {
           سؤال جديد
         </Button>
       }>
-      {state.status === 'loading' ? <LoadingState /> : null}
+      {state.status === 'loading' ? <CardsSkeleton count={4} lines={4} label="جارٍ تحميل أسئلة الفحص" /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={() => void load()} /> : null}
       {data ? (
         <div className="adm-stack">
