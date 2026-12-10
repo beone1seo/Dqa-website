@@ -1,7 +1,9 @@
 import { useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
-import { legalConsentBody } from '../../content/legal/index.js';
+import { pagesApi } from '../../api/pages/index.js';
+import { isApiClientError } from '../../api/client.js';
+import { reloadLegalVersions, useLegalVersions } from '../../features/content-pages/content-pages-store.js';
 import { useAuth } from '../../context/auth/auth-context.js';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { ROUTES } from '../../routes/routeConfig.js';
@@ -24,9 +26,10 @@ const DEFAULT_VALUES = {
 /**
  * Registration form values -> API body (names and email normalized, optional volume omitted).
  * The form only submits once the consent box is checked; the body then carries the versions of
- * the documents this website displays, which the backend checks against the versions in force.
+ * the published documents (GET /api/pages/legal/versions, the documents this website displays),
+ * which the backend checks against the versions in force.
  */
-const toRegisterBody = (values) => ({
+const toRegisterBody = (values, versions) => ({
   firstName: normalizeName(values.firstName),
   secondName: normalizeName(values.secondName),
   thirdName: normalizeName(values.thirdName),
@@ -35,7 +38,7 @@ const toRegisterBody = (values) => ({
   password: values.password,
   confirmPassword: values.confirmPassword,
   ...(values.annualTransactionVolume && { annualTransactionVolume: values.annualTransactionVolume }),
-  legalConsent: legalConsentBody(),
+  legalConsent: { accepted: true, termsVersion: versions.terms, privacyVersion: versions.privacy },
 });
 
 /**
@@ -45,6 +48,7 @@ const toRegisterBody = (values) => ({
 export function useRegister() {
   const navigate = useNavigate();
   const { register } = useAuth();
+  const legalVersions = useLegalVersions();
 
   const authForm = useAuthForm({
     schema: registerSchema,
@@ -53,7 +57,14 @@ export function useRegister() {
     invalidMessage: 'يرجى تصحيح الحقول المحددة',
     dependents: { password: ['confirmPassword'] },
     onValid: async (values) => {
-      await register(toRegisterBody(values));
+      const versions = legalVersions.data ?? (await pagesApi.legalVersions());
+      try {
+        await register(toRegisterBody(values, versions));
+      } catch (error) {
+        // The documents were updated meanwhile: load the new versions (the user re-reads and accepts).
+        if (isApiClientError(error) && error.fieldErrors?.legalConsent) void reloadLegalVersions();
+        throw error;
+      }
       navigate(ROUTES.verifyEmail);
     },
   });

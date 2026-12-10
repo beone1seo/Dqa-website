@@ -1,4 +1,5 @@
 import { Icon } from '../../../design-system/Icon.jsx';
+import { ContentBlocks } from '../../../features/content-pages/ContentBlocks.jsx';
 import { sectionId } from '../legalPageContent.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -26,41 +27,28 @@ function Section({ documentId, section, number, numberBadge, active, onSelect })
           <span className="legal-card__number">{number}.</span> {section.title}
         </span>
       </h2>
-      {section.body && <p className="legal-card__body">{section.body}</p>}
-      {section.items && (
-        <ul className={`legal-card__list legal-card__list--${section.marker ?? 'circle'}`}>
-          {section.items.map((item) => (
-            <li key={item}>
-              {section.marker === 'check' ? (
-                <Icon name="check_circle" size={18} className="legal-card__marker" />
-              ) : (
-                <span className="legal-card__dot" aria-hidden="true" />
-              )}
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ContentBlocks blocks={section.blocks} variant="legal" />
     </section>
   );
 }
 
 /**
- * The numbered sections of a legal document, shared by the full page and the Register modal so
- * the legal text is rendered from one place.
+ * The numbered sections of a legal document (published from the Dashboard), shared by the full
+ * page and the Register modal so the legal text is rendered from one place. Only "content"
+ * sections exist on the legal pages; anything else is skipped.
  *
  * The section being read / selected (`activeId`) is the only one drawn with the orange active
  * style; every other section, including the one flagged `highlight` in the content, keeps the
  * normal style.
  *
- * @param {{ documentId: 'terms' | 'privacy', sections: Array<object>, numberBadges?: boolean, activeId?: string, onSelect?: (id: string, options?: object) => void }} props
+ * @param {{ documentId: string, sections: Array<object>, numberBadges?: boolean, activeId?: string, onSelect?: (id: string, options?: object) => void }} props
  */
 export function LegalSections({ documentId, sections, numberBadges = false, activeId, onSelect }) {
   return (
     <div className="legal-sections">
       {sections.map((section, index) => (
         <Section
-          key={section.title}
+          key={section.id}
           documentId={documentId}
           section={section}
           number={index + 1}

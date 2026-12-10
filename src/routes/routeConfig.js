@@ -11,6 +11,8 @@ export const ROUTES = Object.freeze({
   verifyResetOtp: '/verify-reset-otp',
   resetPassword: '/reset-password',
   resetSuccess: '/reset-success',
+  /** من نحن (content managed in the Dashboard, "إدارة الصفحات"). */
+  about: '/about',
   terms: '/terms',
   privacy: '/privacy',
   /** The signed-in customer's documents, and adding one (designs dqa_web_my_documents / add_document). */
@@ -33,6 +35,8 @@ export const ROUTES = Object.freeze({
   adminReviewRequests: '/admin/review-requests',
   /** Website SEO per page. */
   adminSeo: '/admin/seo',
+  /** Managed content pages: من نحن, سياسة الخصوصية, الشروط والأحكام. */
+  adminPages: '/admin/pages',
   /** Notification campaigns (compose, send, history). */
   adminNotifications: '/admin/notifications',
 });

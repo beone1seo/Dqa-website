@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
-import { LEGAL_DOCUMENTS, otherLegalDocument } from '../../content/legal/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
+import { ContentPageStatus } from '../../features/content-pages/ContentBlocks.jsx';
+import { useContentPage } from '../../features/content-pages/content-pages-store.js';
 import { useLegalBack, useLegalLinkProps } from '../../routes/legalNavigation.js';
 import { LegalSections } from './components/LegalSections.jsx';
-import { LEGAL_PAGE_CONTENT, sectionId } from './legalPageContent.js';
+import { formatUpdated, LEGAL_PAGE_DESIGN, sectionId } from './legalPageContent.js';
 import { useActiveSection } from './useActiveSection.js';
 
 /**
@@ -15,21 +16,26 @@ import { useActiveSection } from './useActiveSection.js';
  *
  * Native <dialog> + showModal(): focus is moved into the dialog and kept there, the page behind is
  * inert, Escape closes it. Close, Escape, a click on the backdrop and browser Back all return to
- * Register. The sections are the same component as the full page.
+ * Register. The sections are the same component as the full page; the content is the published
+ * document (GET /api/pages/:key), the same one whose version the registration accepts.
  *
  * @param {{ documentId: 'terms' | 'privacy' }} props
  */
 export default function LegalDocumentModal({ documentId }) {
   const dialogRef = useRef(null);
-  const doc = LEGAL_DOCUMENTS[documentId];
-  const page = LEGAL_PAGE_CONTENT[documentId];
-  const otherId = otherLegalDocument(documentId);
+  const resource = useContentPage(documentId);
+  const doc = resource.data;
+  const design = LEGAL_PAGE_DESIGN[documentId];
+  const otherId = documentId === 'terms' ? 'privacy' : 'terms';
+  const other = useContentPage(otherId).data;
+  const title = doc?.title ?? '';
   const legalLink = useLegalLinkProps();
   const { label: backLabel, back } = useLegalBack();
   const titleId = `${documentId}-modal-title`;
   const bodyRef = useRef(null);
   const sectionsKey = `${documentId}-modal`;
-  const ids = doc.sections.map((_, index) => sectionId(sectionsKey, index + 1));
+  const sections = doc?.sections ?? [];
+  const ids = sections.map((_, index) => sectionId(sectionsKey, index + 1));
   const [activeId, selectSection] = useActiveSection(ids, { containerRef: bodyRef });
 
   useEffect(() => {
@@ -63,28 +69,34 @@ export default function LegalDocumentModal({ documentId }) {
       <div className="legal-modal__panel">
         <header className="legal-modal__header">
           <span className="legal-modal__icon" aria-hidden="true">
-            <Icon name={page.icon} size={20} />
+            <Icon name={design.icon} size={20} />
           </span>
           <div className="legal-modal__heading">
             <h2 id={titleId} className="legal-modal__title">
-              {doc.title}
+              {title || 'جارٍ التحميل…'}
             </h2>
-            <p className="legal-modal__updated">آخر تحديث: {doc.lastUpdated}</p>
+            {doc?.publishedAt ? <p className="legal-modal__updated">آخر تحديث: {formatUpdated(doc.publishedAt)}</p> : null}
           </div>
-          <button type="button" className="icon-button legal-modal__close" onClick={back} aria-label={`إغلاق ${doc.title} والعودة إلى إنشاء الحساب`}>
+          <button type="button" className="icon-button legal-modal__close" onClick={back} aria-label={`إغلاق ${title || 'المستند'} والعودة إلى إنشاء الحساب`}>
             <Icon name="close" size={22} />
           </button>
         </header>
 
         <div className="legal-modal__body" ref={bodyRef}>
-          <LegalSections documentId={sectionsKey} sections={doc.sections} numberBadges={page.numberBadges} activeId={activeId} onSelect={selectSection} />
+          {doc ? (
+            <LegalSections documentId={sectionsKey} sections={sections} numberBadges={design.numberBadges} activeId={activeId} onSelect={selectSection} />
+          ) : (
+            <ContentPageStatus resource={resource} label="المستند" />
+          )}
         </div>
 
         <footer className="legal-modal__footer">
-          <Link {...legalLink(otherId, { presentation: 'modal' })} className="site-button site-button--soft">
-            <span>{page.related.action}</span>
-            <Icon name="arrow_forward" size={18} />
-          </Link>
+          {other ? (
+            <Link {...legalLink(otherId, { presentation: 'modal' })} className="site-button site-button--soft">
+              <span>{`قراءة ${other.title}`}</span>
+              <Icon name="arrow_forward" size={18} />
+            </Link>
+          ) : null}
           <button type="button" className="site-button site-button--primary" onClick={back} autoFocus>
             <Icon name="arrow_back" size={18} />
             <span>{backLabel}</span>

@@ -1,0 +1,182 @@
+/*
+ * Managed content pages (content from the Dashboard, "إدارة الصفحات"):
+ *  - .cp-*:    shared content blocks (paragraphs, sub-headings, lists, images, notes, load states),
+ *              used by من نحن and, next to the legal cards' own classes, by the legal documents;
+ *  - .about-*: من نحن, design references dqa_web_about_us_desktop_responsive (desktop) and
+ *              dqa_about_us (phone). Breakpoints of the references: 640 (sm), 768 (md), 1024 (lg).
+ * Admin text is plain text of any length: every text wraps (long words included) and no box has a
+ * fixed text height, so short or long content keeps the layout.
+ */
+
+/* ---------------------------------------------------------------- shared blocks */
+.cp-paragraph,
+.cp-subheading,
+.cp-list,
+.cp-note,
+.cp-figure figcaption { overflow-wrap: anywhere; }
+.cp-paragraph { margin: 0; font: 500 16px/1.7 var(--font-arabic); color: var(--color-slate-600); white-space: pre-line; }
+.cp-paragraph--lead { color: #263238; }
+.cp-subheading { margin: 4px 0 0; font: 700 17px/1.5 var(--font-arabic); color: var(--color-navy-700); }
+.cp-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font: 500 15px/1.7 var(--font-arabic); color: var(--color-slate-600); }
+.cp-list li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.cp-list__dot { flex-shrink: 0; width: 8px; height: 8px; margin-top: 10px; border-radius: 999px; border: 2px solid var(--color-orange-400); }
+.cp-list__check { flex-shrink: 0; margin-top: 4px; color: var(--color-orange-700); }
+.cp-list--number { list-style: arabic-indic; padding-inline-start: 22px; display: block; }
+.cp-list--number li { display: list-item; margin-bottom: 8px; }
+.cp-list--number li::marker { color: var(--color-orange-700); font-weight: 700; }
+.cp-figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-figure img {
+  display: block; width: 100%; max-height: 420px; object-fit: cover; border-radius: 16px;
+  border: 1px solid rgb(214 227 255 / 0.8); background: var(--color-gray-50);
+}
+.cp-figure figcaption { font: 500 13px/1.6 var(--font-arabic); color: var(--color-slate-600); text-align: center; }
+.cp-note {
+  margin: 0; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px;
+  background: #ffede8; border-inline-start: 3px solid var(--color-orange-400);
+  font: 600 15px/1.7 var(--font-arabic); color: var(--color-navy-700); white-space: pre-line;
+}
+.cp-note__icon { flex-shrink: 0; margin-top: 3px; color: var(--color-orange-700); }
+
+/* Legal cards: the new block types inside the original card design */
+.legal-card .cp-subheading { font-size: 15.5px; }
+.legal-card .cp-figure,
+.legal-card .cp-note,
+.legal-card .cp-list--number,
+.legal-card .cp-subheading { margin-top: 12px; }
+
+/* Loading / error of a page */
+.cp-status {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  min-height: 320px; padding: 48px 16px; text-align: center; font: 600 15px/1.6 var(--font-arabic); color: var(--color-slate-600);
+}
+.cp-status p { margin: 0; max-width: 420px; }
+.cp-status--error { color: var(--color-navy-700); }
+.cp-status--error > .material-symbols-outlined { color: var(--color-orange-700); }
+
+/* ---------------------------------------------------------------- من نحن */
+.about-page { background: var(--color-gray-50); font-family: var(--font-arabic); color: #263238; }
+.about-page__inner {
+  max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px;
+  display: flex; flex-direction: column; gap: 32px;
+}
+.about-page__inner > * { min-width: 0; }
+.about-page__title { margin: 0; font: 700 28px/1.4 var(--font-arabic); color: var(--color-navy-700); }
+
+.about-breadcrumb { display: flex; align-items: center; gap: 8px; font: 600 12px/16px var(--font-arabic); color: var(--color-slate-600); }
+.about-breadcrumb a { color: inherit; text-decoration: none; border-radius: 4px; }
+.about-breadcrumb a:hover { color: var(--color-navy-700); }
+.about-breadcrumb a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Arrows point the reading direction as drawn in the reference (no RTL mirroring). */
+[dir='rtl'] .about-breadcrumb .material-symbols-outlined.icon-directional { transform: none; }
+.about-breadcrumb [aria-current='page'] { font-weight: 700; color: var(--color-navy-700); }
+
+/* Icon tile (orange or navy tint) */
+.about-tile { display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; }
+.about-tile--orange { background: #ffede8; color: var(--color-orange-700); }
+.about-tile--navy { background: var(--color-blue-100); color: var(--color-navy-700); }
+
+/* 1. Hero: navy band, text (7/12) + image (5/12) */
+.about-hero {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: 24px;
+  padding: 40px; border-radius: 24px; background: var(--color-navy-700); box-shadow: 0 10px 15px -3px rgb(8 26 51 / 0.2), 0 4px 6px -4px rgb(8 26 51 / 0.2);
+  overflow: hidden;
+}
+.about-hero__text { grid-column: span 7; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.about-hero--text .about-hero__text { grid-column: 1 / -1; }
+.about-hero__badge {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  background: var(--color-orange-400); color: var(--color-navy-700); font: 700 12px/16px var(--font-arabic); max-width: 100%;
+}
+.about-hero__badge > span:last-child { overflow-wrap: anywhere; }
+.about-hero__title { margin: 0; font: 700 36px/1.375 var(--font-arabic); color: var(--color-white); overflow-wrap: anywhere; }
+.about-hero__subtitle { margin: 0; max-width: 672px; font: 500 18px/1.625 var(--font-arabic); color: var(--color-blue-100); white-space: pre-line; overflow-wrap: anywhere; }
+.about-hero__media { grid-column: span 5; height: 288px; border-radius: 16px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.15); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.15); }
+.about-hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 2. Content card */
+.about-card {
+  display: flex; flex-direction: column; gap: 16px; padding: 32px; border-radius: 24px;
+  background: var(--color-white); border: 1px solid rgb(214 227 255 / 0.8); box-shadow: 0 1px 2px rgb(8 26 51 / 0.05);
+}
+.about-card__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.about-card__title { margin: 0; font: 700 24px/1.4 var(--font-arabic); color: var(--color-navy-700); overflow-wrap: anywhere; min-width: 0; }
+.about-card__body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.about-card__body--columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
+
+/* 3. Features: title + cards */
+.about-features { display: flex; flex-direction: column; gap: 20px; }
+.about-section-title { margin: 0; font: 700 24px/1.4 var(--font-arabic); color: var(--color-navy-700); overflow-wrap: anywhere; }
+.about-features__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; }
+.about-feature {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'icon title' 'text text';
+  align-items: center; gap: 12px; padding: 24px; border-radius: 16px;
+  background: var(--color-white); border: 1px solid rgb(214 227 255 / 0.8); box-shadow: 0 1px 2px rgb(8 26 51 / 0.05); min-width: 0;
+}
+.about-feature__icon { grid-area: icon; }
+.about-feature__title { grid-area: title; margin: 0; font: 700 16px/1.5 var(--font-arabic); color: var(--color-navy-700); overflow-wrap: anywhere; }
+.about-feature__text { grid-area: text; align-self: start; margin: 0; font: 500 14px/1.625 var(--font-arabic); color: var(--color-slate-600); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* 4. Spotlight: navy band, person + call to action, closing line */
+.about-spotlight {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'eyebrow eyebrow' 'person cta' 'footnote footnote';
+  align-items: center; gap: 20px 24px; padding: 40px; border-radius: 24px;
+  background: var(--color-navy-700); color: var(--color-white); box-shadow: 0 4px 6px -1px rgb(8 26 51 / 0.2);
+}
+.about-spotlight__eyebrow { grid-area: eyebrow; font: 700 12px/16px var(--font-arabic); color: var(--color-orange-400); overflow-wrap: anywhere; }
+.about-spotlight__person { grid-area: person; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.about-spotlight__avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 56px; height: 56px; border-radius: 999px; background: var(--color-orange-400); color: var(--color-navy-700); }
+.about-spotlight__who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.about-spotlight__name { margin: 0; font: 700 20px/1.4 var(--font-arabic); color: var(--color-white); overflow-wrap: anywhere; }
+.about-spotlight__role { margin: 0; max-width: 672px; font: 500 14px/1.625 var(--font-arabic); color: var(--color-blue-100); white-space: pre-line; overflow-wrap: anywhere; }
+.about-spotlight__cta {
+  grid-area: cta; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding-inline: 28px;
+  border-radius: 12px; background: var(--color-orange-400); color: var(--color-navy-700); font: 700 14px/21px var(--font-arabic);
+  text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgb(8 26 51 / 0.08); transition: opacity 150ms ease-out;
+}
+.about-spotlight__cta:hover { opacity: 0.95; }
+.about-spotlight__cta:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(242 140 40 / 0.5); }
+[dir='rtl'] .about-spotlight__cta .material-symbols-outlined.icon-directional { transform: none; }
+.about-spotlight__footnote {
+  grid-area: footnote; margin: 0; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 0.15);
+  font: 500 16px/1.625 var(--font-arabic); color: rgb(255 255 255 / 0.9); white-space: pre-line; overflow-wrap: anywhere;
+}
+
+/* Tablets: hero and spotlight stack */
+@media (max-width: 1023.98px) {
+  .about-page__inner { padding-inline: 24px; }
+  .about-hero { padding: 32px; }
+  .about-hero__text,
+  .about-hero__media { grid-column: 1 / -1; }
+  .about-hero__title { font-size: 30px; }
+  .about-hero__media { height: 256px; }
+  .about-card__body--columns { grid-template-columns: minmax(0, 1fr); }
+  .about-spotlight { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'eyebrow' 'person' 'cta' 'footnote'; padding: 32px; }
+  .about-spotlight__cta { width: 100%; white-space: normal; text-align: center; }
+}
+
+/* Phones (reference dqa_about_us): compact cards, cards with the icon beside the text, CTA last */
+@media (max-width: 639.98px) {
+  .about-page__inner { padding: 20px 16px 40px; gap: 20px; }
+  .about-hero { padding: 16px; gap: 12px; border-radius: 16px; }
+  .about-hero__text { gap: 12px; }
+  .about-hero__badge { padding: 2px 10px; }
+  .about-hero__title { font-size: 22px; line-height: 32px; }
+  .about-hero__subtitle { font-size: 14px; }
+  .about-hero__media { height: 160px; border-radius: 12px; }
+  .about-card { padding: 16px; gap: 10px; border-radius: 16px; }
+  .about-card .about-tile { width: 36px; height: 36px; border-radius: 8px; }
+  .about-card__title { font-size: 16px; }
+  .cp-paragraph { font-size: 14px; }
+  .about-features { gap: 12px; }
+  .about-section-title { font-size: 22px; line-height: 32px; }
+  .about-features__grid { gap: 12px; }
+  .about-feature { grid-template-areas: 'icon title' 'icon text'; align-items: start; gap: 4px 12px; padding: 16px; }
+  .about-feature__icon { width: 40px; height: 40px; }
+  .about-spotlight { grid-template-areas: 'eyebrow' 'person' 'footnote' 'cta'; gap: 12px; padding: 16px; border-radius: 16px; }
+  .about-spotlight__avatar { width: 48px; height: 48px; }
+  .about-spotlight__name { font-size: 16px; }
+  .about-spotlight__role { font-size: 12px; }
+  .about-spotlight__footnote { font-size: 14px; padding-top: 12px; }
+  .about-spotlight__cta { height: 44px; border-radius: 8px; }
+}

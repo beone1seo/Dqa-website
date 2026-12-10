@@ -140,6 +140,13 @@ export const adminApi = {
   sendCampaign: (id, body) => api.post(`/admin/notifications/campaigns/${encodeURIComponent(id)}/send`, body, json),
 
   // Website SEO per page
+  // Managed content pages (draft, publish, discard).
+  contentPages: () => api.get('/admin/pages'),
+  contentPage: (key) => api.get(`/admin/pages/${encodeURIComponent(key)}`),
+  saveContentDraft: (key, expectedRevision, content) => api.put(`/admin/pages/${encodeURIComponent(key)}/draft`, { expectedRevision, content }, json),
+  publishContentPage: (key, body) => api.post(`/admin/pages/${encodeURIComponent(key)}/publish`, body, json),
+  discardContentDraft: (key, expectedRevision) => api.post(`/admin/pages/${encodeURIComponent(key)}/discard`, { expectedRevision }, json),
+
   seoPages: () => api.get('/admin/seo/pages'),
   saveSeoPage: (key, body) => api.put(`/admin/seo/pages/${encodeURIComponent(key)}`, body, json),
   resetSeoPage: (key) => api.delete(`/admin/seo/pages/${encodeURIComponent(key)}`),

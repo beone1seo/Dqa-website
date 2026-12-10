@@ -155,7 +155,8 @@ function SeoPreviews({ form, page }) {
   );
 }
 
-function SeoEditor({ page, saved, onSaved, onReset, toast }) {
+/** One page's SEO form; also used by "إدارة الصفحات" for the managed pages' SEO tab. */
+export function SeoEditor({ page, saved, onSaved, onReset, toast }) {
   const isCustom = page.group === 'custom';
   const initial = useMemo(
     () => ({ ...EMPTY_FORM, ...(saved ?? {}), path: saved?.path ?? page.path, label: saved?.label || page.label || '' }),

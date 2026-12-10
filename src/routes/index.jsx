@@ -7,6 +7,7 @@ import AdminDocumentsPage from '../pages/admin/AdminDocumentsPage.jsx';
 import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
 import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
+import AdminPagesPage from '../pages/admin/AdminPagesPage.jsx';
 import AdminReviewRequestDetailPage from '../pages/admin/AdminReviewRequestDetailPage.jsx';
 import AdminReviewRequestsPage from '../pages/admin/AdminReviewRequestsPage.jsx';
 import AdminSeoPage from '../pages/admin/AdminSeoPage.jsx';
@@ -14,6 +15,7 @@ import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
 import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
 import AddDocumentPage from '../pages/documents/AddDocumentPage.jsx';
 import MyDocumentsPage from '../pages/documents/MyDocumentsPage.jsx';
+import AboutPage from '../pages/about/AboutPage.jsx';
 import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
 import HealthCheckPage from '../pages/health-check/HealthCheckPage.jsx';
 import HomePage from '../pages/home/HomePage.jsx';
@@ -58,7 +60,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.verifyResetOtp} element={<SignedOutOnly><VerifyResetOtpPage /></SignedOutOnly>} />
         <Route path={ROUTES.resetPassword} element={<SignedOutOnly><ResetPasswordPage /></SignedOutOnly>} />
         <Route path={ROUTES.resetSuccess} element={<ResetSuccessPage />} />
-        {/* Legal documents: public for everyone (guests, signed in, signed out). */}
+        {/* من نحن and the legal documents: public for everyone, content published from the Dashboard. */}
+        <Route path={ROUTES.about} element={<AboutPage />} />
         <Route path={ROUTES.terms} element={<LegalDocumentPage documentId="terms" />} />
         <Route path={ROUTES.privacy} element={<LegalDocumentPage documentId="privacy" />} />
         {/* Notification inbox and push deep links (signed in; others log in first, then return). */}
@@ -79,6 +82,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminReviewRequests} element={<AdminOnly><AdminReviewRequestsPage /></AdminOnly>} />
         <Route path={`${ROUTES.adminReviewRequests}/:id`} element={<AdminOnly><AdminReviewRequestDetailPage /></AdminOnly>} />
         <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
+        <Route path={ROUTES.adminPages} element={<AdminOnly><AdminPagesPage /></AdminOnly>} />
         <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
         <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
       </Routes>

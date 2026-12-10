@@ -13,6 +13,7 @@ export const ADMIN_NAV = [
   { to: ROUTES.adminReviewRequests, label: 'طلبات المراجعة', icon: 'rate_review' },
   { to: ROUTES.adminDocuments, label: 'مستندات العملاء', icon: 'folder_shared' },
   { to: ROUTES.adminNotifications, label: 'إدارة الإشعارات', icon: 'campaign' },
+  { to: ROUTES.adminPages, label: 'إدارة الصفحات', icon: 'article' },
   { to: ROUTES.adminSeo, label: 'إدارة SEO', icon: 'travel_explore' },
 ];
 

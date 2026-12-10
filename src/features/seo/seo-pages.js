@@ -26,6 +26,8 @@ export const SEO_GROUPS = [
 /** robots: pages that should not appear in search results default to noindex. */
 export const SEO_PAGES = [
   { key: 'home', path: '/', group: 'main', label: 'الرئيسية', defaults: { title: SITE_NAME, description: SITE_DESCRIPTION } },
+  // Content managed in "إدارة الصفحات": the page's own title / summary are used when no SEO value is set.
+  { key: 'about', path: '/about', group: 'main', label: 'من نحن', defaults: { title: 'من نحن', description: SITE_DESCRIPTION } },
   {
     key: 'services',
     path: '/services',

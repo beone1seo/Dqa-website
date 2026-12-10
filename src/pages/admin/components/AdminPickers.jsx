@@ -8,9 +8,10 @@ import { Button, Field } from './AdminUi.jsx';
 // ---------------------------------------------------------------- icons
 let iconsRequest = null;
 /** Icons allowed by the backend (the ones that render in both the website and the app). */
-function useAllowedIcons() {
+function useAllowedIcons(enabled = true) {
   const [icons, setIcons] = useState([]);
   useEffect(() => {
+    if (!enabled) return undefined;
     let active = true;
     iconsRequest ??= adminApi.icons().then((payload) => payload.icons ?? []).catch((error) => {
       iconsRequest = null;
@@ -20,12 +21,14 @@ function useAllowedIcons() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [enabled]);
   return icons;
 }
 
-export function IconPicker({ label = 'الأيقونة', value, onChange, error }) {
-  const icons = useAllowedIcons();
+/** `icons`: a fixed list (e.g. the content pages' icons); otherwise the services' allowed icons. */
+export function IconPicker({ label = 'الأيقونة', value, onChange, error, icons: fixedIcons }) {
+  const allowedIcons = useAllowedIcons(!fixedIcons);
+  const icons = fixedIcons ?? allowedIcons;
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const listId = useId();
