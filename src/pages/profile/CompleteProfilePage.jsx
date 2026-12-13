@@ -84,16 +84,13 @@ function CompleteProfileForm({ data, save }) {
     defaultValues: formValues(data),
     apiFields: FIELDS,
     invalidMessage: 'يرجى تصحيح الحقول المحددة',
-    dependents: { legalEntity: ['companyName', 'taxRegistrationNumber'] },
     onValid: async (values) => {
       await save(toBody(values));
       navigate(ROUTES.profile, { state: { profileSaved: true } });
     },
   });
   const accountTypeField = field('accountType');
-  const [accountType, legalEntity] = useWatch({ control: form.control, name: ['accountType', 'legalEntity'] });
-  // Not established yet: the trade name and the tax number are not expected.
-  const optional = legalEntity === 'not_established' ? ' (اختياري)' : '';
+  const accountType = useWatch({ control: form.control, name: 'accountType' });
 
   return (
     <form className="profile-form" onSubmit={submit} noValidate>
@@ -114,7 +111,7 @@ function CompleteProfileForm({ data, save }) {
         </div>
         <div className="form-row">
           <TextField
-            label={`اسم الشركة أو النشاط${optional}`}
+            label="اسم الشركة أو النشاط (اختياري)"
             placeholder="مثال: شركة النور للتجارة والتوريدات"
             maxLength={PROFILE_LIMITS.companyName}
             autoComplete="organization"
@@ -130,7 +127,7 @@ function CompleteProfileForm({ data, save }) {
         </div>
         <div className="form-row">
           <TextField
-            label={`رقم التسجيل الضريبي (9 أرقام)${optional}`}
+            label="رقم التسجيل الضريبي (9 أرقام) (اختياري)"
             placeholder="مثال: 123-456-789"
             inputMode="numeric"
             valueDir="ltr"
