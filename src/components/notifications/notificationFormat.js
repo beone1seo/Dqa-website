@@ -15,6 +15,10 @@ const TYPE_ICONS = {
   review_request_deliverable_added: 'attach_file',
   review_request_customer_replied: 'reply',
   review_request_message: 'chat',
+  contact_message_submitted: 'mail',
+  contact_customer_replied: 'reply',
+  contact_reply: 'chat',
+  documents_uploaded: 'upload_file',
 };
 
 const CATEGORY_ICONS = { security: 'shield', review: 'rate_review' };

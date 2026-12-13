@@ -10,11 +10,13 @@ export const ADMIN_NAV = [
   { to: ROUTES.adminServices, label: 'إدارة الخدمات', icon: 'account_tree' },
   { to: ROUTES.adminHealthCheck, label: 'الفحص السريع', icon: 'fact_check' },
   { to: ROUTES.adminUsers, label: 'المستخدمون', icon: 'group' },
+  { to: ROUTES.adminMessages, label: 'رسائل التواصل', icon: 'mail' },
   { to: ROUTES.adminReviewRequests, label: 'طلبات المراجعة', icon: 'rate_review' },
   { to: ROUTES.adminDocuments, label: 'مستندات العملاء', icon: 'folder_shared' },
   { to: ROUTES.adminNotifications, label: 'إدارة الإشعارات', icon: 'campaign' },
   { to: ROUTES.adminPages, label: 'إدارة الصفحات', icon: 'article' },
   { to: ROUTES.adminPricing, label: 'إدارة الأسعار', icon: 'payments' },
+  { to: ROUTES.adminContact, label: 'بيانات التواصل', icon: 'call' },
   { to: ROUTES.adminSeo, label: 'إدارة SEO', icon: 'travel_explore' },
 ];
 

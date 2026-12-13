@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
@@ -81,7 +82,7 @@ const fileNameOf = (doc) => `${doc.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() ||
  * always knows whose document it is. Files are fetched with the admin session as Blobs: no public
  * or reusable file URL exists.
  */
-function CustomerDocumentsDialog({ email, onClose }) {
+function CustomerDocumentsDialog({ email, highlightId = null, onClose }) {
   const [category, setCategory] = useState('');
   const [page, setPage] = useState(1);
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
@@ -228,7 +229,7 @@ function CustomerDocumentsDialog({ email, onClose }) {
                   </thead>
                   <tbody>
                     {data.items.map((doc) => (
-                      <tr key={doc.id}>
+                      <tr key={doc.id} className={doc.id === highlightId ? 'is-highlighted' : undefined}>
                         <td>
                           <span className="adm-table__name">
                             <Icon name={doc.extension === 'pdf' ? 'picture_as_pdf' : 'image'} size={18} />
@@ -288,6 +289,27 @@ export default function AdminDocumentsPage() {
   const [summary, setSummary] = useState({ status: 'loading', data: null, error: null });
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
   const [selected, setSelected] = useState(null);
+  const toast = useToast();
+  const { error: showError } = toast;
+
+  // Upload notification link: find the document's customer and open their documents.
+  const [params, setParams] = useSearchParams();
+  const linkedDocument = params.get('document');
+  useEffect(() => {
+    if (!linkedDocument) return undefined;
+    let active = true;
+    adminApi
+      .documentCustomer(linkedDocument)
+      .then(({ customer }) => active && setSelected(customer.email))
+      .catch((error) => active && showError(error?.message || 'تعذر فتح مستندات العميل'));
+    return () => {
+      active = false;
+    };
+  }, [linkedDocument, showError]);
+  const closeCustomer = useCallback(() => {
+    setSelected(null);
+    if (linkedDocument) setParams({}, { replace: true });
+  }, [linkedDocument, setParams]);
 
   const loadSummary = useCallback(() => {
     setSummary((s) => ({ ...s, status: 'loading', error: null }));
@@ -454,7 +476,8 @@ export default function AdminDocumentsPage() {
         ) : null}
       </div>
       {/* Remounted per customer: each one opens on the first page of every category. */}
-      <CustomerDocumentsDialog key={selected ?? 'none'} email={selected} onClose={() => setSelected(null)} />
+      <CustomerDocumentsDialog key={selected ?? 'none'} email={selected} highlightId={linkedDocument} onClose={closeCustomer} />
+      {toast.element}
     </AdminLayout>
   );
 }

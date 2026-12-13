@@ -88,6 +88,19 @@ export const adminApi = {
     }
   },
 
+  /** The customer who uploaded a document (notification links). */
+  documentCustomer: (id) => api.get(`/admin/documents/${encodeURIComponent(id)}/customer`),
+
+  // "تواصل معانا": contact details, social links, and the customers' messages
+  contactSettings: () => api.get('/admin/contact/settings'),
+  saveContactSettings: (body) => api.put('/admin/contact/settings', body, json),
+  contactMessages: (params) => api.get('/admin/contact/messages', { params }),
+  contactMessage: (id) => api.get(`/admin/contact/messages/${encodeURIComponent(id)}`),
+  contactStatus: (id, status) => api.patch(`/admin/contact/messages/${encodeURIComponent(id)}/status`, { status }, json),
+  /** @param {{ body: string, destination?: object | null }} body */
+  contactReply: (id, body) => api.post(`/admin/contact/messages/${encodeURIComponent(id)}/replies`, body, { ...json, timeout: 45_000 }),
+  deleteContactMessage: (id) => api.delete(`/admin/contact/messages/${encodeURIComponent(id)}`),
+
   // Review requests ("طلبات المراجعة"). Every action returns the whole updated request (AdminDetail).
   reviewRequests: (params) => api.get('/admin/review-requests', { params }),
   reviewReviewers: () => api.get('/admin/review-requests/reviewers'),

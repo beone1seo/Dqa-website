@@ -11,7 +11,6 @@ import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
-import { CONTACT_LINK } from '../services/ServiceDetailPage.jsx';
 
 /**
  * Quick health check. Layout from the references "فحص سريع علي ويب سايت" (desktop, 768px and up)
@@ -247,13 +246,13 @@ function EmergencyPanel({ emergency: e }) {
             {label}
           </a>
         ) : (
-          <Link className="hq-emergency__cta" to={e.action.type === 'service' ? servicePath(e.action.path) : CONTACT_LINK}>
+          <Link className="hq-emergency__cta" to={e.action.type === 'service' ? servicePath(e.action.path) : ROUTES.contact}>
             <Icon name="call" size={20} />
             {label}
           </Link>
         )}
         {e.action.type !== 'contact' ? (
-          <Link className="hq-emergency__secondary" to={CONTACT_LINK}>
+          <Link className="hq-emergency__secondary" to={ROUTES.contact}>
             <Icon name="support_agent" size={18} />
             تواصل مع مكتب دقة
           </Link>

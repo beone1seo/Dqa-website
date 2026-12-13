@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 
-import { ROUTES } from '../../../routes/routeConfig.js';
+import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
 import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
+import { SocialLinks } from '../../../features/contact/SocialLinks.jsx';
 import { useLegalInfo, usePageHref, usePagesList } from '../../../features/content-pages/content-pages-store.js';
 import { FOOTER, NAV_ITEMS, SECTION_IDS } from '../homeContent.js';
 import { HomeLogo } from './HomeBits.jsx';
@@ -28,6 +29,7 @@ export function HomeFooter({ home }) {
         <div className="home-footer__brand">
           <HomeLogo tone="light" size={32} />
           <p>{FOOTER.about}</p>
+          <SocialLinks />
         </div>
         <nav className="home-footer__col" aria-labelledby="home-footer-quick">
           <h3 id="home-footer-quick">{FOOTER.quickLinks}</h3>
@@ -57,8 +59,8 @@ export function HomeFooter({ home }) {
         </nav>
         <nav className="home-footer__col" aria-labelledby="home-footer-contact">
           <h3 id="home-footer-contact">{FOOTER.contact}</h3>
-          {sectionLink(SECTION_IDS.contact, 'تواصل معنا')}
-          {sectionLink(SECTION_IDS.contact, 'احجز استشارتك')}
+          <Link to={ROUTES.contact}>تواصل معنا</Link>
+          <Link to={contactPath({ topic: 'consultation' })}>احجز استشارتك</Link>
           {legalDocs.map((doc) => (
             <Link key={doc.key} to={doc.path}>
               {doc.title}

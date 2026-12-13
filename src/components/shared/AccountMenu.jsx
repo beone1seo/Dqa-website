@@ -86,6 +86,10 @@ export function AccountMenu({ onSignOut, className = '' }) {
             <Icon name="folder_open" size={18} />
             <span>مستنداتي</span>
           </NavLink>
+          <NavLink to={ROUTES.messages} role="menuitem" className={itemClass} onClick={close}>
+            <Icon name="chat" size={18} />
+            <span>رسائلي مع دقة</span>
+          </NavLink>
           <NavLink to={ROUTES.notifications} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="notifications" size={18} />
             <span>الإشعارات</span>

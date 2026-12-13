@@ -7,17 +7,18 @@ import { useLogoutConfirm } from '../hooks/useLogoutConfirm.jsx';
 import { MobileNavButton, MobileNavMenu, useMobileNavDismiss } from '../components/shared/MobileNav.jsx';
 import { NotificationBell } from '../components/notifications/NotificationBell.jsx';
 import { useAuth } from '../context/auth/auth-context.js';
+import { SocialLinks } from '../features/contact/SocialLinks.jsx';
 import { PageSeoContent } from '../features/seo/SeoManager.jsx';
 import { HomeLogo } from '../pages/home/components/HomeBits.jsx';
 import { usePageHref, usePagesList } from '../features/content-pages/content-pages-store.js';
-import { ROUTES } from '../routes/routeConfig.js';
+import { contactPath, ROUTES } from '../routes/routeConfig.js';
 
-/** Home contact section (the existing way to reach the office and book a consultation). */
-const CONTACT = { pathname: ROUTES.home, hash: '#contact' };
+/** "احجز استشارتك": the contact form with the consultation request selected. */
+const BOOK = contactPath({ topic: 'consultation' });
 
 /**
  * Website navigation (reference م1, item order of dqa_web_pricing_desktop_responsive.html): pages
- * (the current one is marked as selected) and the Home contact section (تواصل معنا).
+ * (the current one is marked as selected).
  */
 const NAV = [
   { to: ROUTES.home, label: 'الرئيسية', end: true },
@@ -25,7 +26,7 @@ const NAV = [
   { to: ROUTES.healthCheck, label: 'الفحص السريع' },
   { pageKey: 'about', label: 'من نحن' },
   { to: ROUTES.pricing, label: 'أسعارنا' },
-  { section: CONTACT, label: 'تواصل معنا' },
+  { to: ROUTES.contact, label: 'تواصل معنا' },
 ];
 
 /**
@@ -63,16 +64,11 @@ export function SiteLayout({ children, actions }) {
   // Pages added in the Dashboard and marked "show in menus" (footer).
   const menuPages = (pagesList ?? []).filter((page) => page.showInMenu && !page.system);
   const navClass = (base) => ({ isActive }) => `${base}${isActive ? ' is-active' : ''}`;
-  const navItem = (item, base, onClick) =>
-    item.section ? (
-      <Link key={item.label} to={item.section} className={base} onClick={onClick}>
-        {item.label}
-      </Link>
-    ) : (
-      <NavLink key={item.label} to={item.to ?? pageHref(item.pageKey)} end={item.end} className={navClass(base)} onClick={onClick}>
-        {item.label}
-      </NavLink>
-    );
+  const navItem = (item, base, onClick) => (
+    <NavLink key={item.label} to={item.to ?? pageHref(item.pageKey)} end={item.end} className={navClass(base)} onClick={onClick}>
+      {item.label}
+    </NavLink>
+  );
 
   return (
     <div className="site" dir="rtl" lang="ar">
@@ -98,7 +94,7 @@ export function SiteLayout({ children, actions }) {
                 تسجيل الدخول
               </Link>
             )}
-            <Link to={CONTACT} className="site-header__book">
+            <Link to={BOOK} className="site-header__book">
               احجز استشارتك
             </Link>
           </div>
@@ -116,7 +112,7 @@ export function SiteLayout({ children, actions }) {
           onNavigate={closeMenu}
           onSignOut={signOut}
           book={
-            <Link to={CONTACT} className="mobile-nav__book" onClick={closeMenu}>
+            <Link to={BOOK} className="mobile-nav__book" onClick={closeMenu}>
               احجز استشارتك
             </Link>
           }>
@@ -149,6 +145,7 @@ export function SiteLayout({ children, actions }) {
             </nav>
           ) : null}
           <LegalLinks className="legal-links--inverse" />
+          <SocialLinks />
         </div>
       </footer>
       {logoutDialog}

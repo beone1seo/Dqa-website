@@ -5,13 +5,10 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { assetUrl, resolvePath, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
-import { ROUTES } from '../../routes/routeConfig.js';
+import { contactPath, ROUTES } from '../../routes/routeConfig.js';
 import { useOldAddressRedirect } from '../../routes/useOldAddressRedirect.js';
 import { CatalogError, ServiceNotFound, ServiceVisual, usesImage } from './ServiceBits.jsx';
 import { ServiceSeo } from './ServiceSeo.jsx';
-
-/** Home contact section (the existing way to reach the office). */
-export const CONTACT_LINK = { pathname: ROUTES.home, hash: '#contact' };
 
 /** "3 خدمات فرعية" with the Arabic number agreement. */
 export function subServicesCount(count) {
@@ -163,7 +160,7 @@ function ServiceDetail({ chain, path }) {
                     <img src={heroImage} alt="" />
                   </div>
                 ) : null}
-                <Link to={CONTACT_LINK} className="sd-banner__cta">
+                <Link to={contactPath({ serviceId: node.id })} className="sd-banner__cta">
                   <Icon name="support_agent" size={18} />
                   <span>{bookingLabel}</span>
                 </Link>
@@ -211,7 +208,7 @@ function ServiceDetail({ chain, path }) {
               <Icon name="info" size={20} />
               <p>الأسئلة الخاصة بهذه الخدمة لتحديد وضع شركتك بدقة قيد التجهيز وستتوفر قريباً. يمكنك التواصل مع مكتب دقة الآن.</p>
             </div>
-            <Link to={CONTACT_LINK} className="svc-cta sd-leaf__cta">
+            <Link to={contactPath({ serviceId: node.id })} className="svc-cta sd-leaf__cta">
               <Icon name="headset_mic" size={20} />
               {bookingLabel}
             </Link>
@@ -237,7 +234,7 @@ function ServiceDetail({ chain, path }) {
                 <span>ابدأ الفحص السريع</span>
                 <Icon name="arrow_back" size={18} className="sd-btn__icon" />
               </Link>
-              <Link to={CONTACT_LINK} className="sd-btn sd-btn--outline">
+              <Link to={contactPath({ serviceId: node.id })} className="sd-btn sd-btn--outline">
                 احجز استشارتك
               </Link>
             </div>

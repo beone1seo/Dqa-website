@@ -3,9 +3,8 @@
  * (desktop) and dqa_web_home_mobile.html (mobile). `short` holds the mobile reference's shorter
  * wording; `mobile: false` marks items the mobile reference leaves out.
  *
- * In-page anchors replace the reference's links to pages that do not exist on the website yet
- * (about, pricing, contact): they scroll to the matching section here. Services and the quick
- * check have their own pages, fed by the backend.
+ * Items with a route open their own page (fed by the backend); the others scroll to the matching
+ * section here.
  */
 
 import { ROUTES } from '../../routes/routeConfig.js';
@@ -30,7 +29,8 @@ export const NAV_ITEMS = [
   { id: SECTION_IDS.about, label: 'من نحن', pageKey: 'about' },
   // أسعارنا is its own page (prices from the backend, managed in "إدارة الأسعار").
   { id: SECTION_IDS.pricing, label: 'أسعارنا', route: ROUTES.pricing },
-  { id: SECTION_IDS.contact, label: 'تواصل معنا' },
+  // تواصل معنا is its own page (contact details from the backend, and the contact form).
+  { id: SECTION_IDS.contact, label: 'تواصل معنا', route: ROUTES.contact },
 ];
 
 export const HERO = {

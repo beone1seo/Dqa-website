@@ -11,7 +11,7 @@ import { ROUTES } from '../../routes/routeConfig.js';
 
 /** Destinations a call to action may open (chosen in the Dashboard; no free links). */
 const CTA_LINKS = {
-  contact: { pathname: ROUTES.home, hash: '#contact' },
+  contact: ROUTES.contact,
   services: ROUTES.services,
   'health-check': ROUTES.healthCheck,
   register: ROUTES.register,

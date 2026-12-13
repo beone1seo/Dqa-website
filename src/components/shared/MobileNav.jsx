@@ -85,6 +85,9 @@ export function MobileNavMenu({ id, open, onNavigate, onSignOut, book, children 
               <NavLink to={ROUTES.myDocuments} className={linkClass} onClick={onNavigate}>
                 مستنداتي
               </NavLink>
+              <NavLink to={ROUTES.messages} className={linkClass} onClick={onNavigate}>
+                رسائلي مع دقة
+              </NavLink>
               <NavLink to={ROUTES.notifications} className={linkClass} onClick={onNavigate}>
                 الإشعارات
               </NavLink>

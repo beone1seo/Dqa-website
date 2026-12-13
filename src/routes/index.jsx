@@ -3,8 +3,11 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/auth/auth-context.js';
 import { AdminDock } from '../layouts/AdminDock.jsx';
 import { SeoProvider } from '../features/seo/SeoManager.jsx';
+import AdminContactPage from '../pages/admin/AdminContactPage.jsx';
 import AdminDocumentsPage from '../pages/admin/AdminDocumentsPage.jsx';
 import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
+import AdminMessageDetailPage from '../pages/admin/AdminMessageDetailPage.jsx';
+import AdminMessagesPage from '../pages/admin/AdminMessagesPage.jsx';
 import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
 import AdminPagesPage from '../pages/admin/AdminPagesPage.jsx';
@@ -14,6 +17,9 @@ import AdminReviewRequestsPage from '../pages/admin/AdminReviewRequestsPage.jsx'
 import AdminSeoPage from '../pages/admin/AdminSeoPage.jsx';
 import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
 import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
+import ContactPage from '../pages/contact/ContactPage.jsx';
+import MessagePage from '../pages/contact/MessagePage.jsx';
+import MessagesPage from '../pages/contact/MessagesPage.jsx';
 import AddDocumentPage from '../pages/documents/AddDocumentPage.jsx';
 import MyDocumentsPage from '../pages/documents/MyDocumentsPage.jsx';
 import { ContentPageModalRoute, ContentPageRoute, MissingAddress, PageKeyRoute } from '../features/content-pages/ContentPageRoute.jsx';
@@ -82,6 +88,10 @@ export default function AppRoutes() {
         <Route path={ROUTES.healthCheck} element={<HealthCheckPage />} />
         {/* "أسعارنا": public, prices managed in "إدارة الأسعار". */}
         <Route path={ROUTES.pricing} element={<PricingPage />} />
+        {/* "تواصل معانا": public; the conversations belong to the signed-in customer (scoped by the backend). */}
+        <Route path={ROUTES.contact} element={<ContactPage />} />
+        <Route path={ROUTES.messages} element={<SignedInOnly><MessagesPage /></SignedInOnly>} />
+        <Route path={`${ROUTES.messages}/:id`} element={<SignedInOnly><MessagePage /></SignedInOnly>} />
         {/* Admin Dashboard: admins only (the backend checks the role on every admin API call too). */}
         <Route path={ROUTES.admin} element={<AdminOnly><AdminOverviewPage /></AdminOnly>} />
         <Route path={ROUTES.adminServices} element={<AdminOnly><AdminServicesPage /></AdminOnly>} />
@@ -90,6 +100,9 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminDocuments} element={<AdminOnly><AdminDocumentsPage /></AdminOnly>} />
         <Route path={ROUTES.adminReviewRequests} element={<AdminOnly><AdminReviewRequestsPage /></AdminOnly>} />
         <Route path={`${ROUTES.adminReviewRequests}/:id`} element={<AdminOnly><AdminReviewRequestDetailPage /></AdminOnly>} />
+        <Route path={ROUTES.adminMessages} element={<AdminOnly><AdminMessagesPage /></AdminOnly>} />
+        <Route path={`${ROUTES.adminMessages}/:id`} element={<AdminOnly><AdminMessageDetailPage /></AdminOnly>} />
+        <Route path={ROUTES.adminContact} element={<AdminOnly><AdminContactPage /></AdminOnly>} />
         <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
         <Route path={ROUTES.adminPages} element={<AdminOnly><AdminPagesPage /></AdminOnly>} />
         <Route path={ROUTES.adminPricing} element={<AdminOnly><AdminPricingPage /></AdminOnly>} />

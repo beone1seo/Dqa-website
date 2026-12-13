@@ -5,9 +5,12 @@ import { NotificationBell } from '../../../components/notifications/Notification
 import { AccountMenu } from '../../../components/shared/AccountMenu.jsx';
 import { MobileNavButton, MobileNavMenu, useMobileNavDismiss } from '../../../components/shared/MobileNav.jsx';
 import { usePageHref } from '../../../features/content-pages/content-pages-store.js';
-import { ROUTES } from '../../../routes/routeConfig.js';
+import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
 import { NAV_ITEMS, SECTION_IDS } from '../homeContent.js';
 import { HomeLogo } from './HomeBits.jsx';
+
+/** "احجز استشارتك": the contact form with the consultation request selected. */
+const BOOK = contactPath({ topic: 'consultation' });
 
 /**
  * Sticky header of the Home page: logo, section navigation (desktop), session actions and, below
@@ -68,9 +71,9 @@ export function HomeHeader({ home }) {
               </Link>
             </span>
           )}
-          <a href={`#${SECTION_IDS.contact}`} className="home-btn home-btn--accent home-header__book" onClick={goToSection(SECTION_IDS.contact)}>
+          <Link to={BOOK} className="home-btn home-btn--accent home-header__book">
             احجز استشارتك
-          </a>
+          </Link>
         </div>
 
         <MobileNavButton open={menuOpen} onToggle={toggleMenu} controls="home-mobile-nav" buttonRef={menuButtonRef} className="home-icon-btn home-header__menu" />
@@ -83,9 +86,9 @@ export function HomeHeader({ home }) {
         onNavigate={closeMenu}
         onSignOut={signOut}
         book={
-          <a href={`#${SECTION_IDS.contact}`} className="mobile-nav__book" onClick={goToSection(SECTION_IDS.contact)}>
+          <Link to={BOOK} className="mobile-nav__book" onClick={closeMenu}>
             احجز استشارتك
-          </a>
+          </Link>
         }>
         {NAV_ITEMS.map((item, index) => navLink(item, 'mobile-nav__link', index === 0))}
       </MobileNavMenu>

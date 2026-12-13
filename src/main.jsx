@@ -22,6 +22,7 @@ import './styles/content-pages.css';
 import './styles/pricing.css';
 import './styles/profile.css';
 import './styles/not-found.css';
+import './styles/contact.css';
 import { AuthProvider } from './context/auth/AuthProvider.jsx';
 import { InboxProvider } from './context/inbox/InboxProvider.jsx';
 import { NotificationsProvider } from './context/notifications/NotificationsProvider.jsx';

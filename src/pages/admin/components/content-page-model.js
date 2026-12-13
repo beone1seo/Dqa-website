@@ -18,7 +18,7 @@ export const BLOCK_LABELS = {
 };
 export const LIST_STYLE_LABELS = { bullet: 'نقاط', check: 'علامات صح', number: 'مرقّمة' };
 export const TONE_LABELS = { orange: 'برتقالي', navy: 'كحلي' };
-export const CTA_LABELS = { contact: 'تواصل معنا (الصفحة الرئيسية)', services: 'جميع الخدمات', 'health-check': 'الفحص السريع', register: 'إنشاء حساب' };
+export const CTA_LABELS = { contact: 'تواصل معنا', services: 'جميع الخدمات', 'health-check': 'الفحص السريع', register: 'إنشاء حساب' };
 
 /** Short random id ([A-Za-z0-9], unique enough inside one page; the backend checks uniqueness). */
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`.slice(0, 16);

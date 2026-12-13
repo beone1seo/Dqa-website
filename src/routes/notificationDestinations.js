@@ -1,6 +1,6 @@
 import { cachedServicePathById } from '../features/catalog/catalog-store.js';
 import { pageKeyPath } from '../features/content-pages/content-pages-store.js';
-import { adminReviewRequestPath, ROUTES } from './routeConfig.js';
+import { adminMessagePath, adminReviewRequestPath, adminUploadedDocumentPath, contactPath, messagePath, ROUTES } from './routeConfig.js';
 
 /**
  * Notification deep links. The backend stores a stable destination identifier with each
@@ -15,6 +15,8 @@ const DESTINATION_ROUTES = Object.freeze({
   privacy: pageKeyPath('privacy'),
   services: ROUTES.services,
   'health-check': ROUTES.healthCheck,
+  'documents-upload': ROUTES.addDocument,
+  'complete-profile': ROUTES.completeProfile,
 });
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -58,13 +60,29 @@ export function destinationPath(destination) {
     const id = destination.params?.id;
     return typeof id === 'string' && OBJECT_ID.test(id) ? adminReviewRequestPath(id) : ROUTES.adminReviewRequests;
   }
+  const id = destination?.params?.id;
+  const recordId = typeof id === 'string' && OBJECT_ID.test(id) ? id : null;
+  switch (destination?.screen) {
+    // The customer's conversation with DQA, and the contact form (optionally for a service).
+    case 'contact-message':
+      return recordId ? messagePath(recordId) : ROUTES.messages;
+    case 'contact': {
+      const serviceId = destination.params?.serviceId;
+      return contactPath(typeof serviceId === 'string' && OBJECT_ID.test(serviceId) ? { serviceId } : {});
+    }
+    // Admins: the exact conversation; the documents of the customer who uploaded this one.
+    case 'admin-contact-message':
+      return recordId ? adminMessagePath(recordId) : ROUTES.adminMessages;
+    case 'admin-documents':
+      return recordId ? adminUploadedDocumentPath(recordId) : ROUTES.adminDocuments;
+    default:
+  }
   // Customer review request: the website has no customer request page yet (the app has), so the
   // notification stays readable in the inbox.
   if (destination?.screen === 'review-request') return ROUTES.notifications;
   const base = destination && Object.hasOwn(DESTINATION_ROUTES, destination.screen) ? DESTINATION_ROUTES[destination.screen] : null;
   if (!base) return ROUTES.notifications;
-  const id = destination.params?.id;
-  if (base === ROUTES.notifications && id && /^[a-f0-9]{24}$/i.test(id)) return `${ROUTES.notifications}?focus=${id}`;
+  if (base === ROUTES.notifications && recordId) return `${ROUTES.notifications}?focus=${recordId}`;
   return base;
 }
 

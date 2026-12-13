@@ -70,7 +70,7 @@ export default function NotFoundPage() {
                 <Icon name="home" size={20} />
                 <span>العودة للصفحة الرئيسية</span>
               </Link>
-              <Link to={{ pathname: ROUTES.home, hash: '#contact' }} className="nf__btn nf__btn--soft">
+              <Link to={ROUTES.contact} className="nf__btn nf__btn--soft">
                 تواصل معنا
               </Link>
             </div>

@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../../design-system/Icon.jsx';
 import { formatPrice, usePricing } from '../../features/pricing/pricing-store.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
-import { ROUTES } from '../../routes/routeConfig.js';
+import { contactPath, ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError, CatalogLoading } from '../services/ServiceBits.jsx';
 
-/** Home contact section: the existing way to ask the office for a quotation. */
-const CONTACT = { pathname: ROUTES.home, hash: '#contact' };
+/** The contact form with the quotation request selected. */
+const CONTACT = contactPath({ topic: 'quote' });
 
 /** One price row of a "list" section. */
 function PriceRow({ item, currency }) {

@@ -45,11 +45,34 @@ export const ROUTES = Object.freeze({
   adminSeo: '/admin/seo',
   /** Managed content pages: system pages and pages added by admins. */
   adminPages: '/admin/pages',
+  /** "تواصل معانا": contact details and form (?service=<id> / ?topic=<subject> preselect the request). */
+  contact: '/contact',
+  /** The customer's own conversations with DQA; one is /messages/<id>. */
+  messages: '/messages',
+  /** Contact form messages (inbox); one conversation is /admin/messages/<id>. */
+  adminMessages: '/admin/messages',
+  /** Contact details and social links. */
+  adminContact: '/admin/contact',
   /** "إدارة الأسعار": pricing sections and items. */
   adminPricing: '/admin/pricing',
   /** Notification campaigns (compose, send, history). */
   adminNotifications: '/admin/notifications',
 });
+
+/**
+ * Contact form, opened for a request: a service (by its stable id) or a subject
+ * ("consultation", "appointment", "quote").
+ * @param {{ serviceId?: string, topic?: string }} [request]
+ */
+export function contactPath({ serviceId, topic } = {}) {
+  if (serviceId) return `${ROUTES.contact}?service=${encodeURIComponent(serviceId)}`;
+  return topic ? `${ROUTES.contact}?topic=${encodeURIComponent(topic)}` : ROUTES.contact;
+}
+
+export const messagePath = (id) => `${ROUTES.messages}/${encodeURIComponent(id)}`;
+export const adminMessagePath = (id) => `${ROUTES.adminMessages}/${encodeURIComponent(id)}`;
+/** The documents of the customer who uploaded this document. */
+export const adminUploadedDocumentPath = (id) => `${ROUTES.adminDocuments}?document=${encodeURIComponent(id)}`;
 
 /** Admin page of one review request. */
 export const adminReviewRequestPath = (id) => `${ROUTES.adminReviewRequests}/${encodeURIComponent(id)}`;

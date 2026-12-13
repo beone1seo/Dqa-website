@@ -45,7 +45,7 @@ export default function HomePage() {
         <StepsSection />
         <AboutSection onPending={home.showComingSoon} />
         <PricingSection />
-        <ContactSection onPending={home.showComingSoon} />
+        <ContactSection />
         <PageSeoContent className="seo-content--home" />
       </main>
 

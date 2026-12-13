@@ -6,7 +6,7 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/share
 import { Icon } from '../../../design-system/Icon.jsx';
 import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
-import { ROUTES } from '../../../routes/routeConfig.js';
+import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
 import { ServiceVisual, usesImage } from '../../services/ServiceBits.jsx';
 import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
 import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
@@ -291,7 +291,7 @@ export function PricingSection() {
   );
 }
 
-export function ContactSection({ onPending }) {
+export function ContactSection() {
   return (
     <section id={SECTION_IDS.contact} tabIndex={-1} className="home-section" aria-labelledby="home-contact-title">
       <div className="home-container">
@@ -299,14 +299,14 @@ export function ContactSection({ onPending }) {
           <h2 id="home-contact-title" className="home-cta__title">{CONTACT_CTA.title}</h2>
           <p className="home-cta__text">{CONTACT_CTA.text}</p>
           <div className="home-cta__actions">
-            <button type="button" className="home-btn home-btn--accent home-btn--lg" onClick={onPending}>
+            <Link to={contactPath({ topic: 'consultation' })} className="home-btn home-btn--accent home-btn--lg">
               {CONTACT_CTA.primary}
               <Icon name="calendar_month" size={20} />
-            </button>
-            <button type="button" className="home-btn home-btn--glass home-btn--lg" onClick={onPending}>
+            </Link>
+            <Link to={ROUTES.contact} className="home-btn home-btn--glass home-btn--lg">
               {CONTACT_CTA.secondary}
               <Icon name="headset_mic" size={20} />
-            </button>
+            </Link>
           </div>
         </div>
       </div>
