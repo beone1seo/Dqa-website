@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { adminApi } from '../../api/admin/index.js';
+import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
+import { MessageBlocks } from '../../features/questionnaire/MessageBlocks.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
+import { openBlob } from '../../utils/files.js';
 import { Button, CardsSkeleton, Chip, DetailsSkeleton, EmptyState, ErrorState, formatDate, useToast } from './components/AdminUi.jsx';
 import { AssignForm, DqaFilesList, FileEditDialog, FileUploadDialog, MessageForm, MessageList, OfferCard, OfferDialog, StatusDialog, Timeline } from './components/ReviewRequestParts.jsx';
-import { DOCUMENT_STAGE_LABELS, TRANSACTION_VOLUME_LABELS, displayPhone, formatBytes, n, openBlob, statusTone, waitingFor } from './reviewRequestLabels.js';
+import { DOCUMENT_STAGE_LABELS, TRANSACTION_VOLUME_LABELS, displayPhone, formatBytes, n, statusTone, waitingFor } from './reviewRequestLabels.js';
 
 function Detail({ label, children, ltr = false }) {
   return (
@@ -42,6 +45,8 @@ function Section({ icon, title, actions, children, className = '', id }) {
  * the server's message with a refresh button.
  */
 export default function AdminReviewRequestDetailPage() {
+  // A new notification (message, reply, request, documents) refreshes what is on screen.
+  const latest = useInbox().items[0]?.id;
   const { id } = useParams();
   const toast = useToast();
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
@@ -78,7 +83,7 @@ export default function AdminReviewRequestDetailPage() {
       window.clearTimeout(timer);
       cancel?.();
     };
-  }, [load]);
+  }, [load, latest]);
 
   useEffect(() => {
     let active = true;
@@ -133,8 +138,8 @@ export default function AdminReviewRequestDetailPage() {
 
   return (
     <AdminLayout
-      title={request ? `طلب ${request.number}` : 'طلب مراجعة'}
-      subtitle={request ? request.statusLabel : 'تفاصيل طلب المراجعة'}
+      title={request ? `طلب ${request.number}` : 'طلب عميل'}
+      subtitle={request ? request.statusLabel : 'تفاصيل الطلب'}
       actions={
         <>
           <Link to={ROUTES.adminReviewRequests} className="adm-btn adm-btn--ghost">
@@ -189,6 +194,7 @@ export default function AdminReviewRequestDetailPage() {
               <strong className="adm-rr-number" dir="ltr">
                 {request.number}
               </strong>
+              <Chip tone="neutral">{request.sourceLabel}</Chip>
               <Chip tone={statusTone(request.status)}>{request.statusLabel}</Chip>
               {request.awaitingCustomer ? (
                 <Chip tone="orange" icon="hourglass_top">
@@ -214,6 +220,7 @@ export default function AdminReviewRequestDetailPage() {
               <Detail label="آخر نشاط للعميل">{formatDate(request.lastCustomerActivityAt, true)}</Detail>
               <Detail label="آخر نشاط لدقة">{formatDate(request.lastAdminActivityAt, true)}</Detail>
               {request.noticeReceivedAt ? <Detail label="تاريخ استلام الإخطار">{formatDate(request.noticeReceivedAt)}</Detail> : null}
+              {request.appointment ? <Detail label="الموعد">{`${request.appointment.dateLabel} - ${request.appointment.timeLabel}`}</Detail> : null}
               {request.completedAt ? <Detail label="تاريخ الانتهاء">{formatDate(request.completedAt, true)}</Detail> : null}
             </dl>
             {request.description ? (
@@ -272,10 +279,33 @@ export default function AdminReviewRequestDetailPage() {
                 </div>
               </Section>
 
+              {/* Answers of the service's questions */}
+              {data.answers.length ? (
+                <Section icon="checklist" title={`إجابات العميل (${n(data.answers.length)})`} id="rr-answers">
+                  <ol className="req-answers">
+                    {data.answers.map((item, index) => (
+                      <li key={index}>
+                        <p className="req-answers__question">{item.question}</p>
+                        <p className="req-answers__answer">
+                          <Icon name="check_circle" size={18} />
+                          {item.answer}
+                        </p>
+                        {item.blocks.length ? (
+                          <details className="req-answers__more">
+                            <summary>الرسالة التي ظهرت للعميل</summary>
+                            <MessageBlocks blocks={item.blocks} />
+                          </details>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ol>
+                </Section>
+              ) : null}
+
               {/* Customer documents */}
               <Section icon="folder_shared" title={`مستندات العميل (${n(data.documents.length)})`} id="rr-documents">
                 {data.documents.length === 0 ? (
-                  <EmptyState icon="folder_open" title="لا توجد مستندات متاحة" text="قد يكون العميل حذف المستند من حسابه." />
+                  <EmptyState icon="folder_open" title="لا توجد مستندات متاحة" text="لطلب مستندات من العميل غيّر الحالة إلى «مطلوب استكمال» أو أرسل رسالة بوجهة رفع المستندات." />
                 ) : (
                   <ul className="adm-rr-files">
                     {data.documents.map((doc) => (
@@ -330,7 +360,7 @@ export default function AdminReviewRequestDetailPage() {
               {/* Conversation */}
               <Section icon="forum" title="المحادثة مع العميل" id="rr-conversation">
                 <div className="adm-stack">
-                  <MessageList messages={data.messages} documents={data.documents} emptyTitle="لا توجد رسائل بعد" emptyText="الرسائل هنا يراها العميل في التطبيق." />
+                  <MessageList messages={data.messages} documents={data.documents} emptyTitle="لا توجد رسائل بعد" emptyText="الرسائل هنا يراها العميل في «طلباتي» على الموقع والتطبيق." />
                   {request.status === 'completed' ? (
                     <p className="adm-muted">الطلب منتهٍ: لا يستطيع العميل الرد، لكن يمكنك إرسال رسالة إليه.</p>
                   ) : null}
@@ -338,6 +368,7 @@ export default function AdminReviewRequestDetailPage() {
                     label="رسالة للعميل"
                     placeholder="اكتب رسالتك للعميل…"
                     hint="يراها العميل ويصله إشعار. لطلب مستندات أو بيانات استخدم تغيير الحالة إلى &quot;مطلوب استكمال&quot;."
+                    requests={data.customerRequests}
                     submitLabel="إرسال للعميل"
                     onSubmit={(body) => run(() => adminApi.reviewMessage(id, body), 'تم إرسال الرسالة للعميل')}
                   />
@@ -438,6 +469,7 @@ export default function AdminReviewRequestDetailPage() {
         key={transition?.value ?? 'none'}
         transition={transition}
         currentStatus={request?.status}
+        requests={data?.customerRequests ?? []}
         onClose={() => setTransition(null)}
         onSubmit={(body) => run(() => adminApi.reviewChangeStatus(id, body), `تم تغيير الحالة إلى "${transition?.label}"`)}
       />

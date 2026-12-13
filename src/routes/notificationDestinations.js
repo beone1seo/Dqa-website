@@ -1,6 +1,6 @@
 import { cachedServicePathById } from '../features/catalog/catalog-store.js';
 import { pageKeyPath } from '../features/content-pages/content-pages-store.js';
-import { adminMessagePath, adminReviewRequestPath, adminUploadedDocumentPath, contactPath, messagePath, ROUTES } from './routeConfig.js';
+import { adminMessagePath, adminReviewRequestPath, adminUploadedDocumentPath, contactPath, messagePath, requestPath, ROUTES } from './routeConfig.js';
 
 /**
  * Notification deep links. The backend stores a stable destination identifier with each
@@ -66,6 +66,9 @@ export function destinationPath(destination) {
     // The customer's conversation with DQA, and the contact form (optionally for a service).
     case 'contact-message':
       return recordId ? messagePath(recordId) : ROUTES.messages;
+    // The customer's request; `focus` = 'documents' goes straight to its document upload.
+    case 'review-request':
+      return recordId ? requestPath(recordId, destination.params.focus === 'documents' ? 'documents' : undefined) : ROUTES.requests;
     case 'contact': {
       const serviceId = destination.params?.serviceId;
       return contactPath(typeof serviceId === 'string' && OBJECT_ID.test(serviceId) ? { serviceId } : {});
@@ -77,9 +80,6 @@ export function destinationPath(destination) {
       return recordId ? adminUploadedDocumentPath(recordId) : ROUTES.adminDocuments;
     default:
   }
-  // Customer review request: the website has no customer request page yet (the app has), so the
-  // notification stays readable in the inbox.
-  if (destination?.screen === 'review-request') return ROUTES.notifications;
   const base = destination && Object.hasOwn(DESTINATION_ROUTES, destination.screen) ? DESTINATION_ROUTES[destination.screen] : null;
   if (!base) return ROUTES.notifications;
   if (base === ROUTES.notifications && recordId) return `${ROUTES.notifications}?focus=${recordId}`;

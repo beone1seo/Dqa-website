@@ -129,6 +129,3 @@ export const FOOTER = {
   rights: 'DQA — دقة للحلول المالية والمراجعة. جميع الحقوق محفوظة.',
   login: 'تسجيل الدخول إلى حسابك',
 };
-
-/** Shown for actions whose pages are not part of the website yet. */
-export const COMING_SOON = 'هذه الخدمة قيد التجهيز وستتوفر قريباً على موقع دقة.';

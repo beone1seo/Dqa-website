@@ -13,12 +13,12 @@ import { useContactInfo } from '../../features/contact/contact-store.js';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { messagePath, ROUTES } from '../../routes/routeConfig.js';
+import { newClientKey } from '../../utils/client-key.js';
 import { CONTACT_MESSAGE_MAX, contactSchema } from '../../utils/contact-schemas.js';
 import { fullNameOf, localPhone } from '../../utils/profile-schemas.js';
 import { CatalogError } from '../services/ServiceBits.jsx';
 
-/** Submission key that makes a retried request safe (also outside secure contexts). */
-const newClientKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+const APPOINTMENT_TOPIC = 'appointment';
 
 function findService(services, id) {
   for (const service of services) {
@@ -28,6 +28,9 @@ function findService(services, id) {
   }
   return null;
 }
+
+/** The details field, brought into view by "حجز موعد". */
+const DETAILS_ID = 'contact-details';
 
 /** What the visitor can ask for: the subjects, the main services, and the service they came from. */
 function requestOptions(topics, services, requested) {
@@ -143,7 +146,7 @@ function ContactMethods({ info, onVisit }) {
 const hasMethods = (info) => Boolean(info.phones.length || info.whatsapp.length || info.emails.length || info.address);
 
 /** "ابعتلنا استفسارك": name, phone, email (optional), the request and its details. */
-function ContactForm({ options, requested, visitKey, user, onSent }) {
+function ContactForm({ options, requested, visitKey, focusDetails, user, onSent }) {
   const attempt = useRef({ content: '', key: '' });
   const { form, field, submit, submitting, formError } = useAuthForm({
     schema: contactSchema,
@@ -174,10 +177,20 @@ function ContactForm({ options, requested, visitKey, user, onSent }) {
   });
 
   // Another booking button used while the form is open ("حجز موعد", the header): only the request changes.
-  const { setValue } = form;
+  const { setValue, setFocus } = form;
   useEffect(() => {
     if (requested) setValue('request', requested, { shouldValidate: true });
   }, [requested, visitKey, setValue]);
+
+  // "حجز موعد": the customer goes straight to "تفاصيل الاستفسار" to write when they want to come.
+  useEffect(() => {
+    if (!focusDetails) return undefined;
+    const timer = window.setTimeout(() => {
+      document.getElementById(DETAILS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setFocus('message', { preventScroll: true });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [focusDetails, visitKey, setFocus]);
   const request = useWatch({ control: form.control, name: 'request' });
 
   return (
@@ -199,7 +212,9 @@ function ContactForm({ options, requested, visitKey, user, onSent }) {
         />
         <SelectField label="نوع الخدمة المطلوبة" options={options} {...field('request')} value={request} />
       </div>
-      <TextArea label="تفاصيل الاستفسار" placeholder="اكتب تفاصيل استفسارك هنا..." rows={4} maxLength={CONTACT_MESSAGE_MAX} {...field('message')} />
+      <div id={DETAILS_ID}>
+        <TextArea label="تفاصيل الاستفسار" placeholder={focusDetails ? 'اكتب اليوم والوقت المناسبين لزيارتك وسبب الموعد...' : 'اكتب تفاصيل استفسارك هنا...'} rows={4} maxLength={CONTACT_MESSAGE_MAX} {...field('message')} />
+      </div>
       {user ? null : <p className="contact-form__hint">اكتب بريدك الإلكتروني لو حابب يوصلك الرد عليه، أو سجّل الدخول لمتابعة المحادثة من حسابك.</p>}
       <FormAlert message={formError} />
       <div className="contact-form__actions">
@@ -274,7 +289,6 @@ export default function ContactPage() {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [sent, setSent] = useState(null);
-  const formRef = useRef(null);
 
   const serviceId = params.get('service');
   const topic = params.get('topic');
@@ -290,8 +304,7 @@ export default function ContactPage() {
   const done = sent?.visit === location.key ? sent.message : null;
 
   const bookVisit = () => {
-    setParams({ topic: 'appointment' }, { replace: true, preventScrollReset: true });
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setParams({ topic: APPOINTMENT_TOPIC }, { replace: true, preventScrollReset: true });
   };
 
   let body;
@@ -302,7 +315,7 @@ export default function ContactPage() {
     body = (
       <div className={`contact-grid${hasMethods(info.data) ? '' : ' contact-grid--form'}`}>
         {hasMethods(info.data) ? <ContactMethods info={info.data} onVisit={bookVisit} /> : null}
-        <section className="contact-card" ref={formRef} aria-labelledby="contact-form-title">
+        <section className="contact-card" aria-labelledby="contact-form-title">
           <div className="contact-card__head">
             <Icon name="edit_note" size={24} />
             <h2 id="contact-form-title">ابعتلنا استفسارك</h2>
@@ -312,6 +325,7 @@ export default function ContactPage() {
             options={requestOptions(topics, tree, requested)}
             requested={requested}
             visitKey={location.key}
+            focusDetails={topic === APPOINTMENT_TOPIC && !serviceId}
             user={user}
             onSent={(message) => {
               setSent({ message, visit: location.key });

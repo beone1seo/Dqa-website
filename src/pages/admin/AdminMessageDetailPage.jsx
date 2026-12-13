@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { adminApi } from '../../api/admin/index.js';
+import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CONTACT_MESSAGE_MAX } from '../../utils/contact-schemas.js';
-import { ServicePicker } from './components/AdminPickers.jsx';
 import {
   apiFieldErrors,
   Button,
@@ -21,7 +21,9 @@ import {
   TextInput,
   useToast,
 } from './components/AdminUi.jsx';
-import { CONTACT_STATUSES, contactStatusTone, REPLY_DESTINATIONS } from './contactLabels.js';
+import { MessageExtras, ReplyExtrasFields } from './components/ReplyExtras.jsx';
+import { useReplyExtras } from './components/useReplyExtras.js';
+import { CONTACT_STATUSES, contactStatusTone } from './contactLabels.js';
 import { displayPhone } from './reviewRequestLabels.js';
 
 const PLATFORMS = { web: 'الموقع', mobile: 'التطبيق' };
@@ -62,14 +64,10 @@ function Conversation({ messages }) {
               </time>
             </div>
             <p className="adm-rr-msg__body">{message.body}</p>
-            {message.destination || delivery ? (
+            <MessageExtras message={message} />
+            {delivery ? (
               <div className="adm-row adm-row--wrap">
-                {message.destination ? (
-                  <Chip tone="navy" icon="open_in_new">
-                    {message.destination.label}
-                  </Chip>
-                ) : null}
-                {delivery ? <Chip tone={delivery.tone}>{delivery.label}</Chip> : null}
+                <Chip tone={delivery.tone}>{delivery.label}</Chip>
               </div>
             ) : null}
           </li>
@@ -79,46 +77,32 @@ function Conversation({ messages }) {
   );
 }
 
-const NO_DESTINATION = { screen: '', serviceId: null, requestId: '' };
-
-/** The reply and its optional destination (registered customers only: a guest has no inbox). */
-function ReplyForm({ message, services, onReply }) {
+/** The reply with its optional destination (registered customers only: a guest has no inbox) and appointment. */
+function ReplyForm({ message, onReply }) {
   const [body, setBody] = useState('');
-  const [target, setTarget] = useState(NO_DESTINATION);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
-  const option = REPLY_DESTINATIONS.find((item) => item.value === target.screen);
-  const options = REPLY_DESTINATIONS.filter((item) => !item.request || message.reviewRequests.length);
+  const extras = useReplyExtras();
 
   const submit = async (event) => {
     event.preventDefault();
     const text = body.trim();
-    const found = {};
-    if (text.length < 2) found.body = 'اكتب الرد';
-    if (option?.service === 'required' && !target.serviceId) found.serviceId = 'اختر الخدمة';
-    if (option?.request && !target.requestId) found.requestId = 'اختر طلب المراجعة';
-    setErrors(found);
-    if (Object.keys(found).length) return;
+    // An appointment can be sent on its own.
+    const missing = text.length < 2 && !(extras.hasAppointment && !text);
+    setErrors(missing ? { body: 'اكتب الرد' } : {});
+    if (!extras.check() || missing) return;
 
-    const destination = option
-      ? { screen: option.value, ...(option.service && target.serviceId && { serviceId: target.serviceId }), ...(option.request && { requestId: target.requestId }) }
-      : null;
     setBusy(true);
-    const result = await onReply({ body: text, destination });
+    const result = await onReply({ body: text, ...extras.body() });
     setBusy(false);
     if (result.ok) {
       setBody('');
-      setTarget(NO_DESTINATION);
+      extras.reset();
       return;
     }
     const fields = apiFieldErrors(result.error);
-    setErrors({
-      body: fields.body,
-      screen: fields.destination,
-      serviceId: fields['destination.serviceId'],
-      requestId: fields['destination.requestId'],
-      form: result.error?.message || 'تعذر إرسال الرد',
-    });
+    extras.applyErrors(fields);
+    setErrors({ body: fields.body, form: result.error?.message || 'تعذر إرسال الرد' });
   };
 
   return (
@@ -127,56 +111,14 @@ function ReplyForm({ message, services, onReply }) {
         multiline
         rows={4}
         label="الرد على العميل"
-        placeholder="اكتب الرد…"
+        placeholder={extras.hasAppointment ? 'رسالة مع الموعد (اختياري)…' : 'اكتب الرد…'}
         hint={REPLY_HINTS[message.replyChannel]}
         maxLength={CONTACT_MESSAGE_MAX}
         value={body}
         onChange={(event) => setBody(event.target.value)}
         error={errors.body}
       />
-      {message.customer.registered ? (
-        <>
-          <SelectInput
-            label="وجهة يفتحها العميل (اختياري)"
-            hint={
-              option?.appOnly
-                ? 'هذه الشاشة موجودة في التطبيق فقط: الإشعار على الموقع يفتح المحادثة.'
-                : option
-                  ? 'الإشعار يفتح هذه الوجهة مباشرة، ويظهر زر لها داخل المحادثة.'
-                  : 'بدون وجهة: الإشعار يفتح هذه المحادثة والرد.'
-            }
-            value={target.screen}
-            onChange={(event) => setTarget({ ...NO_DESTINATION, screen: event.target.value })}
-            error={errors.screen}>
-            <option value="">بدون وجهة (يفتح المحادثة)</option>
-            {options.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </SelectInput>
-          {option?.service ? (
-            <ServicePicker
-              label={option.service === 'required' ? 'الخدمة' : 'الخدمة (اختياري)'}
-              services={services.filter((service) => service.isActive)}
-              value={target.serviceId}
-              onChange={(serviceId) => setTarget((t) => ({ ...t, serviceId }))}
-              allowNone={option.service === 'optional'}
-              error={errors.serviceId}
-            />
-          ) : null}
-          {option?.request ? (
-            <SelectInput label="طلب المراجعة" value={target.requestId} onChange={(event) => setTarget((t) => ({ ...t, requestId: event.target.value }))} error={errors.requestId}>
-              <option value="">اختر الطلب…</option>
-              {message.reviewRequests.map((request) => (
-                <option key={request.id} value={request.id}>
-                  {[request.number, request.serviceTitle, request.statusLabel].filter(Boolean).join(' — ')}
-                </option>
-              ))}
-            </SelectInput>
-          ) : null}
-        </>
-      ) : null}
+      <ReplyExtrasFields extras={extras} requests={message.reviewRequests} registered={message.customer.registered} fallback='هذه المحادثة' />
       {errors.form ? (
         <p className="adm-field__error" role="alert">
           {errors.form}
@@ -196,11 +138,12 @@ function ReplyForm({ message, services, onReply }) {
  * contact details, the conversation, the reply with its optional destination, and the status.
  */
 export default function AdminMessageDetailPage() {
+  // A new notification (message, reply, request, documents) refreshes what is on screen.
+  const latest = useInbox().items[0]?.id;
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
   const [state, setState] = useState({ status: 'loading', message: null, error: null });
-  const [services, setServices] = useState([]);
   const [busyStatus, setBusyStatus] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -227,18 +170,7 @@ export default function AdminMessageDetailPage() {
       window.clearTimeout(timer);
       cancel?.();
     };
-  }, [load]);
-
-  useEffect(() => {
-    let active = true;
-    adminApi
-      .services()
-      .then(({ services: list }) => active && setServices(list))
-      .catch(() => active && setServices([]));
-    return () => {
-      active = false;
-    };
-  }, []);
+  }, [load, latest]);
 
   const { message } = state;
   const customer = message?.customer;
@@ -339,7 +271,7 @@ export default function AdminMessageDetailPage() {
                   رد جديد
                 </h2>
               </div>
-              <ReplyForm key={message.id} message={message} services={services} onReply={reply} />
+              <ReplyForm key={message.id} message={message} onReply={reply} />
             </section>
           </div>
 

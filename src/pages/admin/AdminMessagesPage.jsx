@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { adminApi } from '../../api/admin/index.js';
+import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { adminMessagePath, ROUTES } from '../../routes/routeConfig.js';
@@ -48,6 +49,8 @@ function Stat({ icon, label, value, note, tone = 'navy' }) {
  * requested service, backend pagination. A row opens the conversation.
  */
 export default function AdminMessagesPage() {
+  // A new notification (message, reply, request, documents) refreshes what is on screen.
+  const latest = useInbox().items[0]?.id;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => readFilters(params), [params]);
@@ -107,7 +110,7 @@ export default function AdminMessagesPage() {
       window.clearTimeout(timer);
       cancel?.();
     };
-  }, [load]);
+  }, [load, latest]);
 
   // Services catalogue (real data) for the service filter; the filter is hidden if it fails.
   useEffect(() => {

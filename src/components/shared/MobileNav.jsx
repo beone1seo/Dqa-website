@@ -60,7 +60,7 @@ export function MobileNavButton({ open, onToggle, controls, buttonRef, className
 /**
  * Mobile navigation menu of every website header, in the order of the design reference:
  * the pages (`children`: الرئيسية, جميع الخدمات, الفحص السريع, من نحن, أسعارنا, تواصل معنا), then the
- * account block ("حسابي — name": الملف الشخصي, مستنداتي, الإشعارات, لوحة التحكم for admins, تسجيل الخروج; or
+ * account block ("حسابي — name": الملف الشخصي, مستنداتي, طلباتي, الإشعارات, لوحة التحكم for admins, تسجيل الخروج; or
  * تسجيل الدخول when signed out), then "احجز استشارتك" (`book`). It drops down under the header
  * bar, full width, inside the sticky header, so it always sits right under the bar whatever the
  * scroll position; a long menu scrolls inside itself. Hidden from 1024px.
@@ -84,6 +84,9 @@ export function MobileNavMenu({ id, open, onNavigate, onSignOut, book, children 
               </NavLink>
               <NavLink to={ROUTES.myDocuments} className={linkClass} onClick={onNavigate}>
                 مستنداتي
+              </NavLink>
+              <NavLink to={ROUTES.requests} className={linkClass} onClick={onNavigate}>
+                طلباتي
               </NavLink>
               <NavLink to={ROUTES.messages} className={linkClass} onClick={onNavigate}>
                 رسائلي مع دقة

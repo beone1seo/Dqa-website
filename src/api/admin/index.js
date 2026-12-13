@@ -23,6 +23,7 @@ async function blobErrorToApiError(error) {
  * checked on every request); everyone else gets 401 / 403.
  */
 const json = { headers: { 'Content-Type': 'application/json' } };
+const flowUrl = (serviceId, rest = '') => `/admin/questionnaires/${encodeURIComponent(serviceId)}${rest}`;
 
 export const adminApi = {
   overview: () => api.get('/admin/overview'),
@@ -63,6 +64,16 @@ export const adminApi = {
   questionImpact: (id) => api.get(`/admin/health-check/questions/${encodeURIComponent(id)}/impact`),
   deleteQuestion: (id, force = false) => api.delete(`/admin/health-check/questions/${encodeURIComponent(id)}${force ? '?force=true' : ''}`),
 
+  // "أسئلة الخدمات": the guided questions of each service
+  questionnaires: () => api.get('/admin/questionnaires'),
+  questionnaire: (serviceId) => api.get(flowUrl(serviceId)),
+  saveQuestionnaireSettings: (serviceId, body) => api.put(flowUrl(serviceId, '/settings'), body, json),
+  createFlowQuestion: (serviceId, body) => api.post(flowUrl(serviceId, '/questions'), body, json),
+  updateFlowQuestion: (serviceId, id, body) => api.patch(flowUrl(serviceId, `/questions/${encodeURIComponent(id)}`), body, json),
+  reorderFlowQuestions: (serviceId, orderedIds) => api.put(flowUrl(serviceId, '/questions/reorder'), { orderedIds }, json),
+  /** 409 QUESTION_IN_USE (with the answers that lead to it) unless `force`. */
+  deleteFlowQuestion: (serviceId, id, force = false) => api.delete(flowUrl(serviceId, `/questions/${encodeURIComponent(id)}${force ? '?force=true' : ''}`)),
+
   // Users (read-only, no internal ids: a user is addressed by email)
   users: (params) => api.get('/admin/users', { params }),
   userDetails: (email) => api.get('/admin/users/details', { params: { email } }),
@@ -97,7 +108,7 @@ export const adminApi = {
   contactMessages: (params) => api.get('/admin/contact/messages', { params }),
   contactMessage: (id) => api.get(`/admin/contact/messages/${encodeURIComponent(id)}`),
   contactStatus: (id, status) => api.patch(`/admin/contact/messages/${encodeURIComponent(id)}/status`, { status }, json),
-  /** @param {{ body: string, destination?: object | null }} body */
+  /** @param {{ body: string, destination?: object | null, appointment?: object | null }} body */
   contactReply: (id, body) => api.post(`/admin/contact/messages/${encodeURIComponent(id)}/replies`, body, { ...json, timeout: 45_000 }),
   deleteContactMessage: (id) => api.delete(`/admin/contact/messages/${encodeURIComponent(id)}`),
 
@@ -106,11 +117,12 @@ export const adminApi = {
   reviewReviewers: () => api.get('/admin/review-requests/reviewers'),
   reviewRequest: (id) => api.get(`/admin/review-requests/${encodeURIComponent(id)}`),
   reviewEvents: (id, params) => api.get(`/admin/review-requests/${encodeURIComponent(id)}/events`, { params }),
-  /** @param {{ status: string, message?: string }} body */
+  /** @param {{ status: string, message?: string, destination?: object | null, appointment?: object | null }} body */
   reviewChangeStatus: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/status`, body, json),
   /** @param {string | null} adminId null clears the reviewer */
   reviewAssign: (id, adminId) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/assign`, { adminId }, json),
-  reviewMessage: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/messages`, { body }, json),
+  /** @param {{ body: string, destination?: object | null, appointment?: object | null }} body */
+  reviewMessage: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/messages`, body, json),
   reviewNote: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/notes`, { body }, json),
   reviewSendOffer: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/offers`, body, json),
   /**

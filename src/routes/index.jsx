@@ -12,6 +12,7 @@ import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
 import AdminPagesPage from '../pages/admin/AdminPagesPage.jsx';
 import AdminPricingPage from '../pages/admin/AdminPricingPage.jsx';
+import AdminQuestionnairesPage from '../pages/admin/AdminQuestionnairesPage.jsx';
 import AdminReviewRequestDetailPage from '../pages/admin/AdminReviewRequestDetailPage.jsx';
 import AdminReviewRequestsPage from '../pages/admin/AdminReviewRequestsPage.jsx';
 import AdminSeoPage from '../pages/admin/AdminSeoPage.jsx';
@@ -33,6 +34,8 @@ import ChangePasswordPage from '../pages/profile/ChangePasswordPage.jsx';
 import CompleteProfilePage from '../pages/profile/CompleteProfilePage.jsx';
 import ProfilePage from '../pages/profile/ProfilePage.jsx';
 import RegisterPage from '../pages/register/RegisterPage.jsx';
+import RequestPage from '../pages/requests/RequestPage.jsx';
+import RequestsPage from '../pages/requests/RequestsPage.jsx';
 import ResetPasswordPage from '../pages/reset-password/ResetPasswordPage.jsx';
 import ResetSuccessPage from '../pages/reset-success/ResetSuccessPage.jsx';
 import ServiceDetailPage from '../pages/services/ServiceDetailPage.jsx';
@@ -92,10 +95,14 @@ export default function AppRoutes() {
         <Route path={ROUTES.contact} element={<ContactPage />} />
         <Route path={ROUTES.messages} element={<SignedInOnly><MessagesPage /></SignedInOnly>} />
         <Route path={`${ROUTES.messages}/:id`} element={<SignedInOnly><MessagePage /></SignedInOnly>} />
+        {/* "طلباتي": the customer's requests, from the questionnaires, document reviews and the contact form. */}
+        <Route path={ROUTES.requests} element={<SignedInOnly><RequestsPage /></SignedInOnly>} />
+        <Route path={`${ROUTES.requests}/:id`} element={<SignedInOnly><RequestPage /></SignedInOnly>} />
         {/* Admin Dashboard: admins only (the backend checks the role on every admin API call too). */}
         <Route path={ROUTES.admin} element={<AdminOnly><AdminOverviewPage /></AdminOnly>} />
         <Route path={ROUTES.adminServices} element={<AdminOnly><AdminServicesPage /></AdminOnly>} />
         <Route path={ROUTES.adminHealthCheck} element={<AdminOnly><AdminHealthCheckPage /></AdminOnly>} />
+        <Route path={ROUTES.adminQuestionnaires} element={<AdminOnly><AdminQuestionnairesPage /></AdminOnly>} />
         <Route path={ROUTES.adminUsers} element={<AdminOnly><AdminUsersPage /></AdminOnly>} />
         <Route path={ROUTES.adminDocuments} element={<AdminOnly><AdminDocumentsPage /></AdminOnly>} />
         <Route path={ROUTES.adminReviewRequests} element={<AdminOnly><AdminReviewRequestsPage /></AdminOnly>} />

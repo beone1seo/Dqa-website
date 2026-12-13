@@ -36,6 +36,8 @@ export const ROUTES = Object.freeze({
   admin: '/admin',
   adminServices: '/admin/services',
   adminHealthCheck: '/admin/health-check',
+  /** Questions and answers of the services (?service=<id> opens one service's questions). */
+  adminQuestionnaires: '/admin/questionnaires',
   adminUsers: '/admin/users',
   /** Customers and their uploaded documents (read-only). */
   adminDocuments: '/admin/documents',
@@ -49,6 +51,8 @@ export const ROUTES = Object.freeze({
   contact: '/contact',
   /** The customer's own conversations with DQA; one is /messages/<id>. */
   messages: '/messages',
+  /** "طلباتي": every request of the customer; one is /requests/<id> (?focus=documents opens its documents). */
+  requests: '/requests',
   /** Contact form messages (inbox); one conversation is /admin/messages/<id>. */
   adminMessages: '/admin/messages',
   /** Contact details and social links. */
@@ -69,6 +73,8 @@ export function contactPath({ serviceId, topic } = {}) {
   return topic ? `${ROUTES.contact}?topic=${encodeURIComponent(topic)}` : ROUTES.contact;
 }
 
+/** @param {string} id @param {'documents'} [focus] */
+export const requestPath = (id, focus) => `${ROUTES.requests}/${encodeURIComponent(id)}${focus ? `?focus=${focus}` : ''}`;
 export const messagePath = (id) => `${ROUTES.messages}/${encodeURIComponent(id)}`;
 export const adminMessagePath = (id) => `${ROUTES.adminMessages}/${encodeURIComponent(id)}`;
 /** The documents of the customer who uploaded this document. */

@@ -345,3 +345,18 @@
   .ntf-icon-btn { width: 40px; height: 40px; }
   .ntf-link { min-height: 40px; }
 }
+
+/* A notification that arrives while the website is open: 5 seconds, above every page. */
+.ntf-item__link { flex: none; margin-top: 10px; color: #ac3400; }
+.ntf-toasts { position: fixed; z-index: 120; top: 16px; inset-inline: 16px; display: flex; justify-content: center; pointer-events: none; }
+.ntf-toast {
+  pointer-events: auto; width: min(100%, 420px); display: flex; align-items: flex-start; gap: 4px; padding: 6px; border: 1px solid #f28c28;
+  border-radius: 16px; background: #fff; box-shadow: 0 12px 30px rgb(6 27 56 / 0.25); animation: ntf-toast-in 180ms ease-out;
+}
+.ntf-toast__main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ntf-toast__main:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(240 90 34 / 0.35); }
+.ntf-toast .ntf-item__icon { background: #ffede8; }
+.ntf-toast__body { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@keyframes ntf-toast-in { from { opacity: 0; transform: translateY(-12px); } }
+@media (min-width: 640px) { .ntf-toasts { top: 24px; inset-inline: 24px auto; } .ntf-toast { width: 400px; } }
+@media (prefers-reduced-motion: reduce) { .ntf-toast { animation: none; } }

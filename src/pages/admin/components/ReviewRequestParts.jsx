@@ -3,6 +3,8 @@ import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import { Icon } from '../../../design-system/Icon.jsx';
 import { EVENT_ICONS, FILE_KINDS, MESSAGE_KINDS, ROLE_LABELS, chooseFile, describeEvent, formatBytes, money, n, offerTone, statusLabel } from '../reviewRequestLabels.js';
+import { MessageExtras, ReplyExtrasFields } from './ReplyExtras.jsx';
+import { useReplyExtras } from './useReplyExtras.js';
 import { Button, Chip, Dialog, EmptyState, IconButton, SelectInput, Switch, TextInput, formatDate } from './AdminUi.jsx';
 
 /**
@@ -45,9 +47,10 @@ const STATUS_HELP = {
 };
 
 /** Confirms one allowed status change; info_required needs a customer-visible message (≥5 chars). */
-export function StatusDialog({ transition, currentStatus, onClose, onSubmit }) {
+export function StatusDialog({ transition, currentStatus, requests, onClose, onSubmit }) {
   const required = transition?.value === 'info_required';
-  const withMessage = required || transition?.value === 'reviewed';
+  // What is missing is usually a document: the customer is sent to the request's uploads unless the admin picks something else.
+  const extras = useReplyExtras(required ? 'documents-upload' : '');
   const [formError, setFormError] = useState(null);
   const {
     register,
@@ -59,8 +62,11 @@ export function StatusDialog({ transition, currentStatus, onClose, onSubmit }) {
   const submit = handleSubmit(async ({ message }) => {
     setFormError(null);
     const text = message.trim();
-    const result = await onSubmit({ status: transition.value, ...(withMessage && text && { message: text }) });
+    if (!extras.check()) return undefined;
+    if (!text && !extras.hasAppointment && extras.target.screen) return setError('message', { type: 'required', message: 'اكتب للعميل رسالة مع الوجهة المختارة' });
+    const result = await onSubmit({ status: transition.value, ...(text && { message: text }), ...extras.body() });
     if (result.ok) return onClose();
+    if (extras.applyErrors(result.error?.fieldErrors ?? {})) return undefined;
     const rest = applyFieldErrors(result.error, setError, ['message']);
     setFormError(rest[0] ?? result.error?.message ?? 'تعذر تغيير الحالة');
   });
@@ -84,11 +90,11 @@ export function StatusDialog({ transition, currentStatus, onClose, onSubmit }) {
       }>
       <form id="adm-rr-status-form" className="adm-form" onSubmit={submit} noValidate>
         {transition ? <p className="adm-muted">{STATUS_HELP[transition.value] ?? 'هل تريد تأكيد تغيير حالة الطلب؟'}</p> : null}
-        {withMessage ? (
+        {transition ? (
           <TextInput
             multiline
             rows={5}
-            label={required ? 'المطلوب من العميل' : 'ملخص المراجعة (اختياري)'}
+            label={required ? 'المطلوب من العميل' : transition.value === 'reviewed' ? 'ملخص المراجعة (اختياري)' : 'رسالة للعميل (اختياري)'}
             required={required}
             maxLength={MESSAGE_MAX}
             error={errors.message?.message}
@@ -103,6 +109,7 @@ export function StatusDialog({ transition, currentStatus, onClose, onSubmit }) {
             })}
           />
         ) : null}
+        {transition ? <ReplyExtrasFields extras={extras} requests={requests} fallback='هذا الطلب' /> : null}
         <FormAlert>{formError}</FormAlert>
       </form>
     </Dialog>
@@ -111,8 +118,9 @@ export function StatusDialog({ transition, currentStatus, onClose, onSubmit }) {
 
 // ---------------------------------------------------------------- messages, notes
 
-/** Short text form (conversation message or internal note). */
-export function MessageForm({ label, placeholder, submitLabel, icon = 'send', hint, onSubmit }) {
+/** Short text form: an internal note, or (with `requests`) a customer message and what it can carry. */
+export function MessageForm({ label, placeholder, submitLabel, icon = 'send', hint, requests, onSubmit }) {
+  const extras = useReplyExtras();
   const [formError, setFormError] = useState(null);
   const {
     register,
@@ -124,8 +132,13 @@ export function MessageForm({ label, placeholder, submitLabel, icon = 'send', hi
 
   const submit = handleSubmit(async ({ body }) => {
     setFormError(null);
-    const result = await onSubmit(body.trim());
-    if (result.ok) return reset();
+    if (!extras.check()) return undefined;
+    const result = await onSubmit(requests ? { body: body.trim(), ...extras.body() } : body.trim());
+    if (result.ok) {
+      extras.reset();
+      return reset();
+    }
+    if (extras.applyErrors(result.error?.fieldErrors ?? {})) return undefined;
     const rest = applyFieldErrors(result.error, setError, ['body']);
     setFormError(rest[0] ?? result.error?.message ?? 'تعذر الإرسال');
   });
@@ -143,12 +156,14 @@ export function MessageForm({ label, placeholder, submitLabel, icon = 'send', hi
         {...register('body', {
           validate: (value) => {
             const text = value.trim();
+            if (!text && extras.hasAppointment) return true;
             if (text.length < 2) return 'اكتب نصاً من حرفين على الأقل';
             if (text.length > MESSAGE_MAX) return `النص يجب ألا يزيد عن ${MESSAGE_MAX} حرف`;
             return true;
           },
         })}
       />
+      {requests ? <ReplyExtrasFields extras={extras} requests={requests} fallback='هذا الطلب' /> : null}
       <FormAlert>{formError}</FormAlert>
       <div className="adm-row adm-rr-form-actions">
         <Button type="submit" icon={icon} busy={isSubmitting}>
@@ -180,6 +195,7 @@ export function MessageList({ messages, documents, internal = false, emptyTitle,
               </time>
             </div>
             <p className="adm-rr-msg__body">{message.body}</p>
+            <MessageExtras message={message} />
             {message.documentIds?.length ? (
               <div className="adm-row adm-row--wrap">
                 {message.documentIds.map((id) => (

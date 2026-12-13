@@ -10,7 +10,7 @@ export const contactStatusTone = (value) => CONTACT_STATUSES.find((status) => st
 
 /**
  * Where a reply can send the customer. `service`: 'required' / 'optional' service choice;
- * `request`: one of the customer's review requests; `appOnly`: the screen exists in the app only.
+ * `request`: one of the customer's requests; `appOnly`: the screen exists in the app only.
  */
 export const REPLY_DESTINATIONS = [
   { value: 'documents-upload', label: 'صفحة رفع المستندات' },
@@ -19,5 +19,5 @@ export const REPLY_DESTINATIONS = [
   { value: 'complete-profile', label: 'نموذج استكمال بيانات المنشأة' },
   { value: 'health-check', label: 'نموذج الفحص السريع' },
   { value: 'review-form', label: 'نموذج طلب مراجعة المستندات (التطبيق)', service: 'optional', appOnly: true },
-  { value: 'review-request', label: 'طلب مراجعة محدد للعميل (التطبيق)', request: true, appOnly: true },
+  { value: 'review-request', label: 'طلب محدد للعميل', request: true },
 ];

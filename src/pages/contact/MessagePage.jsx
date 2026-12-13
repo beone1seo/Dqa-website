@@ -1,49 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import { contactApi } from '../../api/contact/index.js';
-import { fullTime, relativeTime } from '../../components/notifications/notificationFormat.js';
 import { FormAlert } from '../../components/shared/AuthBits.jsx';
 import { SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { TextArea } from '../../components/ui/index.js';
+import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
-import { destinationPath } from '../../routes/notificationDestinations.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CONTACT_MESSAGE_MAX, replySchema } from '../../utils/contact-schemas.js';
 import { AccountTabs, ActionLink } from '../documents/DocumentsBits.jsx';
-
-/** One message; a team reply can carry a button to the place the team chose. */
-function Message({ message }) {
-  const team = message.author === 'team';
-  const { destination } = message;
-  return (
-    <li className={`msg-bubble${team ? ' is-team' : ''}`}>
-      <div className="msg-bubble__head">
-        <Icon name={team ? 'support_agent' : 'person'} size={18} />
-        <strong>{team ? 'فريق دقة' : 'أنت'}</strong>
-        <time dateTime={message.createdAt} title={fullTime(message.createdAt)}>
-          {relativeTime(message.createdAt)}
-        </time>
-      </div>
-      <p className="msg-bubble__body">{message.body}</p>
-      {destination && destination.appOnly ? (
-        <p className="msg-bubble__note">
-          <Icon name="info" size={18} />
-          {destination.label}: متاح من تطبيق دقة على الموبايل.
-        </p>
-      ) : null}
-      {destination && !destination.appOnly ? (
-        <Link to={destinationPath(destination)} className="mydocs-btn mydocs-btn--primary msg-bubble__action">
-          <span>{destination.label}</span>
-          <Icon name="arrow_back" size={18} />
-        </Link>
-      ) : null}
-    </li>
-  );
-}
+import { ThreadMessage } from '../requests/RequestBits.jsx';
 
 function ReplyForm({ id, onSent }) {
   const { form, field, submit, submitting, formError } = useAuthForm({
@@ -70,6 +40,7 @@ function ReplyForm({ id, onSent }) {
 
 function Conversation({ id }) {
   const [state, setState] = useState({ status: 'loading', message: null, error: null });
+  const latest = useInbox().items[0]?.id;
 
   const load = useCallback(
     () =>
@@ -81,7 +52,7 @@ function Conversation({ id }) {
     [id],
   );
 
-  // First load, then again whenever the tab comes back (a reply may have arrived).
+  // First load, then again when a notification arrives or the tab comes back (a reply may have arrived).
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0);
     const onVisible = () => document.visibilityState === 'visible' && void load();
@@ -90,7 +61,7 @@ function Conversation({ id }) {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [load]);
+  }, [load, latest]);
 
   const { status, message, error } = state;
   if (status === 'loading') {
@@ -133,7 +104,7 @@ function Conversation({ id }) {
         </div>
         <ol className="msg-thread__list" aria-live="polite">
           {message.messages.map((entry) => (
-            <Message key={entry.id} message={entry} />
+            <ThreadMessage key={entry.id} message={entry} />
           ))}
         </ol>
       </section>
@@ -154,8 +125,8 @@ export default function MessagePage() {
       <div className="mydocs">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.messages} icon="arrow_forward" variant="outline">
-              كل الرسائل
+            <ActionLink to={ROUTES.requests} icon="arrow_forward" variant="outline">
+              كل طلباتي
             </ActionLink>
           }
         />

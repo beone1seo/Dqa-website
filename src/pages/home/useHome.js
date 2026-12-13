@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom';
 
 import { useLogoutConfirm } from '../../hooks/useLogoutConfirm.jsx';
 import { useAuth } from '../../context/auth/auth-context.js';
-import { COMING_SOON } from './homeContent.js';
 
 const NOTICE_MS = 3500;
 const WELCOME_MS = 5000;
@@ -62,7 +61,6 @@ export function useHome() {
     setNotice({ text, tone });
     timer.current = window.setTimeout(() => setNotice(null), ms);
   }, []);
-  const showComingSoon = useCallback(() => showNotice(COMING_SOON), [showNotice]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   // Right after a successful registration (email verified, signed in): welcome once.
@@ -90,7 +88,6 @@ export function useHome() {
     closeMenu,
     goToSection,
     notice,
-    showComingSoon,
     signOut,
     logoutDialog,
   };

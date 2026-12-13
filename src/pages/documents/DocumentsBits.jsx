@@ -20,6 +20,10 @@ export function AccountTabs({ end }) {
           <Icon name="folder_open" size={18} className="mydocs-tab__icon" />
           <span>مستنداتي</span>
         </NavLink>
+        <NavLink to={ROUTES.requests} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
+          <Icon name="assignment" size={18} className="mydocs-tab__icon" />
+          <span>طلباتي</span>
+        </NavLink>
         <NavLink to={ROUTES.notifications} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
           <Icon name="notifications" size={18} className="mydocs-tab__icon" />
           <span>الإشعارات</span>

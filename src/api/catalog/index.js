@@ -10,4 +10,6 @@ export const catalogApi = {
   services: () => api.get('/services'),
   /** @returns {Promise<import('../../features/catalog/types.js').HealthCheckFlow>} */
   healthCheck: () => api.get('/health-check'),
+  /** Guided questions of a service: messages, answers and where each answer leads, all resolved by the backend. */
+  questionnaire: (serviceId) => api.get(`/services/${encodeURIComponent(serviceId)}/questionnaire`),
 };

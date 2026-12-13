@@ -1,0 +1,88 @@
+/* "طلباتي": the customer's requests, one request with everything in it, and appointments. */
+.req-intro { display: flex; flex-direction: column; gap: 6px; }
+.req-action {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: #fff7ee; border: 1px solid #f28c28;
+  color: #ac3400; font: 700 12px/18px var(--font-arabic);
+}
+.req-line { display: flex; align-items: center; gap: 6px; font: 600 13px/20px var(--font-arabic); color: #142b4f; }
+.req-line .material-symbols-outlined { color: #f28c28; }
+
+.req-status { flex-shrink: 0; padding: 2px 10px; border-radius: 999px; font: 700 12px/18px var(--font-arabic); background: #d6e3ff; color: #142b4f; }
+.req-status--orange { background: #ffede8; color: #ac3400; }
+.req-status--green { background: #ecfdf5; color: #047857; }
+.req-status--muted { background: #eef0f4; color: #4c5a75; }
+
+.req-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 1024px) { .req-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.req-main, .req-side { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.req-card { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 88px; outline: none; }
+.req-card__title { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 18px/28px var(--font-arabic); color: #142b4f; }
+.req-card__title .material-symbols-outlined { color: #f28c28; }
+.req-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
+.req-head > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.req-head__source { margin: 0; font: 700 12px/18px var(--font-arabic); color: #ac3400; }
+.req-text { margin: 0; font: 500 14px/1.8 var(--font-arabic); color: #263238; white-space: pre-line; overflow-wrap: anywhere; }
+.mydocs-card.req-asked { background: #fff7ee; border-color: #f28c28; }
+
+/* Appointment */
+.req-appointment { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 16px; background: #142b4f; color: #fff; }
+.req-appointment__title { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 15px/24px var(--font-arabic); color: #f28c28; }
+.req-appointment dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 0; }
+.req-appointment dt { font: 500 12px/18px var(--font-arabic); color: #b4c7ec; }
+.req-appointment dd { margin: 0; font: 700 14px/22px var(--font-arabic); overflow-wrap: anywhere; }
+.req-appointment .mydocs-btn { align-self: flex-start; }
+
+/* Documents and files */
+.req-files { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.req-file { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid rgb(214 227 255 / 0.8); border-radius: 14px; background: #f9fbff; }
+.req-file__copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.req-file__copy strong { font: 700 14px/22px var(--font-arabic); color: #142b4f; overflow-wrap: anywhere; }
+.req-attach { display: flex; flex-direction: column; gap: 16px; }
+.req-attach__modes { display: flex; flex-wrap: wrap; gap: 10px; }
+.req-library { display: flex; flex-direction: column; gap: 12px; }
+.req-library > .mydocs-btn { align-self: flex-start; }
+
+/* Quotations */
+.req-offer { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #d6e3ff; border-radius: 16px; }
+.req-offer p { margin: 0; }
+.req-offer__amount { font: 700 22px/32px var(--font-arabic); color: #142b4f; }
+.req-offer__items { margin: 0; padding-inline-start: 20px; list-style: disc; font: 500 14px/1.8 var(--font-arabic); }
+.req-offer > .mydocs-link { align-self: flex-start; }
+.req-offer__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.req-offer__actions > .req-text { flex-basis: 100%; font-weight: 700; }
+
+/* Answers of the questionnaire */
+.req-answers { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.req-answers > li { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid rgb(214 227 255 / 0.8); }
+.req-answers > li:last-child { padding-bottom: 0; border-bottom: 0; }
+.req-answers p { margin: 0; }
+.req-answers__question { font: 500 13px/1.7 var(--font-arabic); color: #354766; }
+.req-answers__answer { display: flex; align-items: flex-start; gap: 6px; font: 700 14px/1.6 var(--font-arabic); color: #142b4f; }
+.req-answers__answer .material-symbols-outlined { margin-top: 2px; color: #f28c28; }
+.req-answers__more summary { width: fit-content; font: 700 13px/20px var(--font-arabic); color: #ac3400; cursor: pointer; border-radius: 4px; }
+.req-answers__more[open] summary { margin-bottom: 10px; }
+.req-answers__more summary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Timeline and contact details */
+.req-timeline { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.req-timeline li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 0 20px 18px 0; font: 600 14px/22px var(--font-arabic); color: #142b4f; }
+.req-timeline li::before { content: ''; position: absolute; top: 6px; right: 0; width: 10px; height: 10px; border-radius: 50%; background: #b4c7ec; }
+.req-timeline li:first-child::before { background: #f28c28; }
+.req-timeline li:not(:last-child)::after { content: ''; position: absolute; top: 20px; bottom: -2px; right: 4px; width: 2px; background: #d6e3ff; }
+.req-timeline li:last-child { padding-bottom: 0; }
+.req-timeline time { font: 500 12px/18px var(--font-arabic); color: #5b6b87; }
+.req-details { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.req-details > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.req-details dt { font: 500 13px/20px var(--font-arabic); color: #354766; }
+.req-details dd { margin: 0; font: 700 13px/20px var(--font-arabic); color: #142b4f; overflow-wrap: anywhere; }
+
+@media (max-width: 639px) {
+  .req-appointment .mydocs-btn, .req-attach__modes > .mydocs-btn, .req-library > .mydocs-btn { width: 100%; align-self: stretch; }
+  .req-offer__actions > .mydocs-btn { flex: 1; }
+  .req-file { flex-wrap: wrap; }
+  .req-file__copy { flex-basis: calc(100% - 60px); }
+}
+
+/* ---------------------------------------------------------------- Dashboard: appointment of a reply */
+.adm-appointment { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--adm-border); border-radius: 12px; background: #fbfcfe; }
+.adm-appointment-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 600 13px/1.6 var(--font-arabic); color: var(--adm-navy); }

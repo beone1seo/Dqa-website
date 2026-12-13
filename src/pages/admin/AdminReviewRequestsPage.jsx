@@ -2,20 +2,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { adminApi } from '../../api/admin/index.js';
+import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { adminReviewRequestPath } from '../../routes/routeConfig.js';
 import { ServicePicker } from './components/AdminPickers.jsx';
 import { Button, Chip, EmptyState, ErrorState, SelectInput, StatsSkeleton, TableSkeleton, TextInput, formatDate } from './components/AdminUi.jsx';
-import { ASSIGNED_OPTIONS, REVIEW_STATUSES, SORT_OPTIONS, displayPhone, n, statusTone, waitingFor } from './reviewRequestLabels.js';
+import { ASSIGNED_OPTIONS, REQUEST_SOURCES, REVIEW_STATUSES, SORT_OPTIONS, displayPhone, n, statusTone, waitingFor } from './reviewRequestLabels.js';
 
 const LIMITS = [10, 20, 50, 100];
 const SORTS = new Set(SORT_OPTIONS.map((o) => o.value));
 const STATUSES = new Set(REVIEW_STATUSES.map((s) => s.value));
 const ASSIGNED = new Set(['me', 'unassigned']);
+const SOURCES = new Set(REQUEST_SOURCES.map((s) => s.value));
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
-/** Filters live in the URL (?q=&status=&serviceId=&sort=&assigned=&page=&limit=) so "back" from a request keeps them. */
+/** Filters live in the URL (?q=&status=&source=&serviceId=&sort=&assigned=&page=&limit=) so "back" from a request keeps them. */
 function readFilters(params) {
   const page = Number.parseInt(params.get('page') ?? '', 10);
   const limit = Number.parseInt(params.get('limit') ?? '', 10);
@@ -23,9 +25,11 @@ function readFilters(params) {
   const serviceId = params.get('serviceId') ?? '';
   const sort = params.get('sort') ?? '';
   const assigned = params.get('assigned') ?? '';
+  const source = params.get('source') ?? '';
   return {
     q: (params.get('q') ?? '').slice(0, 100),
     status: STATUSES.has(status) ? status : '',
+    source: SOURCES.has(source) ? source : '',
     serviceId: OBJECT_ID.test(serviceId) ? serviceId : '',
     sort: SORTS.has(sort) ? sort : 'newest',
     assigned: ASSIGNED.has(assigned) ? assigned : '',
@@ -80,6 +84,8 @@ function Pagination({ data, limit, onPage, onLimit }) {
  * status, service and reviewer, sort, backend pagination. A row opens the request's page.
  */
 export default function AdminReviewRequestsPage() {
+  // A new notification (message, reply, request, documents) refreshes what is on screen.
+  const latest = useInbox().items[0]?.id;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => readFilters(params), [params]);
@@ -118,6 +124,7 @@ export default function AdminReviewRequestsPage() {
     const query = { page: filters.page, limit: filters.limit, sort: filters.sort };
     if (filters.q) query.search = filters.q;
     if (filters.status) query.status = filters.status;
+    if (filters.source) query.source = filters.source;
     if (filters.serviceId) query.serviceId = filters.serviceId;
     if (filters.assigned) query.assigned = filters.assigned;
     setState((s) => ({ ...s, status: 'loading', error: null }));
@@ -140,7 +147,7 @@ export default function AdminReviewRequestsPage() {
       window.clearTimeout(timer);
       cancel?.();
     };
-  }, [load]);
+  }, [load, latest]);
 
   // Services catalogue (real data) for the service filter; the filter is hidden if it fails.
   useEffect(() => {
@@ -156,12 +163,12 @@ export default function AdminReviewRequestsPage() {
 
   const data = state.data;
   const counters = data?.counters;
-  const filtered = Boolean(filters.q || filters.status || filters.serviceId || filters.assigned);
+  const filtered = Boolean(filters.q || filters.status || filters.source || filters.serviceId || filters.assigned);
 
   return (
     <AdminLayout
-      title="طلبات المراجعة"
-      subtitle="طلبات مراجعة المستندات المرسلة من العملاء"
+      title="طلبات العملاء"
+      subtitle="طلبات الخدمات من أسئلة الخدمات، وطلبات مراجعة المستندات"
       actions={
         <Button variant="ghost" icon="refresh" onClick={load} busy={state.status === 'loading' && Boolean(data)}>
           تحديث
@@ -201,6 +208,14 @@ export default function AdminReviewRequestsPage() {
                 </option>
               ))}
             </SelectInput>
+            <SelectInput label="نوع الطلب" value={filters.source} onChange={(event) => update({ source: event.target.value })}>
+              <option value="">كل الأنواع</option>
+              {REQUEST_SOURCES.map((source) => (
+                <option key={source.value} value={source.value}>
+                  {source.label}
+                </option>
+              ))}
+            </SelectInput>
             {services && services.length ? (
               <ServicePicker label="الخدمة" services={services} value={filters.serviceId || null} onChange={(value) => update({ serviceId: value ?? '' })} allowNone noneLabel="كل الخدمات" />
             ) : null}
@@ -226,7 +241,7 @@ export default function AdminReviewRequestsPage() {
                 icon="filter_alt_off"
                 onClick={() => {
                   setSearch('');
-                  update({ q: '', status: '', serviceId: '', assigned: '' });
+                  update({ q: '', status: '', source: '', serviceId: '', assigned: '' });
                 }}>
                 مسح الفلاتر
               </Button>
@@ -243,8 +258,8 @@ export default function AdminReviewRequestsPage() {
           data.items.length === 0 ? (
             <EmptyState
               icon="rate_review"
-              title={filtered ? 'لا توجد طلبات مطابقة' : 'لا توجد طلبات مراجعة بعد'}
-              text={filtered ? 'غيّر نص البحث أو الفلاتر.' : 'ستظهر هنا طلبات المراجعة التي يرسلها العملاء من التطبيق.'}
+              title={filtered ? 'لا توجد طلبات مطابقة' : 'لا توجد طلبات بعد'}
+              text={filtered ? 'غيّر نص البحث أو الفلاتر.' : 'ستظهر هنا الطلبات التي يرسلها العملاء من الموقع والتطبيق.'}
             />
           ) : (
             <div className={`adm-card adm-card--flush${state.status === 'loading' ? ' is-loading' : ''}`}>
@@ -283,7 +298,12 @@ export default function AdminReviewRequestsPage() {
                         <td data-label="الموبايل" dir="ltr" className="adm-table__ltr">
                           {displayPhone(item.customer?.phone) || '—'}
                         </td>
-                        <td data-label="الخدمة">{item.service?.title ?? <span className="adm-muted">مراجعة عامة</span>}</td>
+                        <td data-label="الخدمة">
+                          <div>
+                            {item.service?.title ?? <span className="adm-muted">مراجعة عامة</span>}
+                            <div className="adm-muted">{item.sourceLabel}</div>
+                          </div>
+                        </td>
                         <td data-label="الحالة">
                           <Chip tone={statusTone(item.status)}>{item.statusLabel}</Chip>
                         </td>

@@ -8,6 +8,7 @@ import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { contactPath, ROUTES } from '../../routes/routeConfig.js';
 import { useOldAddressRedirect } from '../../routes/useOldAddressRedirect.js';
 import { CatalogError, ServiceNotFound, ServiceVisual, usesImage } from './ServiceBits.jsx';
+import { ServiceQuestionnaire } from './questionnaire/ServiceQuestionnaire.jsx';
 import { ServiceSeo } from './ServiceSeo.jsx';
 
 /** "3 خدمات فرعية" with the Arabic number agreement. */
@@ -23,7 +24,8 @@ export function subServicesCount(count) {
  * Layout from the references dqa_web_sub_services_mobile.html (below 768px) and
  * dqa_web_sub_services_desktop.html (768px and up): breadcrumb + back link, navy service banner,
  * sub-service cards, quick health check strip. Every service text, icon / image and the hierarchy
- * come from GET /api/services; a node without sub-services shows its details and booking action.
+ * come from GET /api/services; a service with active
+ * questions ("أسئلة الخدمات") runs them here, and one without shows its details and booking action.
  */
 export default function ServiceDetailPage() {
   const params = useParams();
@@ -200,13 +202,23 @@ function ServiceDetail({ chain, path }) {
             </div>
           </div>
         </section>
-      ) : (
+      ) : null}
+
+      {node.hasQuestionnaire ? (
+        <section className="sd-subs sd-questions" aria-label="أسئلة الخدمة">
+          <div className="sd-container">
+            <ServiceQuestionnaire key={node.id} serviceId={node.id} />
+          </div>
+        </section>
+      ) : null}
+
+      {!hasChildren && !node.hasQuestionnaire ? (
         <section className="sd-subs" aria-label="تفاصيل الخدمة">
           <div className="sd-container sd-leaf">
             {node.description && node.description !== heroText ? <p className="sd-leaf__text">{node.description}</p> : null}
             <div className="svc-note">
               <Icon name="info" size={20} />
-              <p>الأسئلة الخاصة بهذه الخدمة لتحديد وضع شركتك بدقة قيد التجهيز وستتوفر قريباً. يمكنك التواصل مع مكتب دقة الآن.</p>
+              <p>تواصل مع مكتب دقة وسيساعدك أحد مستشارينا في تحديد المطلوب لهذه الخدمة.</p>
             </div>
             <Link to={contactPath({ serviceId: node.id })} className="svc-cta sd-leaf__cta">
               <Icon name="headset_mic" size={20} />
@@ -214,7 +226,7 @@ function ServiceDetail({ chain, path }) {
             </Link>
           </div>
         </section>
-      )}
+      ) : null}
 
       {/* Quick health check help strip. */}
       <section className="sd-help-wrap">

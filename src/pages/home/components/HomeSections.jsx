@@ -6,6 +6,7 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/share
 import { Icon } from '../../../design-system/Icon.jsx';
 import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
+import { usePageHref } from '../../../features/content-pages/content-pages-store.js';
 import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
 import { ServiceVisual, usesImage } from '../../services/ServiceBits.jsx';
 import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
@@ -14,7 +15,7 @@ import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
 /**
  * Home page sections (references dqa_web_home_page.html / dqa_web_home_mobile.html). Each section
  * is a <section> with an id the header navigation scrolls to (tabIndex -1 so focus follows).
- * `onPending` is called by actions whose pages do not exist yet. Services and the quick check are
+ * Services and the quick check are
  * live: their content comes from the backend (Admin Dashboard).
  */
 
@@ -222,7 +223,8 @@ export function StepsSection() {
   );
 }
 
-export function AboutSection({ onPending }) {
+export function AboutSection() {
+  const pageHref = usePageHref();
   return (
     <section id={SECTION_IDS.about} tabIndex={-1} className="home-section" aria-labelledby="home-about-title">
       <div className="home-container">
@@ -231,10 +233,10 @@ export function AboutSection({ onPending }) {
             <span className="home-card__eyebrow">{ABOUT.eyebrow}</span>
             <h2 id="home-about-title" className="home-heading__title">{ABOUT.title}</h2>
             <p className="home-about__text">{ABOUT.text}</p>
-            <button type="button" className="home-btn home-btn--navy" onClick={onPending}>
+            <Link to={pageHref('about')} className="home-btn home-btn--navy">
               {ABOUT.action}
               <ArrowIcon size={18} />
-            </button>
+            </Link>
           </div>
           <ul className="home-about__points">
             {ABOUT.points.map((point) => (

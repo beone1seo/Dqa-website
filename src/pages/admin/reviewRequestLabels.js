@@ -15,6 +15,12 @@ export const REVIEW_STATUSES = [
   { value: 'completed', label: 'تم الانتهاء', tone: 'success' },
 ];
 
+/** How the customer created the request. */
+export const REQUEST_SOURCES = [
+  { value: 'questionnaire', label: 'طلب خدمة (أسئلة الخدمة)' },
+  { value: 'documents', label: 'مراجعة مستندات' },
+];
+
 const STATUS_BY_VALUE = new Map(REVIEW_STATUSES.map((status) => [status.value, status]));
 export const statusLabel = (value) => STATUS_BY_VALUE.get(value)?.label ?? value ?? '—';
 export const statusTone = (value) => STATUS_BY_VALUE.get(value)?.tone ?? 'neutral';
@@ -149,35 +155,6 @@ export function waitingFor(iso, now = Date.now()) {
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${n(hours)} ساعة`;
   return `${n(Math.round(hours / 24))} يوم`;
-}
-
-/** File name for saving: the given name with the real extension. */
-export const fileNameOf = (item) => `${String(item.name ?? '').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'file'}.${item.extension}`;
-
-/**
- * Opens a file Blob: in the tab opened synchronously by the click (preview) or as a download.
- * `fetchBlob` is the authenticated API call; no public or reusable file URL exists.
- */
-export async function openBlob(fetchBlob, item, disposition) {
-  const preview = disposition === 'inline' ? window.open('', '_blank') : null;
-  try {
-    const blob = await fetchBlob();
-    const url = URL.createObjectURL(new Blob([blob], { type: item.mimeType }));
-    if (preview) {
-      preview.location.href = url;
-    } else {
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileNameOf(item);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    }
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  } catch (error) {
-    preview?.close();
-    throw error;
-  }
 }
 
 /**

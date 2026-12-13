@@ -43,7 +43,7 @@ export default function HomePage() {
         <HealthCheckSection />
         <WhySection goToSection={home.goToSection} />
         <StepsSection />
-        <AboutSection onPending={home.showComingSoon} />
+        <AboutSection />
         <PricingSection />
         <ContactSection />
         <PageSeoContent className="seo-content--home" />

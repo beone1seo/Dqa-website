@@ -16,6 +16,8 @@ const EMPTY = {
   loadingMore: false,
   /** Account-wide push preference from the backend (null until known / signed out). */
   pushEnabled: null,
+  /** Notification that just arrived over the stream (shown as a toast). */
+  arrived: null,
 };
 
 const messageOf = (error, fallback) => (isApiClientError(error) && error.kind === 'http' ? error.message : fallback);
@@ -84,6 +86,7 @@ export function InboxProvider({ children }) {
         case 'created':
           patch((current) => ({
             unreadCount: data.unreadCount,
+            arrived: data.notification,
             items: current.items.some((item) => item.id === data.notification.id) ? current.items : [data.notification, ...current.items],
           }));
           break;
@@ -218,6 +221,8 @@ export function InboxProvider({ children }) {
     [withPending, patch],
   );
 
+  const dismissArrived = useCallback(() => patch({ arrived: null }), [patch]);
+
   /** Account-wide push preference (also changes it for the mobile app). */
   const setPushPreference = useCallback(
     async (pushEnabled) => {
@@ -241,9 +246,10 @@ export function InboxProvider({ children }) {
       markAllRead,
       remove,
       removeAll,
+      dismissArrived,
       setPushPreference,
     }),
-    [signedIn, state, pending, actionError, loadFirstPage, loadMore, markRead, markAllRead, remove, removeAll, setPushPreference],
+    [signedIn, state, pending, actionError, loadFirstPage, loadMore, markRead, markAllRead, remove, removeAll, dismissArrived, setPushPreference],
   );
 
   return <InboxContext value={value}>{children}</InboxContext>;

@@ -23,6 +23,9 @@ import './styles/pricing.css';
 import './styles/profile.css';
 import './styles/not-found.css';
 import './styles/contact.css';
+import './styles/questionnaire.css';
+import './styles/requests.css';
+import { NotificationToasts } from './components/notifications/NotificationToasts.jsx';
 import { AuthProvider } from './context/auth/AuthProvider.jsx';
 import { InboxProvider } from './context/inbox/InboxProvider.jsx';
 import { NotificationsProvider } from './context/notifications/NotificationsProvider.jsx';
@@ -35,6 +38,7 @@ createRoot(document.getElementById('root')).render(
         <InboxProvider>
           <NotificationsProvider>
             <AppRoutes />
+            <NotificationToasts />
           </NotificationsProvider>
         </InboxProvider>
       </AuthProvider>

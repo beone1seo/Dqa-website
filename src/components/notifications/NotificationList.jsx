@@ -159,6 +159,11 @@ export function NotificationList({ focusId = null, onNavigate, headingId, compac
                     </time>
                   </span>
                 </button>
+                {notification.link ? (
+                  <a className="ntf-icon-btn ntf-item__link" href={notification.link.url} target="_blank" rel="noopener noreferrer" aria-label={notification.link.label} title={notification.link.label}>
+                    <Icon name="map" size={18} />
+                  </a>
+                ) : null}
                 <span className="ntf-item__actions">
                   {!notification.read && (
                     <button type="button" className="ntf-icon-btn" onClick={() => void inbox.markRead(notification.id)} disabled={busy} aria-label={`تحديد "${notification.title}" كمقروء`} title="تحديد كمقروء">
