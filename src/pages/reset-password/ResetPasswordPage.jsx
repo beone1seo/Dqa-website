@@ -10,7 +10,7 @@ import { useResetPassword } from './useResetPassword.js';
 
 /** New password. Unreachable without a verified recovery code. */
 export default function ResetPasswordPage() {
-  const { recovery, field, submit, submitting, formError, newPassword, expired, requestNewCode } = useResetPassword();
+  const { signedIn, recovery, field, submit, submitting, formError, newPassword, expired, requestNewCode } = useResetPassword();
 
   if (recovery?.completed) return <Navigate to={ROUTES.resetSuccess} replace />;
   if (!recovery?.resetToken && !expired) return <Navigate to={ROUTES.forgotPassword} replace />;
@@ -20,7 +20,11 @@ export default function ResetPasswordPage() {
       hero="security"
       title="إنشاء كلمة مرور جديدة"
       subtitle="اختر كلمة مرور قوية لحماية حسابك."
-      backTo={{ to: ROUTES.login, label: 'العودة لتسجيل الدخول', replace: true }}>
+      backTo={
+        signedIn
+          ? { to: ROUTES.changePassword, label: 'العودة لتغيير كلمة المرور', replace: true }
+          : { to: ROUTES.login, label: 'العودة لتسجيل الدخول', replace: true }
+      }>
       <form className="auth-form" onSubmit={submit} noValidate>
         <PasswordInput label="كلمة المرور الجديدة" icon="key" placeholder="••••••••" autoComplete="new-password" {...field('newPassword')} disabled={submitting || expired}>
           {newPassword && <PasswordStrengthMeter password={newPassword} />}

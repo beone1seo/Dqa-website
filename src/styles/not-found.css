@@ -1,0 +1,60 @@
+/* Not found page (pages/not-found): exact values of the design dqa_web_404_desktop (1).html. */
+
+/* White page; the content is centred in the area between the site header and footer. */
+.site-main:has(> .nf) { display: flex; flex-direction: column; background: var(--color-white); }
+.nf {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding-block: 64px;
+  font: 400 16px/24px var(--font-arabic);
+  color: #263238;
+}
+.nf *, .nf *::before, .nf *::after { box-sizing: border-box; }
+.nf .material-symbols-outlined.icon-directional { transform: none; }
+
+.nf__grid {
+  width: 100%;
+  max-width: 1152px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.nf__accent { display: inline-block; width: 48px; height: 4px; margin-bottom: 20px; border-radius: 999px; background: var(--color-orange-400); }
+.nf__title { margin: 0 0 20px; font: 700 36px/45px var(--font-arabic); color: var(--color-navy-700); }
+.nf__text { max-width: 576px; margin: 0 0 32px; font: 400 16px/26px var(--font-arabic); color: #475569; text-wrap: balance; }
+
+.nf__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 40px; }
+.nf__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 28px; border-radius: 8px; font: 700 16px/24px var(--font-arabic); text-decoration: none; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+.nf__btn--primary { background: var(--color-navy-700); color: var(--color-white); box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+.nf__btn--primary .material-symbols-outlined { color: var(--color-orange-400); }
+.nf__btn--primary:hover { background: #0d1e38; }
+.nf__btn--soft { border: 1px solid #e2e8f0; background: var(--color-gray-50); color: var(--color-navy-700); font-weight: 600; }
+.nf__btn--soft:hover { background: rgb(226 232 240 / 0.7); }
+
+.nf__links { padding-top: 24px; border-top: 1px solid #e2e8f0; }
+.nf__links-title { display: block; margin-bottom: 12px; font: 700 12px/16px var(--font-arabic); color: #64748b; }
+.nf__links-list { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+.nf__links-list a { position: relative; display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; font: 600 14px/20px var(--font-arabic); color: var(--color-navy-700); text-decoration: none; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+/* Comfortable touch area around the 20px links, without changing their spacing. */
+.nf__links-list a::after { content: ''; position: absolute; inset: -12px -8px; }
+.nf__links-list a:hover { color: #b85400; }
+.nf__btn:focus-visible, .nf__links-list a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.nf__visual { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; border: 1px solid rgb(226 232 240 / 0.8); border-radius: 16px; background: var(--color-gray-50); }
+/* Full size down to 360px screens as in the design (its empty margins run under the card's padding); scaled below. */
+.nf-art { display: block; flex-shrink: 0; width: 340px; max-width: calc(100% + 110px); height: auto; font-family: var(--font-latin); }
+
+@media (min-width: 1024px) {
+  .nf { padding-block: 96px; }
+  .nf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 32px; }
+  .nf__title { font-size: 48px; line-height: 48px; }
+  .nf__text { font-size: 18px; line-height: 28px; }
+  .nf__visual { padding: 56px; }
+}

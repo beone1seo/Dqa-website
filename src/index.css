@@ -23,8 +23,64 @@ body {
   background: var(--color-background);
 }
 
-/* Optional SEO text of a page (Dashboard "إدارة SEO" > محتوى SEO), shown at the end of the page. */
-.seo-content { padding: 40px 16px 48px; background: var(--color-white, #fff); border-top: 1px solid #e3e9f3; }
-.seo-content__inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-.seo-content__title { margin: 0; font: 700 clamp(18px, 2.4vw, 22px)/1.5 var(--font-arabic); color: var(--color-navy-700, #142b4f); }
-.seo-content__text { margin: 0; font: 400 15px/1.9 var(--font-arabic); color: var(--color-slate-600, #4b5b72); white-space: pre-line; }
+/* Optional SEO text of a page (Dashboard "إدارة SEO" > محتوى SEO), shown at the end of the page
+   (features/seo/SeoContentSection.jsx). The whole text is always in the HTML. */
+.seo-content { padding: 56px 32px; background: var(--color-gray-50); }
+.seo-content__inner {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  overflow: hidden;
+  border: 1px solid rgb(214 227 255 / 0.8);
+  border-radius: 20px;
+  background: var(--color-white);
+  box-shadow: 0 12px 32px rgb(8 26 51 / 0.06);
+}
+/* Orange edge on the reading side */
+.seo-content__inner::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: linear-gradient(180deg, var(--color-orange-400), var(--color-orange-500)); }
+.seo-content__title { margin: 0; font: 700 clamp(20px, 2.4vw, 26px)/1.5 var(--font-arabic); color: var(--color-navy-700); text-wrap: balance; }
+.seo-content__body { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
+.seo-content__text { margin: 0; font: 400 16px/1.95 var(--font-arabic); color: var(--color-slate-600); white-space: pre-line; overflow-wrap: anywhere; }
+.seo-content__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 20px;
+  border: 1px solid var(--color-blue-100);
+  border-radius: 12px;
+  background: var(--color-gray-50);
+  font: 700 14px/22px var(--font-arabic);
+  color: var(--color-navy-700);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.seo-content__toggle .material-symbols-outlined { color: var(--color-orange-500); transition: transform 200ms ease-out; }
+.seo-content__toggle:hover { border-color: var(--color-orange-400); background: var(--color-white); }
+.seo-content__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.seo-content.is-open .seo-content__toggle .material-symbols-outlined { transform: rotate(180deg); }
+
+/* Collapsed: the first 200 characters, 150 on mobile. */
+.seo-content__dots--mobile,
+.seo-content.is-open .seo-content__dots,
+.seo-content:not(.is-open) .seo-content__rest { display: none; }
+@media (min-width: 768px) {
+  .seo-content__toggle--mobile { display: none; }
+}
+@media (max-width: 767px) {
+  .seo-content { padding: 32px 16px; }
+  .seo-content__inner { padding: 24px 22px; border-radius: 16px; }
+  .seo-content__text { font-size: 15px; }
+  .seo-content:not(.is-open) .seo-content__mid { display: none; }
+  .seo-content:not(.is-open) .seo-content__dots--mobile { display: inline; }
+}
+
+/* Above the visible limit: in the HTML (crawlers, screen readers), not on screen. */
+.seo-content-offscreen { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; }

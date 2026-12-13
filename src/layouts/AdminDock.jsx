@@ -12,7 +12,7 @@ const isOutsidePublicSite = (pathname) => pathname === ROUTES.admin || pathname.
 /**
  * Dashboard navigation for a signed-in admin browsing the public website. The website stays the
  * main page; the Dashboard sidebar (every Dashboard page, "اتجه للموقع", sign out) is:
- *  - 1024px and up: a persistent panel on the right, the page shifted to make room for it;
+ *  - 1440px and up: a persistent panel on the right, the page shifted to make room for it;
  *  - below: a floating "لوحة التحكم" button that opens the same sidebar as a side drawer.
  * The Dashboard pages render their own sidebar (AdminLayout), so the dock steps aside there.
  * Routes and guards are unchanged: every Dashboard page is still AdminOnly.

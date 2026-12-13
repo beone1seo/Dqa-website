@@ -48,25 +48,6 @@ export function ServiceHero({ badge, badgeIcon, title, subtitle, text, imageUrl 
   );
 }
 
-/** One sub-service: icon or image, title, subtitle, description, forward arrow (reference 17). `compact` = title-only row (reference 13). */
-export function SubServiceCard({ node, to, compact = false }) {
-  const title = compact ? node.listTitle || node.title : node.title;
-  return (
-    <Link to={to} className={`svc-sub${compact ? ' svc-sub--compact' : ''}`}>
-      <span className={`svc-sub__icon${usesImage(node) ? ' svc-sub__icon--image' : ''}`} aria-hidden="true">
-        <ServiceVisual node={node} size={compact ? 18 : 22} />
-      </span>
-      <span className="svc-sub__copy">
-        <span className="svc-sub__title">{title}</span>
-        {!compact && node.subtitle ? <span className="svc-sub__subtitle">{node.subtitle}</span> : null}
-        {!compact && node.description ? <span className="svc-sub__text">{node.description}</span> : null}
-      </span>
-      {!compact && node.children?.length ? <span className="svc-sub__count">{node.children.length} خدمات</span> : null}
-      <Icon name="arrow_back" size={18} className="svc-arrow" />
-    </Link>
-  );
-}
-
 /**
  * First load of the catalogue (cached data is shown while it refreshes): placeholders shaped like
  * the "جميع الخدمات" accordion cards (icon, category, title, text, + toggle), in the same list.

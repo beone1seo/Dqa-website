@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
+import { useLogoutConfirm } from '../../hooks/useLogoutConfirm.jsx';
 import { useAuth } from '../../context/auth/auth-context.js';
-import { ROUTES } from '../../routes/routeConfig.js';
 import { COMING_SOON } from './homeContent.js';
 
 const NOTICE_MS = 3500;
@@ -14,8 +14,8 @@ export const WELCOME_TOAST = 'أهلاً بيك في DQA! تم إنشاء حسا
  * scrolling to in-page sections, and a polite notice for actions whose pages are not built yet.
  */
 export function useHome() {
-  const navigate = useNavigate();
-  const { status, user, logout, welcomePending, consumeWelcome } = useAuth();
+  const { askLogout, logoutDialog } = useLogoutConfirm();
+  const { status, user, welcomePending, consumeWelcome } = useAuth();
   const signedIn = status === 'authenticated';
   const isAdmin = signedIn && user?.role === 'admin';
   const location = useLocation();
@@ -77,8 +77,8 @@ export function useHome() {
 
   const signOut = useCallback(() => {
     setMenuOpen(false);
-    void logout().then(() => navigate(ROUTES.home, { replace: true }));
-  }, [logout, navigate]);
+    askLogout();
+  }, [askLogout]);
 
   return {
     signedIn,
@@ -92,5 +92,6 @@ export function useHome() {
     notice,
     showComingSoon,
     signOut,
+    logoutDialog,
   };
 }

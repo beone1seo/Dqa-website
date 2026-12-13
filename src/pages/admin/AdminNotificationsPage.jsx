@@ -686,7 +686,7 @@ function History({ refreshKey, onOpen }) {
         ) : (
           <div className={`adm-card adm-card--flush${state.status === 'loading' ? ' is-loading' : ''}`}>
             <div className="adm-table-wrap">
-              <table className="adm-table">
+              <table className="adm-table adm-table--cards">
                 <thead>
                   <tr>
                     <th scope="col">الإشعار</th>
@@ -713,11 +713,11 @@ function History({ refreshKey, onOpen }) {
                           <span className="adm-camp-row__body">{c.body}</span>
                         </button>
                       </td>
-                      <td>{formatDate(c.queuedAt ?? c.createdAt, true)}</td>
-                      <td>{c.sentBy?.fullName ?? c.createdBy?.fullName ?? '—'}</td>
-                      <td>{platformLabel(c.platform)}</td>
-                      <td>{c.audience.type === 'all' ? 'الجميع' : c.audience.user?.fullName ?? 'مستخدم محدد'}</td>
-                      <td>
+                      <td data-label="التاريخ">{formatDate(c.queuedAt ?? c.createdAt, true)}</td>
+                      <td data-label="بواسطة">{c.sentBy?.fullName ?? c.createdBy?.fullName ?? '—'}</td>
+                      <td data-label="المنصة">{platformLabel(c.platform)}</td>
+                      <td data-label="المستلمون">{c.audience.type === 'all' ? 'الجميع' : c.audience.user?.fullName ?? 'مستخدم محدد'}</td>
+                      <td data-label="النتيجة">
                         {c.status === 'draft' ? (
                           '—'
                         ) : (
@@ -727,7 +727,7 @@ function History({ refreshKey, onOpen }) {
                           </span>
                         )}
                       </td>
-                      <td>
+                      <td data-label="الحالة">
                         <StatusChip status={c.status} />
                       </td>
                     </tr>

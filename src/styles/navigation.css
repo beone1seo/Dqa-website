@@ -90,8 +90,16 @@
 }
 .site-header__menu:hover { background: #d6e3ff; }
 .site-header__menu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* A page action (e.g. back) takes the tagline's place next to the six links, at any width. */
+.site-header__bar:has(.site-header__actions .site-button) .site-header__tagline { display: none; }
 /* Narrower desktops: the tagline makes room for the six links. */
 @media (max-width: 1279.98px) {
+  /* Page actions (e.g. back) become icon buttons, so the links / the menu button always fit; their text stays
+     for screen readers. */
+  .site-header__actions .site-button { flex-shrink: 0; padding: 0; width: 40px; min-height: 40px; }
+  .site-header__actions .site-button > span:not(.material-symbols-outlined) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
   .site-header__tagline { display: none; }
   .site-nav { gap: 16px; }
   .account-menu__name { max-width: 96px; }
@@ -108,6 +116,7 @@
 /* Below 768px the account toggle moves into the menu (its dropdown would not fit the screen). */
 @media (max-width: 767.98px) {
   .site-header__actions .account-menu { display: none; }
+  .site-header__tagline { display: none; }
 }
 /* Phones: 64px bar; booking and login move to the drawer, the account toggle keeps its avatar. */
 @media (max-width: 639.98px) {
@@ -115,18 +124,10 @@
   .site-header__brand { gap: 8px; min-width: 0; }
   .site-header__brand .home-logo img { width: 32px; height: 32px; }
   .site-header__brand .home-logo__word { font-size: 18px; }
-  .site-header__tagline { display: none; }
   .site-header__actions { gap: 8px; min-width: 0; }
   .site-header__actions .site-header__book,
   .site-header__actions .site-header__login { display: none; }
   .site-header__actions .ntf-bell__button { width: 36px; height: 36px; }
-}
-/* Phones: page actions (e.g. back) become icon buttons; their text stays for screen readers. */
-@media (max-width: 560px) {
-  .site-header__actions .site-button { padding: 0; width: 38px; }
-  .site-header__actions .site-button > span {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-  }
 }
 
 /* ------------------------------------------- account menu (website navbars, reference م1) */
@@ -182,10 +183,18 @@
   font: 700 14px/1 var(--font-arabic);
 }
 .adm-dock__toggle:hover { background: var(--color-navy-700); }
-@media (min-width: 1024px) {
+/* The panel takes 260px the page's own breakpoints know nothing about: it only stays open where the
+   rest is still a full desktop width (the Home navbar needs 1103px). Below: the side drawer. */
+@media (min-width: 1440px) {
   html.has-admin-dock body { padding-right: 260px; }
   .adm-dock .adm-sidebar { position: fixed; inset-block: 0; right: 0; height: 100vh; }
   .adm-dock__toggle, .adm-dock .adm-scrim { display: none; }
+}
+
+@media (min-width: 1024px) and (max-width: 1439.98px) {
+  .adm-dock .adm-sidebar { position: fixed; inset-block: 0; right: 0; height: 100vh; transform: translateX(100%); visibility: hidden; }
+  .adm-dock .adm-sidebar.is-open { transform: none; visibility: visible; }
+  .adm-dock .adm-scrim { display: block; }
 }
 
 /* Dashboard top bar: "اتجه للموقع" becomes an icon button on phones. */

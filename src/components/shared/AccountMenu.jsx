@@ -14,7 +14,7 @@ const initialsOf = (user) =>
 /**
  * Account toggle of the website navbars (reference م1): navy initials avatar, the customer's name
  * and a chevron; it opens a dropdown with the account (name + email), the signed-in pages that
- * exist on the website (مستنداتي, الإشعارات, the Dashboard for admins) and "تسجيل الخروج".
+ * exist on the website (الملف الشخصي, مستنداتي, الإشعارات, the Dashboard for admins) and "تسجيل الخروج".
  * Closes on outside click, Escape (focus returns to the toggle), choosing an item and navigation.
  * Rendered only for a signed-in customer.
  */
@@ -78,6 +78,10 @@ export function AccountMenu({ onSignOut, className = '' }) {
               </span>
             ) : null}
           </div>
+          <NavLink to={ROUTES.profile} role="menuitem" className={itemClass} onClick={close}>
+            <Icon name="person" size={18} />
+            <span>الملف الشخصي</span>
+          </NavLink>
           <NavLink to={ROUTES.myDocuments} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="folder_open" size={18} />
             <span>مستنداتي</span>

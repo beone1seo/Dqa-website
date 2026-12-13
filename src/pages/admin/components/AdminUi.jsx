@@ -183,7 +183,7 @@ export function TableSkeleton({ columns, rows = 6, label = 'جارٍ تحميل 
   return (
     <SkeletonGroup label={label} className="adm-card adm-card--flush">
       <div className="adm-table-wrap">
-        <table className="adm-table" aria-hidden="true">
+        <table className="adm-table adm-table--cards" aria-hidden="true">
           <thead>
             <tr>
               {columns.map((column, index) => (
@@ -194,8 +194,8 @@ export function TableSkeleton({ columns, rows = 6, label = 'جارٍ تحميل 
           <tbody>
             {Array.from({ length: rows }, (_, row) => (
               <tr key={row}>
-                {columns.map((_, index) => (
-                  <td key={index}>
+                {columns.map((column, index) => (
+                  <td key={index} data-label={index > 0 && column ? column : undefined}>
                     <SkeletonText lineHeight={20} width={index === 0 ? '80%' : `${45 + ((row + index) % 4) * 10}%`} />
                   </td>
                 ))}

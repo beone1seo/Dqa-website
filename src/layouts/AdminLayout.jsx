@@ -45,15 +45,14 @@ export function AdminLayout({ title, subtitle, actions, children }) {
 
       <div className="adm-body">
         <header className="adm-topbar">
-          <button type="button" className="adm-icon-btn adm-topbar__menu" aria-label="فتح قائمة لوحة التحكم" aria-expanded={menuOpen} aria-controls="adm-sidebar" onClick={() => setMenuOpen(true)}>
-            <Icon name="menu" size={22} />
-          </button>
-          <div className="adm-topbar__titles">
-            <h1 className="adm-topbar__title">{title}</h1>
-            {subtitle ? <p className="adm-topbar__subtitle">{subtitle}</p> : null}
-          </div>
-          <div className="adm-topbar__actions">
-            {actions}
+          <div className="adm-topbar__main">
+            <button type="button" className="adm-icon-btn adm-topbar__menu" aria-label="فتح قائمة لوحة التحكم" aria-expanded={menuOpen} aria-controls="adm-sidebar" onClick={() => setMenuOpen(true)}>
+              <Icon name="menu" size={22} />
+            </button>
+            <div className="adm-topbar__titles">
+              <h1 className="adm-topbar__title">{title}</h1>
+              {subtitle ? <p className="adm-topbar__subtitle">{subtitle}</p> : null}
+            </div>
             <Link to={ROUTES.home} className="adm-btn adm-btn--secondary adm-topbar__site">
               <Icon name="language" size={18} />
               <span className="adm-topbar__site-label">اتجه للموقع</span>
@@ -63,6 +62,7 @@ export function AdminLayout({ title, subtitle, actions, children }) {
               {user?.firstName}
             </span>
           </div>
+          {actions ? <div className="adm-topbar__actions">{actions}</div> : null}
         </header>
         <main id="adm-main" className="adm-main" tabIndex={-1}>
           {children}

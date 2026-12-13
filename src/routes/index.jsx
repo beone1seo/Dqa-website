@@ -23,6 +23,9 @@ import PricingPage from '../pages/pricing/PricingPage.jsx';
 import HomePage from '../pages/home/HomePage.jsx';
 import LoginPage from '../pages/login/LoginPage.jsx';
 import NotificationsPage from '../pages/notifications/NotificationsPage.jsx';
+import ChangePasswordPage from '../pages/profile/ChangePasswordPage.jsx';
+import CompleteProfilePage from '../pages/profile/CompleteProfilePage.jsx';
+import ProfilePage from '../pages/profile/ProfilePage.jsx';
 import RegisterPage from '../pages/register/RegisterPage.jsx';
 import ResetPasswordPage from '../pages/reset-password/ResetPasswordPage.jsx';
 import ResetSuccessPage from '../pages/reset-success/ResetSuccessPage.jsx';
@@ -56,9 +59,10 @@ export default function AppRoutes() {
         <Route path={ROUTES.login} element={<SignedOutOnly><LoginPage /></SignedOutOnly>} />
         <Route path={ROUTES.register} element={<SignedOutOnly><RegisterPage /></SignedOutOnly>} />
         <Route path={ROUTES.verifyEmail} element={<SignedOutOnly><VerifyEmailPage /></SignedOutOnly>} />
-        <Route path={ROUTES.forgotPassword} element={<SignedOutOnly><ForgotPasswordPage /></SignedOutOnly>} />
-        <Route path={ROUTES.verifyResetOtp} element={<SignedOutOnly><VerifyResetOtpPage /></SignedOutOnly>} />
-        <Route path={ROUTES.resetPassword} element={<SignedOutOnly><ResetPasswordPage /></SignedOutOnly>} />
+        {/* Password recovery: from Login, and from "تغيير كلمة المرور" while signed in (same flow). */}
+        <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
+        <Route path={ROUTES.verifyResetOtp} element={<VerifyResetOtpPage />} />
+        <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
         <Route path={ROUTES.resetSuccess} element={<ResetSuccessPage />} />
         {/* Content pages (من نحن, legal documents, custom pages): public, address and content from the Dashboard. */}
         <Route path={`${ROUTES.pages}/:key`} element={<PageKeyRoute />} />
@@ -68,6 +72,10 @@ export default function AppRoutes() {
         {/* The customer's own documents (signed in; the backend scopes every call to the session). */}
         <Route path={ROUTES.myDocuments} element={<SignedInOnly><MyDocumentsPage /></SignedInOnly>} />
         <Route path={ROUTES.addDocument} element={<SignedInOnly><AddDocumentPage /></SignedInOnly>} />
+        {/* The customer's own profile (signed in; GET / PATCH /api/profile use the session's account). */}
+        <Route path={ROUTES.profile} element={<SignedInOnly><ProfilePage /></SignedInOnly>} />
+        <Route path={ROUTES.completeProfile} element={<SignedInOnly><CompleteProfilePage /></SignedInOnly>} />
+        <Route path={ROUTES.changePassword} element={<SignedInOnly><ChangePasswordPage /></SignedInOnly>} />
         {/* Services catalogue and quick health check: public, content from the backend. */}
         <Route path={ROUTES.services} element={<ServicesPage />} />
         <Route path={`${ROUTES.services}/*`} element={<ServiceDetailPage />} />
@@ -86,7 +94,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminPages} element={<AdminOnly><AdminPagesPage /></AdminOnly>} />
         <Route path={ROUTES.adminPricing} element={<AdminOnly><AdminPricingPage /></AdminOnly>} />
         <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
-        {/* Anything else: an old address is replaced by the current one, otherwise Home. */}
+        {/* Anything else: an old address is replaced by the current one, otherwise the not-found page. */}
         <Route path="*" element={<MissingAddress />} />
       </Routes>
 

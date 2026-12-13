@@ -12,7 +12,7 @@ import { resetPasswordSchema } from '../../utils/auth-schemas.js';
  */
 export function useResetPassword() {
   const navigate = useNavigate();
-  const { recovery, resetPassword } = useAuth();
+  const { status, recovery, resetPassword } = useAuth();
 
   const authForm = useAuthForm({
     schema: resetPasswordSchema,
@@ -30,6 +30,7 @@ export function useResetPassword() {
 
   return {
     ...authForm,
+    signedIn: status === 'authenticated',
     recovery,
     newPassword,
     expired,

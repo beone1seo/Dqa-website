@@ -5,13 +5,17 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 
 /**
- * Account sub-navigation of the documents pages (design: dqa_web_my_documents_desktop). Only
+ * Account sub-navigation of the profile and documents pages (design: dqa_web_my_documents_desktop). Only
  * sections that exist on the website are listed; `end` is the page's own action (add / back).
  */
 export function AccountTabs({ end }) {
   return (
     <div className="mydocs-tabs">
       <nav aria-label="أقسام الحساب" className="mydocs-tabs__nav">
+        <NavLink to={ROUTES.profile} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
+          <Icon name="person" size={18} className="mydocs-tab__icon" />
+          <span>الملف الشخصي</span>
+        </NavLink>
         <NavLink to={ROUTES.myDocuments} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
           <Icon name="folder_open" size={18} className="mydocs-tab__icon" />
           <span>مستنداتي</span>

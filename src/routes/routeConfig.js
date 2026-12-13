@@ -20,6 +20,10 @@ export const ROUTES = Object.freeze({
   /** The signed-in customer's documents, and adding one (designs dqa_web_my_documents / add_document). */
   myDocuments: '/documents',
   addDocument: '/documents/new',
+  /** The signed-in customer's profile, its missing data, and changing the password (designs dqa_web_profile_*). */
+  profile: '/profile',
+  completeProfile: '/profile/complete',
+  changePassword: '/profile/change-password',
   /** Notification inbox (signed in). ?open=<id> resolves a tapped push; ?focus=<id> highlights one. */
   notifications: '/notifications',
   /** Every service (references 12 / 13); a service or sub-service is /services/<slug>/<child-slug>/... */

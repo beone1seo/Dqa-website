@@ -50,6 +50,7 @@ export default function HomePage() {
       </main>
 
       <HomeFooter home={home} />
+      {home.logoutDialog}
 
       <div className="home-toast" role="status" aria-live="polite">
         {home.notice ? (

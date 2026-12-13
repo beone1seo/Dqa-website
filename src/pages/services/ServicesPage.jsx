@@ -6,111 +6,184 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { filterServices, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
-import { CatalogEmpty, CatalogError, CatalogLoading, ServiceVisual, SubServiceCard, usesImage } from './ServiceBits.jsx';
+import { ROUTES } from '../../routes/routeConfig.js';
+import { CatalogEmpty, CatalogError, CatalogLoading, ServiceVisual, usesImage } from './ServiceBits.jsx';
+import { subServicesCount } from './ServiceDetailPage.jsx';
 
-/** Sub-services of an expanded service, nested to any depth (each level indented under its parent). */
-function NestedRows({ nodes, path }) {
+/** One sub-service card; its own sub-services (any deeper level) are listed as links. */
+function SubServiceTile({ node, path }) {
   return (
-    <div className="svc-acc__rows">
-      {nodes.map((child) => {
-        const childPath = [...path, child.slug];
-        return (
-          <div key={child.slug} className="svc-acc__row">
-            <SubServiceCard node={child} to={servicePath(childPath)} compact />
-            {child.children.length ? (
-              <div className="svc-acc__nested">
-                <NestedRows nodes={child.children} path={childPath} />
-              </div>
-            ) : null}
+    <li className="svd-sub">
+      <Link to={servicePath(path)} className="svd-sub__main">
+        <span className="svd-sub__head">
+          <span className={`svd-sub__icon${usesImage(node) ? ' svd-sub__icon--image' : ''}`} aria-hidden="true">
+            <ServiceVisual node={node} size={20} />
+          </span>
+          <span className="svd-sub__title">{node.listTitle || node.title}</span>
+        </span>
+        {node.description ? <span className="svd-sub__text">{node.description}</span> : null}
+        <span className="svd-sub__action">
+          ابدأ الخدمة
+          <Icon name="arrow_back" size={16} />
+        </span>
+      </Link>
+      {node.children.length ? (
+        <ul className="svd-sub__nested" aria-label={`الخدمات الفرعية لـ${node.title}`}>
+          {node.children.map((child) => (
+            <li key={child.slug}>
+              <Link to={servicePath([...path, child.slug])}>{child.listTitle || child.title}</Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
+
+/** One main service: the header opens / closes its sub-services. */
+function ServiceAccordion({ service, open, onToggle }) {
+  const panelId = `svc-panel-${service.slug}`;
+  const path = [service.slug];
+  return (
+    <li className={`svd-item${open ? ' is-open' : ''}`}>
+      <button type="button" className="svd-item__header" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onToggle}>
+        <span className={`svd-item__icon${usesImage(service) ? ' svd-item__icon--image' : ''}`} aria-hidden="true">
+          <ServiceVisual node={service} size={28} />
+        </span>
+        <span className="svd-item__copy">
+          <span className="svd-item__meta">
+            {service.category ? <span className="svd-item__category">{service.category}</span> : null}
+            {service.children.length ? <span className="svd-item__count">{subServicesCount(service.children.length)}</span> : null}
+          </span>
+          <span className="svd-item__title">{service.title}</span>
+          {service.subtitle ? <span className="svd-item__subtitle">{service.subtitle}</span> : null}
+          {service.description ? <span className="svd-item__text">{service.description}</span> : null}
+        </span>
+        <span className="svd-item__toggle" aria-hidden="true">
+          <Icon name={open ? 'remove' : 'add'} size={24} />
+        </span>
+      </button>
+      {open ? (
+        <div id={panelId} className="svd-item__panel">
+          <div className="svd-item__panel-head">
+            {service.children.length ? <p className="svd-item__heading">{service.subServicesHeading || `الخدمات الفرعية لـ${service.title}:`}</p> : null}
+            <Link className="svd-item__open" to={servicePath(path)}>
+              {`عرض دليل ${service.title} الكامل`}
+              <Icon name="arrow_back" size={16} />
+            </Link>
           </div>
-        );
-      })}
-    </div>
+          {service.children.length ? (
+            <ul className="svd-subs">
+              {service.children.map((child) => (
+                <SubServiceTile key={child.slug} node={child} path={[...path, child.slug]} />
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
   );
 }
 
 /**
- * "جميع الخدمات" (website version of references 12 collapsed / 13 expanded): searchable list of
- * every active service from the backend. The + of a card shows its sub-services inline (one card
- * open at a time); each sub-service opens its own page. Content comes only from the API.
+ * "جميع الخدمات" (design dqa_web_services_desktop.html): searchable list of every active service,
+ * filtered by the categories they are published under, one card open at a time (the first one to
+ * start with). Content comes only from the API (GET /api/services).
  */
 export default function ServicesPage() {
   const { data, loading, error, retry } = useServiceTree();
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
   const deferredQuery = useDeferredValue(query);
-  const services = useMemo(() => filterServices(data ?? [], deferredQuery), [data, deferredQuery]);
-  const [expanded, setExpanded] = useState(null);
-  const anyExpanded = services.some((service) => service.slug === expanded);
+  const all = useMemo(() => data ?? [], [data]);
+  const categories = useMemo(() => [...new Set(all.map((service) => service.category).filter(Boolean))], [all]);
+  // A category that no longer exists after a refresh falls back to all the services.
+  const activeCategory = categories.includes(category) ? category : '';
+  const services = useMemo(
+    () => filterServices(all, deferredQuery).filter((service) => !activeCategory || service.category === activeCategory),
+    [all, deferredQuery, activeCategory],
+  );
+  /** undefined = untouched: the first service shown is open; null = all closed. */
+  const [expanded, setExpanded] = useState(undefined);
+  const openSlug = expanded === undefined ? services[0]?.slug : expanded;
+
+  const pickCategory = (value) => {
+    setCategory(value);
+    setExpanded(undefined);
+  };
 
   let content;
   if (loading && !data) content = <CatalogLoading label="جارٍ تحميل الخدمات…" />;
   else if (error && !data) content = <CatalogError error={error} onRetry={retry} />;
-  else if ((data ?? []).length === 0) content = <CatalogEmpty title="لا توجد خدمات متاحة حالياً" text="ستظهر خدمات دقة هنا فور إضافتها." />;
-  else if (services.length === 0) content = <CatalogEmpty title="لا توجد خدمات مطابقة لبحثك" text="جرّب كلمة أخرى." />;
+  else if (all.length === 0) content = <CatalogEmpty title="لا توجد خدمات متاحة حالياً" text="ستظهر خدمات دقة هنا فور إضافتها." />;
+  else if (services.length === 0) content = <CatalogEmpty title="لا توجد خدمات مطابقة لبحثك" text="جرّب كلمة أخرى أو تصنيفاً آخر." />;
   else {
     content = (
-      <ul className="svc-list">
-        {services.map((service) => {
-          const open = service.slug === expanded;
-          const panelId = `svc-panel-${service.slug}`;
-          const hasChildren = service.children.length > 0;
-          return (
-            <li key={service.slug} className={`svc-acc${open ? ' is-open' : ''}`}>
-              <button
-                type="button"
-                className="svc-acc__header"
-                aria-expanded={hasChildren ? open : undefined}
-                aria-controls={hasChildren ? panelId : undefined}
-                onClick={() => setExpanded(open ? null : service.slug)}>
-                <span className={`svc-acc__icon${usesImage(service) ? ' svc-acc__icon--image' : ''}`} aria-hidden="true">
-                  <ServiceVisual node={service} size={22} />
-                </span>
-                <span className="svc-acc__copy">
-                  {service.category ? <span className="svc-acc__category">{service.category}</span> : null}
-                  <span className="svc-acc__title">{service.title}</span>
-                  {service.subtitle ? <span className="svc-acc__subtitle">{service.subtitle}</span> : null}
-                  {service.description ? <span className="svc-acc__text">{service.description}</span> : null}
-                </span>
-                <span className="svc-acc__toggle" aria-hidden="true">
-                  <Icon name={open ? 'remove' : 'add'} size={20} />
-                </span>
-              </button>
-              {open ? (
-                <div id={panelId} className="svc-acc__panel">
-                  {hasChildren ? (
-                    <>
-                      <p className="svc-acc__panel-heading">{service.subServicesHeading || 'الخدمات الفرعية:'}</p>
-                      <NestedRows nodes={service.children} path={[service.slug]} />
-                    </>
-                  ) : null}
-                  <Link className="svc-acc__open" to={servicePath([service.slug])}>
-                    عرض صفحة الخدمة
-                    <Icon name="arrow_back" size={18} className="svc-arrow" />
-                  </Link>
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
+      <ul className="svd-list">
+        {services.map((service) => (
+          <ServiceAccordion
+            key={service.slug}
+            service={service}
+            open={service.slug === openSlug}
+            onToggle={() => setExpanded(service.slug === openSlug ? null : service.slug)}
+          />
+        ))}
       </ul>
     );
   }
 
   return (
     <SiteLayout>
-      <div className="svc-page">
-        <div className="svc-container svc-stack">
-          <header className="svc-heading">
-            <h1 className="svc-heading__title">جميع الخدمات</h1>
-            <p className="svc-heading__text">
-              {anyExpanded ? 'اضغط على + لعرض الخدمات الفرعية مباشرة.' : 'اكتشف خدمات دقة واختر الخدمة المناسبة ليك.'}
-            </p>
-          </header>
-          <div className="svc-search">
-            <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن خدمة..." aria-label="ابحث عن خدمة" />
+      <div className="svc-page svd-page">
+        <header className="svd-hero">
+          <div className="svd-container svd-hero__inner">
+            <nav className="svd-crumbs" aria-label="مسار التنقل">
+              <Link to={ROUTES.home}>الرئيسية</Link>
+              <span aria-hidden="true">›</span>
+              <span aria-current="page">جميع الخدمات والخدمات الفرعية</span>
+            </nav>
+            <div className="svd-hero__row">
+              <div className="svd-hero__copy">
+                <h1 className="svd-hero__title">خدمات دقة المتكاملة</h1>
+                <p className="svd-hero__text">
+                  اختر الخدمة الرئيسية لعرض كافة الخدمات الفرعية المرتبطة بها والبدء في إجراءاتك مباشرة مع فريق دقة.
+                </p>
+              </div>
+              <div className="svd-hero__search">
+                <SearchInput
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="ابحث عن خدمة أو خدمة فرعية..."
+                  aria-label="ابحث عن خدمة أو خدمة فرعية"
+                />
+              </div>
+            </div>
+            <div className="svd-filters">
+              {categories.length ? (
+                <div className="svd-pills" role="group" aria-label="تصنيف الخدمات">
+                  <button type="button" className={`svd-pill${activeCategory ? '' : ' is-active'}`} aria-pressed={!activeCategory} onClick={() => pickCategory('')}>
+                    {`الكل (${all.length})`}
+                  </button>
+                  {categories.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      className={`svd-pill${activeCategory === name ? ' is-active' : ''}`}
+                      aria-pressed={activeCategory === name}
+                      onClick={() => pickCategory(name)}>
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <Link to={ROUTES.healthCheck} className="svd-check">
+                <Icon name="fact_check" size={18} />
+                <span>مش متأكد؟ ابدأ الفحص السريع</span>
+              </Link>
+            </div>
           </div>
-          {content}
-        </div>
+        </header>
+        <div className="svd-container svd-body">{content}</div>
       </div>
     </SiteLayout>
   );

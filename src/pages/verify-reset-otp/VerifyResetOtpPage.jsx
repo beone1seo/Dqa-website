@@ -8,7 +8,9 @@ import { ROUTES } from '../../routes/routeConfig.js';
 /** Password-recovery code verification (separate endpoints and OTP purpose from registration). */
 export default function VerifyResetOtpPage() {
   const navigate = useNavigate();
-  const { recovery, verifyRecoveryOtp, resendRecovery } = useAuth();
+  const { status, recovery, verifyRecoveryOtp, resendRecovery } = useAuth();
+  // Signed in, the code is for the account's own email, which is not editable.
+  const signedIn = status === 'authenticated';
   if (!recovery) return <Navigate to={ROUTES.forgotPassword} replace />;
 
   return (
@@ -21,7 +23,13 @@ export default function VerifyResetOtpPage() {
         navigate(ROUTES.resetPassword, { replace: true });
       }}
       onResend={resendRecovery}
-      footer={<InlineLink icon="arrow_forward" label="تعديل البريد الإلكتروني" onClick={() => navigate(ROUTES.forgotPassword, { replace: true })} />}
+      footer={
+        <InlineLink
+          icon="arrow_forward"
+          label={signedIn ? 'العودة لتغيير كلمة المرور' : 'تعديل البريد الإلكتروني'}
+          onClick={() => navigate(signedIn ? ROUTES.changePassword : ROUTES.forgotPassword, { replace: true })}
+        />
+      }
     />
   );
 }

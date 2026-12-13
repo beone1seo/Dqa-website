@@ -207,6 +207,9 @@ export function AuthProvider({ children }) {
     [recovery],
   );
 
+  /** The account after a profile change, as the server returned it (same signed-in user only). */
+  const updateUser = useCallback((next) => setUser((current) => (current && current.id === next.id ? next : current)), []);
+
   const endRecovery = useCallback(() => setRecovery(null), []);
   const consumeWelcome = useCallback(() => setWelcomePending(false), []);
 
@@ -228,10 +231,11 @@ export function AuthProvider({ children }) {
       verifyRecoveryOtp,
       resetPassword,
       endRecovery,
+      updateUser,
       welcomePending,
       consumeWelcome,
     }),
-    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery],
+    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery, updateUser],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

@@ -3,8 +3,8 @@ import { Navigate, useParams } from 'react-router-dom';
 import AboutPage from '../../pages/about/AboutPage.jsx';
 import LegalDocumentModal from '../../pages/legal/LegalDocumentModal.jsx';
 import LegalDocumentPage from '../../pages/legal/LegalDocumentPage.jsx';
+import NotFoundPage from '../../pages/not-found/NotFoundPage.jsx';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
-import { ROUTES } from '../../routes/routeConfig.js';
 import { useOldAddressRedirect } from '../../routes/useOldAddressRedirect.js';
 import { ContentPageStatus } from './ContentBlocks.jsx';
 import { usePagesList } from './content-pages-store.js';
@@ -14,11 +14,11 @@ const pageAt = (pages, slug) => pages?.find((page) => page.slug === String(slug 
 
 /**
  * An address that matches no current page or route: an old address is replaced by the current one
- * (useOldAddressRedirect); anything else goes Home, as before.
+ * (useOldAddressRedirect); anything else shows the not-found page.
  */
 export function MissingAddress() {
   const status = useOldAddressRedirect(true);
-  if (status === 'none') return <Navigate to={ROUTES.home} replace />;
+  if (status === 'none') return <NotFoundPage />;
   return (
     <SiteLayout>
       <ContentPageStatus resource={{ loading: true }} label="الصفحة" />
@@ -62,7 +62,7 @@ export function PageKeyRoute() {
       </SiteLayout>
     );
   }
-  return <Navigate to={ROUTES.home} replace />;
+  return <NotFoundPage />;
 }
 
 /** A legal-layout page opened from Register, as a modal over the form (see routes/legalNavigation.js). */

@@ -386,7 +386,6 @@
   .home-logo img { width: 32px; height: 32px; }
   .home-logo__word { font-size: 18px; }
   .home-header__tagline { padding-inline-start: 8px; }
-  .home-icon-btn { width: 36px; height: 36px; }
   .home-drawer__nav { gap: 6px; }
   .home-main section { scroll-margin-top: 72px; }
 
@@ -464,7 +463,7 @@
   .home-footer__grid { grid-template-columns: repeat(2, 1fr); gap: 24px; padding-block: 32px; }
   .home-footer__brand { grid-column: 1 / -1; gap: 8px; }
   .home-footer__col { gap: 8px; }
-  .home-footer__col a { font-size: 12px; line-height: 16px; }
+  .home-footer__col a { display: inline-block; padding-block: 4px; font-size: 12px; line-height: 16px; }
   .home-footer__bottom-bar { text-align: center; }
 }
 

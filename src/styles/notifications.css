@@ -339,3 +339,9 @@
   .ntf-backdrop { animation: none; }
   .ntf-spinner { animation-duration: 2s; }
 }
+
+/* Phones: the notification actions get the same touch size as the header buttons. */
+@media (max-width: 767.98px) {
+  .ntf-icon-btn { width: 40px; height: 40px; }
+  .ntf-link { min-height: 40px; }
+}

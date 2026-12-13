@@ -12,7 +12,7 @@ import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
 export function ServiceSeo({ node }) {
   const seo = node.seo ?? {};
   useSeoOverride({
-    explicitTitle: seo.title || '',
+    metaTitle: seo.title || '',
     explicitDescription: seo.description || '',
     explicitImage: seo.ogImageUrl || '',
     // The service's own canonical URL and noindex (Services management); '' / true = defaults.

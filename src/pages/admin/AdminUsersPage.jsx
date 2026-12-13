@@ -255,7 +255,7 @@ export default function AdminUsersPage() {
           ) : (
             <div className={`adm-card adm-card--flush${state.status === 'loading' ? ' is-loading' : ''}`}>
               <div className="adm-table-wrap">
-                <table className="adm-table">
+                <table className="adm-table adm-table--cards">
                   <thead>
                     <tr>
                       <th scope="col">الاسم</th>
@@ -278,13 +278,13 @@ export default function AdminUsersPage() {
                             {user.role === 'admin' ? <Chip tone="navy" icon="shield">مدير</Chip> : null}
                           </span>
                         </td>
-                        <td dir="ltr" className="adm-table__ltr">{user.email}</td>
-                        <td dir="ltr" className="adm-table__ltr">{displayPhone(user.phone)}</td>
-                        <td>{formatDate(user.createdAt)}</td>
-                        <td>
+                        <td data-label="البريد الإلكتروني" dir="ltr" className="adm-table__ltr">{user.email}</td>
+                        <td data-label="الموبايل" dir="ltr" className="adm-table__ltr">{displayPhone(user.phone)}</td>
+                        <td data-label="تاريخ التسجيل">{formatDate(user.createdAt)}</td>
+                        <td data-label="الحالة">
                           <Chip tone={STATUS_TONE[user.status]}>{user.statusLabel}</Chip>
                         </td>
-                        <td>{formatDate(user.lastLoginAt)}</td>
+                        <td data-label="آخر دخول">{formatDate(user.lastLoginAt)}</td>
                         <td>
                           <button
                             type="button"

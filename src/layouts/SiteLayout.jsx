@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
 import { AccountMenu } from '../components/shared/AccountMenu.jsx';
 import { LegalLinks } from '../components/shared/LegalLinks.jsx';
+import { useLogoutConfirm } from '../hooks/useLogoutConfirm.jsx';
 import { MobileNavButton, MobileNavMenu, useMobileNavDismiss } from '../components/shared/MobileNav.jsx';
 import { NotificationBell } from '../components/notifications/NotificationBell.jsx';
 import { useAuth } from '../context/auth/auth-context.js';
@@ -36,8 +37,8 @@ const NAV = [
  * drops down under the bar (components/shared/MobileNav.jsx), opened by the menu button.
  */
 export function SiteLayout({ children, actions }) {
-  const { status, logout } = useAuth();
-  const navigate = useNavigate();
+  const { status } = useAuth();
+  const { askLogout, logoutDialog } = useLogoutConfirm();
   const location = useLocation();
   const signedIn = status === 'authenticated';
 
@@ -54,7 +55,7 @@ export function SiteLayout({ children, actions }) {
 
   const signOut = () => {
     setMenuOpen(false);
-    void logout().then(() => navigate(ROUTES.home, { replace: true }));
+    askLogout();
   };
 
   const pageHref = usePageHref();
@@ -150,6 +151,7 @@ export function SiteLayout({ children, actions }) {
           <LegalLinks className="legal-links--inverse" />
         </div>
       </footer>
+      {logoutDialog}
     </div>
   );
 }

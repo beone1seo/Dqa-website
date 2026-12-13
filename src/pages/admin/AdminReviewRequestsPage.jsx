@@ -249,7 +249,7 @@ export default function AdminReviewRequestsPage() {
           ) : (
             <div className={`adm-card adm-card--flush${state.status === 'loading' ? ' is-loading' : ''}`}>
               <div className="adm-table-wrap">
-                <table className="adm-table">
+                <table className="adm-table adm-table--cards">
                   <thead>
                     <tr>
                       <th scope="col">رقم الطلب</th>
@@ -270,24 +270,26 @@ export default function AdminReviewRequestsPage() {
                             {item.number}
                           </Link>
                         </td>
-                        <td>
-                          <span className="adm-table__name">{item.customer?.name || '—'}</span>
-                          {item.customer?.email ? (
-                            <div className="adm-muted adm-table__ltr" dir="ltr">
-                              {item.customer.email}
-                            </div>
-                          ) : null}
+                        <td data-label="العميل">
+                          <div>
+                            <span className="adm-table__name">{item.customer?.name || '—'}</span>
+                            {item.customer?.email ? (
+                              <div className="adm-muted adm-table__ltr" dir="ltr">
+                                {item.customer.email}
+                              </div>
+                            ) : null}
+                          </div>
                         </td>
-                        <td dir="ltr" className="adm-table__ltr">
+                        <td data-label="الموبايل" dir="ltr" className="adm-table__ltr">
                           {displayPhone(item.customer?.phone) || '—'}
                         </td>
-                        <td>{item.service?.title ?? <span className="adm-muted">مراجعة عامة</span>}</td>
-                        <td>
+                        <td data-label="الخدمة">{item.service?.title ?? <span className="adm-muted">مراجعة عامة</span>}</td>
+                        <td data-label="الحالة">
                           <Chip tone={statusTone(item.status)}>{item.statusLabel}</Chip>
                         </td>
-                        <td>{formatDate(item.submittedAt, true)}</td>
-                        <td title={formatDate(item.waitingSince, true)}>{waitingFor(item.waitingSince)}</td>
-                        <td>{item.assignedAdmin ? item.assignedAdmin.name || '—' : <span className="adm-muted">غير مسند</span>}</td>
+                        <td data-label="تاريخ التقديم">{formatDate(item.submittedAt, true)}</td>
+                        <td data-label="في الحالة منذ" title={formatDate(item.waitingSince, true)}>{waitingFor(item.waitingSince)}</td>
+                        <td data-label="المراجع">{item.assignedAdmin ? item.assignedAdmin.name || '—' : <span className="adm-muted">غير مسند</span>}</td>
                       </tr>
                     ))}
                   </tbody>

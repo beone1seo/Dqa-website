@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { assetUrl } from '../catalog/catalog-utils.js';
 import { isDynamicPattern, isSeoExcluded, matchScore, SITE_NAME } from './seo-pages.js';
 import { useSeoSettings } from './seo-store.js';
+import { SeoContentSection } from './SeoContentSection.jsx';
 
 /**
  * Applies each website page's SEO metadata to <head>: title, description, keywords, robots,
@@ -60,7 +61,12 @@ function computeMeta(pathname, pages, override) {
   // Static pages: Dashboard settings first. Dynamic pages: the page's own content first.
   const pick = (setting, pageValue, fallback) => (dynamic ? pageValue || setting || fallback : setting || pageValue || fallback) || '';
 
-  const title = clean(o.explicitTitle || pick(s.metaTitle, o.title, d.metaTitle) || SITE_NAME, 120);
+  // A Meta Title written by an admin is the whole <title>: it replaces the default, nothing is
+  // added to it. Without one, a registered page uses the original default title (SITE_NAME); the
+  // pages that name themselves (a service, the account pages, 404) keep "<name> | <site>".
+  const ownTitle = o.explicitTitle || (dynamic || !page ? o.title : '');
+  const customTitle = clean(o.metaTitle || (ownTitle ? '' : s.metaTitle), 120);
+  const title = customTitle || clean(ownTitle, 120) || SITE_NAME;
   const description = clean(o.explicitDescription || pick(s.metaDescription, o.description, d.metaDescription), 320);
   const image = assetUrl(o.explicitImage || pick(s.ogImageUrl, o.image, d.ogImageUrl));
   // Canonical: the item's own (a service), the page's custom one, its default, else the page itself.
@@ -74,7 +80,7 @@ function computeMeta(pathname, pages, override) {
   const twitterImage = assetUrl(s.twitterImageUrl || d.twitterImageUrl) || image;
 
   return {
-    documentTitle: title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`,
+    documentTitle: customTitle || title === SITE_NAME ? title : `${title} | ${SITE_NAME}`,
     description,
     keywords: clean(s.keywords || d.keywords, 300),
     robots: `${robotsIndex ? 'index' : 'noindex'}, ${robotsFollow ? 'follow' : 'nofollow'}`,
@@ -164,8 +170,9 @@ export function SeoProvider({ children }) {
 
 /**
  * A page's own metadata (from its content). `title`, `description`, `image` are the page's
- * values; `explicit*` are values an admin set for this specific item (a service's own SEO), which
- * always win. Pass null while the content is loading.
+ * values; `metaTitle` and `explicit*` are values set for this specific item (a service's own SEO),
+ * which always win; `metaTitle` is used exactly as written (no site name added). Pass null
+ * while the content is loading.
  */
 export function useSeoOverride(values) {
   const context = useContext(SeoContext);
@@ -184,22 +191,6 @@ export function PageSeoContent({ className = '' }) {
   const context = useContext(SeoContext);
   const content = context?.content;
   if (!content || (!content.heading && !content.body)) return null;
-  return (
-    <section className={`seo-content ${className}`.trim()} aria-label={content.heading || undefined}>
-      <div className="seo-content__inner">
-        {content.heading ? <h2 className="seo-content__title">{content.heading}</h2> : null}
-        {content.body
-          ? content.body
-              .split(/\n{2,}/)
-              .map((paragraph) => paragraph.trim())
-              .filter(Boolean)
-              .map((paragraph, index) => (
-                <p key={index} className="seo-content__text">
-                  {paragraph}
-                </p>
-              ))
-          : null}
-      </div>
-    </section>
-  );
+  // Keyed by the text: another page's content always starts collapsed.
+  return <SeoContentSection key={`${content.heading}|${content.body}`} heading={content.heading} body={content.body} className={className} />;
 }

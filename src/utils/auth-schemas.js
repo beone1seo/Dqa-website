@@ -10,7 +10,7 @@ import { confirmPasswordError, emailError, identifierError, legalConsentError, n
  * `rules` maps each field to a check over all form values (cross-field checks such as password
  * confirmation included) that returns an error message or null.
  */
-function ruleSchema(shape, rules) {
+export function ruleSchema(shape, rules) {
   return z.object(shape).superRefine((values, ctx) => {
     for (const [field, rule] of Object.entries(rules)) {
       const message = rule(values);

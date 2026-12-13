@@ -213,7 +213,7 @@ function CustomerDocumentsDialog({ email, onClose }) {
           ) : (
             <div className={`adm-card adm-card--flush${state.status === 'loading' ? ' is-loading' : ''}`}>
               <div className="adm-table-wrap">
-                <table className="adm-table">
+                <table className="adm-table adm-table--cards">
                   <thead>
                     <tr>
                       <th scope="col">المستند</th>
@@ -239,15 +239,17 @@ function CustomerDocumentsDialog({ email, onClose }) {
                             {doc.notes ? <span title={doc.notes}> {doc.notes.length > 60 ? `${doc.notes.slice(0, 60)}…` : doc.notes}</span> : null}
                           </div>
                         </td>
-                        <td>
-                          {doc.owner.fullName}
-                          <div className="adm-muted adm-table__ltr" dir="ltr">
-                            {doc.owner.email}
+                        <td data-label="المالك">
+                          <div>
+                            {doc.owner.fullName}
+                            <div className="adm-muted adm-table__ltr" dir="ltr">
+                              {doc.owner.email}
+                            </div>
                           </div>
                         </td>
-                        <td dir="ltr" className="adm-table__ltr">{doc.fileType}</td>
-                        <td dir="ltr" className="adm-table__ltr">{formatBytes(doc.size)}</td>
-                        <td>{formatDate(doc.uploadedAt, true)}</td>
+                        <td data-label="النوع" dir="ltr" className="adm-table__ltr">{doc.fileType}</td>
+                        <td data-label="الحجم" dir="ltr" className="adm-table__ltr">{formatBytes(doc.size)}</td>
+                        <td data-label="تاريخ الرفع">{formatDate(doc.uploadedAt, true)}</td>
                         <td>
                           <div className="adm-row">
                             <Button variant="ghost" icon="visibility" busy={busyId === `${doc.id}:inline`} onClick={() => void open(doc, 'inline')}>
@@ -392,7 +394,7 @@ export default function AdminDocumentsPage() {
           ) : (
             <div className={`adm-card adm-card--flush${state.status === 'loading' ? ' is-loading' : ''}`}>
               <div className="adm-table-wrap">
-                <table className="adm-table">
+                <table className="adm-table adm-table--cards">
                   <thead>
                     <tr>
                       <th scope="col">العميل</th>
@@ -414,14 +416,14 @@ export default function AdminDocumentsPage() {
                             {!customer.isEmailVerified ? <Chip tone="orange">بانتظار تأكيد البريد</Chip> : null}
                           </span>
                         </td>
-                        <td dir="ltr" className="adm-table__ltr">{customer.email}</td>
-                        <td dir="ltr" className="adm-table__ltr">{displayPhone(customer.phone)}</td>
-                        <td>
+                        <td data-label="البريد الإلكتروني" dir="ltr" className="adm-table__ltr">{customer.email}</td>
+                        <td data-label="الموبايل" dir="ltr" className="adm-table__ltr">{displayPhone(customer.phone)}</td>
+                        <td data-label="عدد المستندات">
                           <Chip tone={customer.documentsCount ? 'navy' : 'muted'} icon="description">
                             {n(customer.documentsCount)}
                           </Chip>
                         </td>
-                        <td>{formatDate(customer.lastUploadedAt)}</td>
+                        <td data-label="آخر رفع">{formatDate(customer.lastUploadedAt)}</td>
                         <td>
                           <button
                             type="button"

@@ -152,6 +152,8 @@
 .mydocs-grid.is-refreshing { opacity: 0.6; }
 .mydocs-doc {
   display: flex;
+  flex-wrap: wrap; /* the actions sit under the text, which needs the card's full width */
+  align-content: space-between;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -164,7 +166,7 @@
 }
 .mydocs-doc:hover { border-color: var(--color-orange-500); }
 .mydocs-doc--skeleton { justify-content: flex-start; }
-.mydocs-doc__main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.mydocs-doc__main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 100%; }
 .mydocs-doc__icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
 .mydocs-doc__icon--orange { background: var(--mydocs-orange-tint); color: var(--color-orange-700); }
 .mydocs-doc__icon--navy { background: var(--color-blue-100); color: var(--color-navy-700); }
@@ -176,7 +178,7 @@
 .mydocs-doc__date, .mydocs-doc__lock { display: flex; align-items: center; gap: 4px; font: 600 12px/16px var(--font-arabic); color: var(--color-slate-600); }
 .mydocs-doc__lock { color: var(--color-orange-700); }
 .mydocs-doc__lock.is-free { color: var(--color-slate-600); }
-.mydocs-doc__actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.mydocs-doc__actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%; }
 .mydocs-icon-btn {
   width: 36px;
   height: 36px;
@@ -286,6 +288,7 @@
 .mydocs-modal {
   width: min(32rem, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
+  margin: auto; /* the global margin reset cancels the native centering */
   padding: 0;
   border: 0;
   border-radius: 24px;
@@ -357,9 +360,9 @@
   .mydocs-tabs__end > * { flex: 1; }
   .mydocs-metric { grid-column: 1 / -1; }
   .mydocs-search { width: 100%; }
+  .mydocs-chip { min-height: 40px; }
+  .mydocs-icon-btn { width: 40px; height: 40px; }
   .mydocs-grid { grid-template-columns: minmax(0, 1fr); }
-  .mydocs-doc { flex-wrap: wrap; }
-  .mydocs-doc__actions { width: 100%; justify-content: flex-end; }
   .mydocs-form__row { grid-template-columns: minmax(0, 1fr); }
   .mydocs-form__actions { flex-direction: column-reverse; align-items: stretch; }
   .mydocs-modal__actions { flex-direction: column-reverse; align-items: stretch; }

@@ -130,7 +130,9 @@ textarea.dqa-field__input { height: auto; resize: vertical; min-height: 66px; pa
 .dqa-select { position: relative; padding-inline-end: 40px; }
 .dqa-select .dqa-field__input { appearance: none; -webkit-appearance: none; cursor: pointer; font: 500 14px/1.5 var(--font-arabic); color: var(--color-text-primary); }
 .dqa-select .dqa-field__input:disabled { cursor: not-allowed; }
-.dqa-select__arrow { position: absolute; inset-inline-end: 14px; color: var(--color-text-secondary); pointer-events: none; }
+/* The icon font is direction: ltr, so a logical inset on the icon itself would be the wrong side in RTL. */
+[dir='rtl'] .dqa-select__arrow { left: 14px; right: auto; }
+.dqa-select__arrow { position: absolute; right: 14px; color: var(--color-text-secondary); pointer-events: none; }
 
 /* File drop zone (FileDropInput.jsx): same state priority, error > focused > dragging > normal. */
 .dqa-drop {
@@ -157,3 +159,8 @@ textarea.dqa-field__input { height: auto; resize: vertical; min-height: 66px; pa
 .dqa-drop__hint { font: 600 12px/18px var(--font-arabic); color: var(--color-text-secondary); }
 /* Visually hidden but focusable (keyboard users tab to it; the label shows the focus ring). */
 .dqa-drop__input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* Phones: iOS zooms the page into a focused field smaller than 16px. */
+@media (max-width: 767.98px) {
+  .dqa-field__input, .dqa-field__input[dir='ltr'], .dqa-select .dqa-field__input { font-size: 16px; }
+}

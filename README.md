@@ -70,18 +70,20 @@ pages, services and SEO settings managed in the Dashboard. No hosting setting is
   code: `/:slug` looks the address up in `GET /api/pages` and draws the page with its layout
   (`sections` = the من نحن design, `legal` = the legal document design). `/pages/<key>` is the stable
   address of a page by key (used by internal links and notifications) and redirects to its slug.
-- **Old addresses**: an address that matches nothing current (a slug was changed) is sent to
+- **Old addresses**: the web server answers a 301 from the `DQA-REDIRECTS` block of `.htaccess`, kept
+  current by the API (see the backend's `WEBSITE_HTACCESS_PATH`) and filled on every build. As a
+  fallback, an address that matches nothing current is sent to
   `GET /api/redirects/resolve` and replaced by the current address (client side, `replace`, no extra
   history entry); otherwise Home (pages) or "الخدمة غير موجودة" (services). See
   `src/routes/useOldAddressRedirect.js`.
 - **SEO**: `src/features/seo/SeoManager.jsx` resolves each route against `GET /api/seo/pages`
   (custom values, then the page's own content, then its original defaults) and keeps exactly one
   copy of every managed tag in `<head>`. "إدارة SEO" saves replace the page's values; "عودة للوضع
-  الافتراضي" removes them so the original defaults apply.
-- **Hosting limits** (static hosting, no server rendering): redirects of old addresses and meta tags
-  are applied by the app in the browser. Google runs the app and follows them (canonical tags point
-  to the current address); crawlers that do not run JavaScript (some link previews) see the default
-  tags of `index.html`. Server-side 301 redirects or pre-rendered tags would need a hosting change.
+  الافتراضي" removes them so the original defaults apply. A custom Meta Title is the whole `<title>`;
+  without one the title is the site name.
+- **Hosting limits** (static hosting, no server rendering): meta tags and the SEO content
+  are applied by the app in the browser. Google runs the app and reads them; crawlers that do not run JavaScript (some link previews) see the default
+  tags of `index.html`. Pre-rendered tags would need a hosting change.
 
 ## Authentication
 

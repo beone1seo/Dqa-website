@@ -79,8 +79,11 @@ function SettingsCard({ settings, onSaved, toast }) {
   };
 
   return (
-    <details className="adm-card adm-stack">
-      <summary className="adm-card__title">نصوص صفحة الأسعار</summary>
+    <details className="adm-card adm-stack adm-disclosure">
+      <summary className="adm-card__title">
+        نصوص صفحة الأسعار
+        <Icon name="expand_more" size={22} />
+      </summary>
       <div className="adm-form__grid">
         {SETTINGS_FIELDS.map((field) => (
           <TextInput
@@ -287,14 +290,14 @@ function SectionCard({ section, index, count, currency, busy, onMove, onToggle, 
   const [open, setOpen] = useState(false);
   return (
     <article className="adm-card adm-stack">
-      <div className="adm-card__head">
-        <span className="adm-row adm-row--wrap">
+      <div className="adm-card__head adm-price-head">
+        <span className="adm-row adm-price-head__info">
           <span className="adm-stack adm-stack--sm">
             <IconButton icon="arrow_upward" label={`نقل ${section.title} لأعلى`} onClick={() => onMove(index, -1)} disabled={busy || index === 0} />
             <IconButton icon="arrow_downward" label={`نقل ${section.title} لأسفل`} onClick={() => onMove(index, 1)} disabled={busy || index === count - 1} />
           </span>
           <Icon name={section.icon} size={22} />
-          <span className="adm-stack adm-stack--sm">
+          <span className="adm-stack adm-stack--sm adm-price-head__copy">
             <strong>{section.title}</strong>
             <span className="adm-row adm-row--wrap">
               {section.isActive ? <Chip tone="success">مفعّل</Chip> : <Chip tone="muted">غير مفعّل</Chip>}
@@ -303,7 +306,7 @@ function SectionCard({ section, index, count, currency, busy, onMove, onToggle, 
             </span>
           </span>
         </span>
-        <span className="adm-row adm-row--wrap">
+        <span className="adm-row adm-row--wrap adm-price-head__tools">
           <Switch checked={section.isActive} onChange={() => onToggle(section)} label="ظاهر" disabled={busy} />
           <IconButton icon="edit" label={`تعديل ${section.title}`} onClick={() => onEdit(section)} />
           <IconButton icon="delete" label={`حذف ${section.title}`} variant="danger" onClick={() => onDelete(section)} />
@@ -315,7 +318,7 @@ function SectionCard({ section, index, count, currency, busy, onMove, onToggle, 
           {section.items.length === 0 ? <p className="adm-muted">لا توجد بنود في هذا القسم بعد. القسم بدون بنود مفعّلة لا يظهر للزوار.</p> : null}
           {section.items.length ? (
             <div className="adm-table-wrap">
-              <table className="adm-table adm-table--static">
+              <table className="adm-table adm-table--static adm-table--cards">
                 <thead>
                   <tr>
                     <th scope="col">الترتيب</th>
@@ -328,7 +331,7 @@ function SectionCard({ section, index, count, currency, busy, onMove, onToggle, 
                 <tbody>
                   {section.items.map((item, itemIndex) => (
                     <tr key={item.id}>
-                      <td>
+                      <td data-label="الترتيب">
                         <span className="adm-row">
                           <IconButton icon="arrow_upward" label={`نقل ${item.title} لأعلى`} onClick={() => onMoveItem(section, itemIndex, -1)} disabled={busy || itemIndex === 0} />
                           <IconButton
@@ -339,17 +342,17 @@ function SectionCard({ section, index, count, currency, busy, onMove, onToggle, 
                           />
                         </span>
                       </td>
-                      <td>
+                      <td className="adm-table__main">
                         <span className="adm-stack adm-stack--sm">
                           <span>{item.title}</span>
                           {item.badge ? <Chip tone="orange">{item.badge}</Chip> : null}
                         </span>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{[formatPrice(item.amount, currency), item.period].filter(Boolean).join(' ')}</td>
-                      <td>
+                      <td data-label="السعر" style={{ whiteSpace: 'nowrap' }}>{[formatPrice(item.amount, currency), item.period].filter(Boolean).join(' ')}</td>
+                      <td data-label="الحالة">
                         <Switch checked={item.isActive} onChange={() => onToggleItem(section, item)} label={item.isActive ? 'ظاهر' : 'مخفي'} disabled={busy} />
                       </td>
-                      <td>
+                      <td data-label="إجراءات">
                         <span className="adm-row">
                           <IconButton icon="edit" label={`تعديل ${item.title}`} onClick={() => onEditItem(section, item)} />
                           <IconButton icon="delete" label={`حذف ${item.title}`} variant="danger" onClick={() => onDeleteItem(section, item)} />

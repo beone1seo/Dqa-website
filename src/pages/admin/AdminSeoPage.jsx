@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
+import { SEO_CONTENT_LIMITS, seoContentText } from '../../features/seo/seo-content.js';
 import { SEO_GROUPS, SITE_NAME } from '../../features/seo/seo-pages.js';
 import { invalidateSeo } from '../../features/seo/seo-store.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
@@ -118,8 +119,8 @@ function RangeCounter({ value, range }) {
 /** Search result and social card previews of the final values (falls back like the website does). */
 function SeoPreviews({ form, page }) {
   const host = typeof window !== 'undefined' ? window.location.host : '';
-  const title = form.metaTitle || page.defaults?.metaTitle || SITE_NAME;
-  const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`;
+  // The written Meta Title is the whole title; empty = the original default title.
+  const title = form.metaTitle.trim() || SITE_NAME;
   const description = form.metaDescription || page.defaults?.metaDescription || 'وصف الصفحة في نتائج البحث.';
   const displayPath = form.canonicalUrl && !form.canonicalUrl.startsWith('/') ? form.canonicalUrl.replace(/^https:\/\//, '') : `${host}${form.canonicalUrl || page.path.replace(/\/\*$/, '/…')}`;
   const ogTitle = form.ogTitle || page.defaults?.ogTitle || title;
@@ -136,7 +137,7 @@ function SeoPreviews({ form, page }) {
           <span className="adm-seo-preview__url" dir="ltr">
             {displayPath}
           </span>
-          <span className="adm-seo-preview__title">{fullTitle}</span>
+          <span className="adm-seo-preview__title">{title}</span>
           <span className="adm-seo-preview__desc">{description}</span>
           {!form.robotsIndex ? (
             <Chip tone="danger" icon="visibility_off">
@@ -297,7 +298,8 @@ export function SeoEditor({ page, onSaved, onReset, toast }) {
           <div className="adm-field-with-counter">
             <TextInput
               label="Meta Title"
-              hint={`فارغ = "${page.defaults?.metaTitle || SITE_NAME}" (الافتراضي). يُضاف اسم الموقع تلقائياً.`}
+              placeholder={SITE_NAME}
+              hint={`النص الذي تكتبه يحل محل العنوان الافتراضي بالكامل. فارغ = "${SITE_NAME}" (الافتراضي).`}
               value={form.metaTitle}
               onChange={onText('metaTitle')}
               error={errors.metaTitle}
@@ -374,7 +376,9 @@ export function SeoEditor({ page, onSaved, onReset, toast }) {
           <ImageField label="صورة البطاقة (اختياري)" hint="فارغ = صورة المشاركة." value={form.twitterImageUrl} onChange={set('twitterImageUrl')} error={errors.twitterImageUrl} wide />
 
           <h3 className="adm-card__title">محتوى SEO (اختياري)</h3>
-          <p className="adm-muted">نص تعريفي يظهر في نهاية الصفحة على الموقع. اتركه فارغاً لعدم إظهار أي شيء.</p>
+          <p className="adm-muted">
+            نص تعريفي يظهر في نهاية الصفحة: أول {SEO_CONTENT_LIMITS.desktop} حرف على الكمبيوتر و{SEO_CONTENT_LIMITS.mobile} على الموبايل، ثم «اقرأ المزيد». اتركه فارغاً لعدم إظهار أي شيء.
+          </p>
           <TextInput label="العنوان" value={form.contentHeading} onChange={onText('contentHeading')} error={errors.contentHeading} maxLength={160} />
           <TextInput
             label="النص"
@@ -386,6 +390,11 @@ export function SeoEditor({ page, onSaved, onReset, toast }) {
             error={errors.contentBody}
             maxLength={5000}
           />
+          {seoContentText(form.contentBody).length > SEO_CONTENT_LIMITS.visible ? (
+            <p className="adm-muted" role="status">
+              النص أطول من {SEO_CONTENT_LIMITS.visible} حرف: لن يظهر للزوار، وسيبقى في كود الصفحة (HTML) فقط. قد تعتبر Google النص المخفي مخالفاً لسياساتها؛ الأفضل ألا يتجاوز هذا الحد.
+            </p>
+          ) : null}
         </div>
 
         <aside className="adm-stack">
@@ -436,7 +445,7 @@ export function SeoEditor({ page, onSaved, onReset, toast }) {
           <strong>{form.label || page.label}</strong>
           {confirm === 'restore' ? (
             <>
-              <span className="adm-muted">{`العنوان الافتراضي: ${page.defaults?.metaTitle || SITE_NAME}`}</span>
+              <span className="adm-muted">{`العنوان الافتراضي: ${SITE_NAME}`}</span>
               {page.defaults?.metaDescription ? <span className="adm-muted">{`الوصف الافتراضي: ${page.defaults.metaDescription}`}</span> : null}
               <span className="adm-muted">{`الفهرسة: ${page.defaults?.robotsIndex === false ? 'noindex' : 'index'}, ${page.defaults?.robotsFollow === false ? 'nofollow' : 'follow'}`}</span>
             </>
@@ -548,8 +557,11 @@ function RedirectsPanel() {
       .catch(() => setState((s) => ({ ...s, status: 'error' })));
   };
   return (
-    <details className="adm-card adm-stack" onToggle={(event) => event.currentTarget.open && state.status === 'idle' && load()}>
-      <summary className="adm-card__title">الروابط القديمة المحوَّلة</summary>
+    <details className="adm-card adm-stack adm-disclosure" onToggle={(event) => event.currentTarget.open && state.status === 'idle' && load()}>
+      <summary className="adm-card__title">
+        الروابط القديمة المحوَّلة
+        <Icon name="expand_more" size={22} />
+      </summary>
       <p className="adm-muted">عند تغيير معرّف خدمة أو صفحة يظل رابطها القديم يعمل ويحوّل إلى الرابط الحالي. تُدار تلقائياً.</p>
       {state.status === 'loading' ? <RowsSkeleton rows={3} label="جارٍ تحميل الروابط" /> : null}
       {state.status === 'error' ? <ErrorState error={{ message: 'تعذر تحميل الروابط القديمة' }} onRetry={load} /> : null}

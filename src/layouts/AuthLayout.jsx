@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import changePasswordHero from '../assets/auth/auth-change-password-hero.jpg';
 import loginHero from '../assets/auth/auth-login-hero.webp';
 import registerHero from '../assets/auth/auth-register-hero.webp';
 import securityHero from '../assets/auth/auth-security-hero.webp';
@@ -9,7 +10,7 @@ import { Icon } from '../design-system/Icon.jsx';
 
 /**
  * Marketing panel content per hero (design references 40-41). Static brand copy, no data.
- * `security` serves forgot password, OTP verification and reset.
+ * `security` serves forgot password, OTP verification and reset; `changePassword` the signed-in change.
  */
 const SHOWCASE = {
   login: {
@@ -44,6 +45,18 @@ const SHOWCASE = {
     points: [
       { icon: 'lock', text: 'رموز تحقق مؤقتة صالحة لفترة محدودة' },
       { icon: 'shield', text: 'تشفير كامل لبيانات الدخول وكلمات المرور' },
+    ],
+  },
+  changePassword: {
+    image: changePasswordHero,
+    position: 'center',
+    badge: 'أمان الحساب',
+    headline: 'حماية متكاملة لبياناتك ومستندات شركتك المالية',
+    body: 'نلتزم في دقة بأعلى معايير الأمان الرقمي لحفظ سرية ملفاتك الضريبية والمحاسبية وضمان وصولك الآمن في كل وقت.',
+    points: [
+      { icon: 'enhanced_encryption', text: 'تشفير متقدم لكلمات المرور وبيانات الدخول' },
+      { icon: 'notifications_active', text: 'تنبيهات فورية عند أي تحديث على إعدادات الأمان' },
+      { icon: 'verified_user', text: 'وصول آمن لجميع مستنداتك وطلباتك المعتمدة' },
     ],
   },
 };
