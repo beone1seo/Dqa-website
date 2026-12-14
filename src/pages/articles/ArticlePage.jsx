@@ -5,6 +5,7 @@ import { useArticleHeadExtras } from '../../features/articles/article-head.js';
 import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
+import { useOldAddressRedirect } from '../../routes/useOldAddressRedirect.js';
 import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';
 import { ArticleScreen, ArticleScreenSkeleton } from './ArticleScreen.jsx';
 
@@ -23,7 +24,11 @@ export default function ArticlePage() {
   const { slug = '' } = useParams();
   const { data: article, error, retry } = useArticle(slug);
   // 422: an address that cannot be an article's (invalid slug).
-  const missing = error?.status === 404 || error?.status === 422;
+  const notFound = error?.status === 404 || error?.status === 422;
+  // An article whose slug changed: its old address leads to the current one (normally answered by
+  // the web server with a 301 already; this covers the app's own navigation and the development server).
+  const oldAddress = useOldAddressRedirect(notFound);
+  const missing = notFound && oldAddress === 'none';
 
   const seo = article?.seo;
   useSeoOverride(
@@ -67,7 +72,7 @@ export default function ArticlePage() {
             }
           />
         </div>
-      ) : error ? (
+      ) : error && !notFound ? (
         <div className="art-container">
           <CatalogError error={error} onRetry={retry} />
         </div>

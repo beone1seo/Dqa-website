@@ -562,7 +562,7 @@ function RedirectsPanel() {
         الروابط القديمة المحوَّلة
         <Icon name="expand_more" size={22} />
       </summary>
-      <p className="adm-muted">عند تغيير معرّف خدمة أو صفحة يظل رابطها القديم يعمل ويحوّل إلى الرابط الحالي. تُدار تلقائياً.</p>
+      <p className="adm-muted">عند تغيير معرّف خدمة أو صفحة أو رابط مقال منشور يظل رابطه القديم يعمل ويحوّل إلى الرابط الحالي. تُدار تلقائياً.</p>
       {state.status === 'loading' ? <RowsSkeleton rows={3} label="جارٍ تحميل الروابط" /> : null}
       {state.status === 'error' ? <ErrorState error={{ message: 'تعذر تحميل الروابط القديمة' }} onRetry={load} /> : null}
       {state.status === 'success' && state.redirects.length === 0 ? <EmptyState icon="alt_route" title="لا توجد روابط قديمة" /> : null}

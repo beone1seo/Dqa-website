@@ -303,7 +303,7 @@ export default function AdminArticleEditorPage() {
                   onChange={set('slug')}
                   error={errors.slug}
                   placeholder="tax-return-guide"
-                  hint={`حروف إنجليزية صغيرة وأرقام وشرطات. الرابط: ${SITE_ORIGIN}/articles/${slugPreview || '…'}${published ? ' — تغييره يغيّر رابط المقال المنشور.' : ''}`}
+                  hint={`حروف إنجليزية صغيرة وأرقام وشرطات. الرابط: ${SITE_ORIGIN}/articles/${slugPreview || '…'}${article?.publishedAt && article.slug ? ' — عند تغييره يظل الرابط القديم يعمل ويحوّل إلى الجديد (301).' : ''}`}
                 />
                 {!form.slug && suggestSlug(form.title) ? (
                   <div>
