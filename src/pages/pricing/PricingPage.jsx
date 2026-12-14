@@ -40,11 +40,24 @@ function PriceCard({ item, currency }) {
   );
 }
 
+/** Right above the price tables, always visible: the prices are minimum fees, not final ones. */
+function MinimumFeesNotice() {
+  return (
+    <div className="pricing-minimum" role="note">
+      <Icon name="info" size={24} />
+      <div className="pricing-minimum__copy">
+        <p className="pricing-minimum__label">الحد الأدنى للأتعاب</p>
+        <p className="pricing-minimum__text">الأسعار الموضحة تمثل الحد الأدنى للأتعاب، وليست أسعارًا ثابتة أو نهائية.</p>
+      </div>
+    </div>
+  );
+}
+
 /**
  * "أسعارنا" (design reference dqa_web_pricing_desktop_responsive.html): intro banner, a filter chip
  * per section with "فتح جميع الأقسام", the sections as accordions (rows, or package cards), and the
  * "اطلب عرض سعر" call to action. Every text and price comes from GET /api/pricing (managed in
- * "إدارة الأسعار"); nothing is written here.
+ * "إدارة الأسعار"), except the fixed minimum fees notice.
  */
 export default function PricingPage() {
   const { data, loading, error, retry } = usePricing();
@@ -53,9 +66,9 @@ export default function PricingPage() {
 
   /** 'all' or a section id. */
   const [filter, setFilter] = useState('all');
-  /** Sections opened / closed by the visitor; the others follow their "expanded" setting. */
+  /** Sections opened / closed by the visitor; all are closed to start with. */
   const [toggled, setToggled] = useState({});
-  const isOpen = (section) => toggled[section.id] ?? section.expanded;
+  const isOpen = (section) => toggled[section.id] ?? false;
   const visible = filter === 'all' ? sections : sections.filter((section) => section.id === filter);
   const allOpen = visible.length > 0 && visible.every(isOpen);
 
@@ -94,6 +107,8 @@ export default function PricingPage() {
             {allOpen ? 'إغلاق الأقسام' : 'فتح جميع الأقسام'}
           </button>
         </div>
+
+        <MinimumFeesNotice />
 
         {visible.map((section) => {
           const open = isOpen(section);

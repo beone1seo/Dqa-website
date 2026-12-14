@@ -89,8 +89,8 @@ function ServiceAccordion({ service, open, onToggle }) {
 
 /**
  * "جميع الخدمات" (design dqa_web_services_desktop.html): searchable list of every active service,
- * filtered by the categories they are published under, one card open at a time (the first one to
- * start with). Content comes only from the API (GET /api/services).
+ * filtered by the categories they are published under, all cards closed to start with and one open at
+ * a time. Content comes only from the API (GET /api/services).
  */
 export default function ServicesPage() {
   const { data, loading, error, retry } = useServiceTree();
@@ -105,13 +105,12 @@ export default function ServicesPage() {
     () => filterServices(all, deferredQuery).filter((service) => !activeCategory || service.category === activeCategory),
     [all, deferredQuery, activeCategory],
   );
-  /** undefined = untouched: the first service shown is open; null = all closed. */
-  const [expanded, setExpanded] = useState(undefined);
-  const openSlug = expanded === undefined ? services[0]?.slug : expanded;
+  /** Slug of the open service; null = all closed (nothing opens by itself). */
+  const [openSlug, setOpenSlug] = useState(null);
 
   const pickCategory = (value, event) => {
     setCategory(value);
-    setExpanded(undefined);
+    setOpenSlug(null);
     // Phones: the categories are a horizontal slider; bring a partly hidden one fully into view.
     event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   };
@@ -129,7 +128,7 @@ export default function ServicesPage() {
             key={service.slug}
             service={service}
             open={service.slug === openSlug}
-            onToggle={() => setExpanded(service.slug === openSlug ? null : service.slug)}
+            onToggle={() => setOpenSlug(service.slug === openSlug ? null : service.slug)}
           />
         ))}
       </ul>
