@@ -151,6 +151,16 @@
 .mydocs-modal .profile-btn--soft:hover:not(:disabled) { background: #e9eef6; }
 .profile-dialog__actions .mydocs-btn { padding-inline: 12px; }
 
+/* Delete account (design dqa_web (3).html): red warning icon and confirmation button. */
+.profile-dialog__icon--danger { width: 64px; height: 64px; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+.mydocs-modal .profile-btn--danger { background: #dc2626; color: var(--color-white); }
+.mydocs-modal .profile-btn--danger:hover:not(:disabled) { background: #b91c1c; }
+.profile-dialog .form-alert { width: 100%; text-align: start; }
+button.profile-setting { width: 100%; font: inherit; text-align: start; cursor: pointer; }
+.profile-setting--danger:hover { border-color: #fecaca; }
+.profile-setting__icon--danger { background: #fef2f2; color: #dc2626; }
+.profile-setting--danger .profile-setting__title { color: #dc2626; }
+
 .profile-password-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-top: 6px; }
 .profile-password-actions .dqa-button { height: 54px; }
 

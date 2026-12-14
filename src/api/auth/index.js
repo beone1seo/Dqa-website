@@ -3,6 +3,7 @@
  * operation. Import from here: `import { authApi } from '../../api/auth/index.js'`.
  */
 import { changePassword } from './changePassword.js';
+import { deleteAccount } from './deleteAccount.js';
 import { getVerificationStatus, resendVerification, verifyEmail } from './emailVerification.js';
 import { login } from './login.js';
 import { logout } from './logout.js';
@@ -24,4 +25,5 @@ export const authApi = {
   verifyResetOtp,
   resetPassword,
   changePassword,
+  deleteAccount,
 };

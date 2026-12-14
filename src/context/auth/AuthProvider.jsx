@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isApiClientError, setSessionRefresher, setUnauthorizedHandler } from '../../api/index.js';
 import { authApi } from '../../api/auth/index.js';
 import { AuthContext } from './auth-context.js';
+import { clearAllDrafts } from '../../features/questionnaire/draft.js';
 import { normalizeEmail } from '../../utils/validation.js';
 
 /**
@@ -164,6 +165,21 @@ export function AuthProvider({ children }) {
     setStatus('signedOut');
   }, []);
 
+  /**
+   * Deletes the signed-in account on the server (every session revoked, cookies cleared), then
+   * forgets everything this tab kept for it. Throws when the server refused: nothing changes then.
+   */
+  const deleteAccount = useCallback(async () => {
+    await authApi.deleteAccount();
+    clearAllDrafts();
+    writeGuest(false);
+    setUser(null);
+    setVerification(null);
+    setRecovery(null);
+    setWelcomePending(false);
+    setStatus('signedOut');
+  }, []);
+
   const startRecovery = useCallback(async (rawEmail) => {
     const email = normalizeEmail(rawEmail);
     const result = await authApi.forgotPassword(email);
@@ -226,6 +242,7 @@ export function AuthProvider({ children }) {
       cancelVerification,
       continueAsGuest,
       logout,
+      deleteAccount,
       startRecovery,
       resendRecovery,
       verifyRecoveryOtp,
@@ -235,7 +252,7 @@ export function AuthProvider({ children }) {
       welcomePending,
       consumeWelcome,
     }),
-    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery, updateUser],
+    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, deleteAccount, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery, updateUser],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

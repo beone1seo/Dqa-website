@@ -29,3 +29,13 @@ export function clearDraft(serviceId) {
     /* nothing was stored */
   }
 }
+
+/** Forgets every unfinished questionnaire of this tab (the account was deleted). */
+export function clearAllDrafts() {
+  try {
+    const keys = Array.from({ length: window.sessionStorage.length }, (_, index) => window.sessionStorage.key(index));
+    for (const key of keys) if (key?.startsWith(keyOf(''))) window.sessionStorage.removeItem(key);
+  } catch {
+    /* storage blocked: nothing was stored */
+  }
+}

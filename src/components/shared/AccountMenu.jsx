@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../../context/auth/auth-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
+import { useDeleteAccountConfirm } from '../../hooks/useDeleteAccountConfirm.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 
 /** First letter of the first two names ("أحمد محمود" -> "أم"). */
@@ -14,7 +15,8 @@ const initialsOf = (user) =>
 /**
  * Account toggle of the website navbars (reference م1): navy initials avatar, the customer's name
  * and a chevron; it opens a dropdown with the account (name + email), the signed-in pages that
- * exist on the website (الملف الشخصي, مستنداتي, طلباتي, الإشعارات, the Dashboard for admins) and "تسجيل الخروج".
+ * exist on the website (الملف الشخصي, مستنداتي, طلباتي, الإشعارات, the Dashboard for admins), "حذف الحساب"
+ * (customers; its confirmation dialog lives here) and "تسجيل الخروج".
  * Closes on outside click, Escape (focus returns to the toggle), choosing an item and navigation.
  * Rendered only for a signed-in customer.
  */
@@ -27,6 +29,7 @@ export function AccountMenu({ onSignOut, className = '' }) {
   const rootRef = useRef(null);
   const toggleRef = useRef(null);
   const menuId = useId();
+  const { askDeleteAccount, deleteAccountDialog } = useDeleteAccountConfirm();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -105,6 +108,19 @@ export function AccountMenu({ onSignOut, className = '' }) {
             </NavLink>
           ) : null}
           <div className="account-menu__divider" role="separator" />
+          {user?.role !== 'admin' ? (
+            <button
+              type="button"
+              role="menuitem"
+              className="account-menu__item account-menu__item--danger"
+              onClick={() => {
+                close();
+                askDeleteAccount();
+              }}>
+              <Icon name="delete" size={18} />
+              <span>حذف الحساب</span>
+            </button>
+          ) : null}
           <button
             type="button"
             role="menuitem"
@@ -118,6 +134,7 @@ export function AccountMenu({ onSignOut, className = '' }) {
           </button>
         </div>
       ) : null}
+      {deleteAccountDialog}
     </div>
   );
 }

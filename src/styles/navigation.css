@@ -165,6 +165,7 @@
 .account-menu__item.is-active { background: #fff7f2; color: #ac3400; font-weight: 700; }
 .account-menu__divider { height: 1px; margin-block: 4px; background: rgb(214 227 255 / 0.7); }
 .account-menu__item--logout { color: #ac3400; }
+.account-menu__item--danger { color: #dc2626; }
 /* Never wider than the screen; the panel opens toward the inside of the page from the toggle. */
 .account-menu__panel { max-width: calc(100vw - 32px); }
 /* Home header: same round bell; below 768px the account lives in the mobile menu. */

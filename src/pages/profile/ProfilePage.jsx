@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { PushToggle } from '../../components/notifications/PushToggle.jsx';
+import { useDeleteAccountConfirm } from '../../hooks/useDeleteAccountConfirm.jsx';
 import { useLogoutConfirm } from '../../hooks/useLogoutConfirm.jsx';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { useAuth } from '../../context/auth/auth-context.js';
@@ -141,6 +142,7 @@ export default function ProfilePage() {
   const { user } = useAuth();
   const resource = useProfile();
   const { askLogout, logoutDialog } = useLogoutConfirm();
+  const { askDeleteAccount, deleteAccountDialog } = useDeleteAccountConfirm();
   const [editing, setEditing] = useState(false);
   /** Set when "استكمال البيانات" sent the user back here after saving. */
   const savedElsewhere = Boolean(location.state?.profileSaved);
@@ -228,6 +230,19 @@ export default function ProfilePage() {
               <h2 className="profile-title">إعدادات الحساب والأمان</h2>
               <SettingLink to={ROUTES.changePassword} icon="lock" tone="orange" title="تغيير كلمة المرور" text="قم بتحديث كلمة المرور الخاصة بحسابك" />
               <SettingLink to={ROUTES.myDocuments} icon="folder_open" tone="navy" title="مستنداتي" text="عرض وإدارة مستنداتك وملفاتك المحفوظة" />
+              {/* Admin accounts are managed by the server's setup script (the API refuses them). */}
+              {user.role !== 'admin' ? (
+                <button type="button" className="profile-setting profile-setting--danger" onClick={askDeleteAccount}>
+                  <span className="profile-setting__icon profile-setting__icon--danger" aria-hidden="true">
+                    <Icon name="delete" size={20} />
+                  </span>
+                  <span className="profile-setting__copy">
+                    <span className="profile-setting__title">حذف الحساب</span>
+                    <span className="profile-setting__text">حذف حسابك وبياناتك من دقة</span>
+                  </span>
+                  <Icon name="chevron_left" size={20} className="profile-chevron" />
+                </button>
+              ) : null}
             </section>
 
             <section className="mydocs-card profile-preferences">
@@ -248,6 +263,7 @@ export default function ProfilePage() {
         }}
       />
       {logoutDialog}
+      {deleteAccountDialog}
       <Toast toast={toast} />
     </SiteLayout>
   );
