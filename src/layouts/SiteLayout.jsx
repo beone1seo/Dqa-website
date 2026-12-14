@@ -26,6 +26,7 @@ const NAV = [
   { to: ROUTES.healthCheck, label: 'الفحص السريع' },
   { pageKey: 'about', label: 'من نحن' },
   { to: ROUTES.pricing, label: 'أسعارنا' },
+  { to: ROUTES.calculator, label: 'الآلة الحاسبة' },
   { to: ROUTES.contact, label: 'تواصل معنا' },
 ];
 

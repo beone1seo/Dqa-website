@@ -32,6 +32,8 @@ export const ROUTES = Object.freeze({
   healthCheck: '/health-check',
   /** "أسعارنا" (designs dqa_web_pricing_desktop_responsive / dqa_pricing), prices from GET /api/pricing. */
   pricing: '/pricing',
+  /** "الآلة الحاسبة" (DQA_Dynamic_Client_System_v13.xlsx); its pages are /calculator/<tax|advisor|references>. */
+  calculator: '/calculator',
   /** Admin Dashboard (role admin only). */
   admin: '/admin',
   adminServices: '/admin/services',
@@ -59,6 +61,8 @@ export const ROUTES = Object.freeze({
   adminContact: '/admin/contact',
   /** "إدارة الأسعار": pricing sections and items. */
   adminPricing: '/admin/pricing',
+  /** "إدارة الآلة الحاسبة": pages, calculators, advisor rules and their approval, references. */
+  adminCalculators: '/admin/calculators',
   /** Notification campaigns (compose, send, history). */
   adminNotifications: '/admin/notifications',
 });
@@ -72,6 +76,9 @@ export function contactPath({ serviceId, topic } = {}) {
   if (serviceId) return `${ROUTES.contact}?service=${encodeURIComponent(serviceId)}`;
   return topic ? `${ROUTES.contact}?topic=${encodeURIComponent(topic)}` : ROUTES.contact;
 }
+
+/** One page of "الآلة الحاسبة": 'tax' | 'advisor' | 'references'. */
+export const calculatorPagePath = (key) => `${ROUTES.calculator}/${encodeURIComponent(key)}`;
 
 /** @param {string} id @param {'documents'} [focus] */
 export const requestPath = (id, focus) => `${ROUTES.requests}/${encodeURIComponent(id)}${focus ? `?focus=${focus}` : ''}`;

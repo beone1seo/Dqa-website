@@ -201,6 +201,38 @@ export const adminApi = {
   deletePricingItem: (sectionId, itemId) => api.delete(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items/${encodeURIComponent(itemId)}`),
   reorderPricingItems: (sectionId, orderedIds) => api.put(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items/reorder`, { orderedIds }, json),
 
+  // "إدارة الآلة الحاسبة" (public: GET /api/calculators)
+  calculators: () => api.get('/admin/calculators'),
+  saveCalculatorSettings: (body) => api.put('/admin/calculators/settings', body, json),
+  updateCalculatorPage: (key, body) => api.patch(`/admin/calculators/pages/${encodeURIComponent(key)}`, body, json),
+  reorderCalculatorPages: (orderedKeys) => api.put('/admin/calculators/pages/reorder', { orderedKeys }, json),
+  reorderCalculatorTools: (pageKey, orderedKeys) => api.put(`/admin/calculators/pages/${encodeURIComponent(pageKey)}/tools/reorder`, { orderedKeys }, json),
+  /** title, description, icon, isVisible, isEnabled, texts (labels). */
+  updateCalculatorTool: (key, body) => api.patch(`/admin/calculators/tools/${encodeURIComponent(key)}`, body, json),
+  /** Tax rules: saved as a draft, applied only by publishCalculatorDraft. */
+  saveCalculatorDraft: (key, config) => api.put(`/admin/calculators/tools/${encodeURIComponent(key)}/draft`, { config }, json),
+  discardCalculatorDraft: (key) => api.delete(`/admin/calculators/tools/${encodeURIComponent(key)}/draft`),
+  publishCalculatorDraft: (key) => api.post(`/admin/calculators/tools/${encodeURIComponent(key)}/publish`, { confirm: true }, json),
+  /** Reference tables and the situation question (applied directly). */
+  saveCalculatorContent: (key, config) => api.put(`/admin/calculators/tools/${encodeURIComponent(key)}/content`, { config }, json),
+  /** Advisor questions and options; dryRun only reports the combinations kept / added / removed. */
+  saveAdvisorQuestions: (key, questions, dryRun = false) => api.put(`/admin/calculators/tools/${encodeURIComponent(key)}/questions`, { questions, dryRun }, json),
+  advisorOutcomes: (key, params) => api.get(`/admin/calculators/tools/${encodeURIComponent(key)}/outcomes`, { params }),
+  /**
+   * Recommendation / documents of a combination added in the Dashboard (no formula output): the
+   * visible formulas are the only source of every workbook combination.
+   * @param {{ field: 'recommendation'|'documents', source: 'formula'|'custom', text?: string }} body
+   */
+  approveAdvisorOutcome: (key, id, body) => api.patch(`/admin/calculators/tools/${encodeURIComponent(key)}/outcomes/${encodeURIComponent(id)}`, body, json),
+  /** Admin fee of one combination, shown instead of the formula fee (audited). */
+  setAdvisorFee: (key, id, fee) => api.put(`/admin/calculators/tools/${encodeURIComponent(key)}/outcomes/${encodeURIComponent(id)}/fee`, { fee }, json),
+  /** Back to the formula fee of the workbook (audited). */
+  restoreAdvisorFee: (key, id) => api.delete(`/admin/calculators/tools/${encodeURIComponent(key)}/outcomes/${encodeURIComponent(id)}/fee`),
+  /** Fee audit trail: admin, old / new value, time. params: { page, limit, outcome? } */
+  advisorFeeChanges: (key, params) => api.get(`/admin/calculators/tools/${encodeURIComponent(key)}/fee-changes`, { params }),
+  /** Back to DQA_Dynamic_Client_System_v13.xlsx (tax rules come back as a draft). */
+  restoreCalculatorTool: (key) => api.post(`/admin/calculators/tools/${encodeURIComponent(key)}/restore`, { confirm: true }, json),
+
   seoPages: () => api.get('/admin/seo/pages'),
   saveSeoPage: (key, body) => api.put(`/admin/seo/pages/${encodeURIComponent(key)}`, body, json),
   resetSeoPage: (key) => api.delete(`/admin/seo/pages/${encodeURIComponent(key)}`),

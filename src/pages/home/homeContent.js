@@ -17,6 +17,7 @@ export const SECTION_IDS = {
   steps: 'how-it-works',
   about: 'about',
   pricing: 'pricing',
+  calculator: 'calculator',
   contact: 'contact',
 };
 
@@ -29,6 +30,8 @@ export const NAV_ITEMS = [
   { id: SECTION_IDS.about, label: 'من نحن', pageKey: 'about' },
   // أسعارنا is its own page (prices from the backend, managed in "إدارة الأسعار").
   { id: SECTION_IDS.pricing, label: 'أسعارنا', route: ROUTES.pricing },
+  // "الآلة الحاسبة" is its own page (calculators managed in "إدارة الآلة الحاسبة").
+  { id: SECTION_IDS.calculator, label: 'الآلة الحاسبة', route: ROUTES.calculator },
   // تواصل معنا is its own page (contact details from the backend, and the contact form).
   { id: SECTION_IDS.contact, label: 'تواصل معنا', route: ROUTES.contact },
 ];

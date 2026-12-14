@@ -474,7 +474,8 @@
 /* 1024–1279px: the full navigation and the actions need the tagline's room. */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
   .home-header__tagline { display: none; }
-  .home-nav { gap: 16px; }
+  /* Seven links (with "الآلة الحاسبة"). */
+  .home-nav { gap: 12px; }
 }
 
 /* ---------------------------------------------------------------- live services (backend) */

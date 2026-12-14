@@ -12,6 +12,7 @@ import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage.jsx';
 import AdminOverviewPage from '../pages/admin/AdminOverviewPage.jsx';
 import AdminPagesPage from '../pages/admin/AdminPagesPage.jsx';
 import AdminPricingPage from '../pages/admin/AdminPricingPage.jsx';
+import AdminCalculatorsPage from '../pages/admin/AdminCalculatorsPage.jsx';
 import AdminQuestionnairesPage from '../pages/admin/AdminQuestionnairesPage.jsx';
 import AdminReviewRequestDetailPage from '../pages/admin/AdminReviewRequestDetailPage.jsx';
 import AdminReviewRequestsPage from '../pages/admin/AdminReviewRequestsPage.jsx';
@@ -27,6 +28,8 @@ import { ContentPageModalRoute, ContentPageRoute, MissingAddress, PageKeyRoute }
 import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
 import HealthCheckPage from '../pages/health-check/HealthCheckPage.jsx';
 import PricingPage from '../pages/pricing/PricingPage.jsx';
+import CalculatorHomePage from '../pages/calculator/CalculatorHomePage.jsx';
+import CalculatorSectionPage from '../pages/calculator/CalculatorSectionPage.jsx';
 import HomePage from '../pages/home/HomePage.jsx';
 import LoginPage from '../pages/login/LoginPage.jsx';
 import NotificationsPage from '../pages/notifications/NotificationsPage.jsx';
@@ -91,6 +94,9 @@ export default function AppRoutes() {
         <Route path={ROUTES.healthCheck} element={<HealthCheckPage />} />
         {/* "أسعارنا": public, prices managed in "إدارة الأسعار". */}
         <Route path={ROUTES.pricing} element={<PricingPage />} />
+        {/* "الآلة الحاسبة": public (guests included), content and results from the backend. */}
+        <Route path={ROUTES.calculator} element={<CalculatorHomePage />} />
+        <Route path={`${ROUTES.calculator}/:pageKey`} element={<CalculatorSectionPage />} />
         {/* "تواصل معانا": public; the conversations belong to the signed-in customer (scoped by the backend). */}
         <Route path={ROUTES.contact} element={<ContactPage />} />
         <Route path={ROUTES.messages} element={<SignedInOnly><MessagesPage /></SignedInOnly>} />
@@ -113,6 +119,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
         <Route path={ROUTES.adminPages} element={<AdminOnly><AdminPagesPage /></AdminOnly>} />
         <Route path={ROUTES.adminPricing} element={<AdminOnly><AdminPricingPage /></AdminOnly>} />
+        <Route path={ROUTES.adminCalculators} element={<AdminOnly><AdminCalculatorsPage /></AdminOnly>} />
         <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
         {/* Anything else: an old address is replaced by the current one, otherwise the not-found page. */}
         <Route path="*" element={<MissingAddress />} />

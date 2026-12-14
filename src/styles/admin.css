@@ -616,3 +616,27 @@
   .adm-table--cards .adm-link { display: inline-flex; align-items: center; min-height: 36px; }
   .adm-pagination { justify-content: center; }
 }
+
+/* ---------------------------------------------------------------- "إدارة الآلة الحاسبة" (AdminCalculatorsPage) */
+.adm-calc-errors { align-items: flex-start; }
+.adm-calc-errors ul { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 2px; }
+.adm-calc-grid td { vertical-align: top; min-width: 120px; }
+.adm-calc-grid .adm-input--area { min-height: 64px; }
+.adm-calc-entry { background: var(--adm-bg); box-shadow: none; }
+.adm-calc-entry__head { justify-content: space-between; }
+.adm-calc-option { align-items: center; }
+.adm-calc-option .adm-field { flex: 1; min-width: 0; }
+.adm-calc-option__num { min-width: 20px; text-align: center; }
+.adm-calc-danger { color: var(--adm-danger); font-weight: 700; }
+.adm-calc-field { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--adm-border); }
+.adm-calc-source { padding: 10px 12px; border-radius: 10px; background: var(--adm-bg); border: 1px solid var(--adm-border); }
+.adm-calc-source.is-chosen { border-color: var(--adm-success); background: #eef8f2; }
+.adm-calc-source__label { display: block; margin-bottom: 4px; font: 700 12px/1.5 var(--font-arabic); color: var(--adm-slate); }
+.adm-calc-source p { margin: 0; }
+.adm-calc-formula {
+  margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--adm-navy-deep); color: #e3e9f3; text-align: left;
+  font: 500 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto;
+}
+.adm-calc-source--edited { border-color: var(--adm-orange-strong); background: var(--adm-tint-orange); }
+.adm-calc-history summary { cursor: pointer; font-size: 13px; }
+.adm-calc-history__answers { min-width: 220px; font-size: 12.5px; }

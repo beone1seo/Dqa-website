@@ -20,6 +20,7 @@ import './styles/skeleton.css';
 import './styles/documents.css';
 import './styles/content-pages.css';
 import './styles/pricing.css';
+import './styles/calculator.css';
 import './styles/profile.css';
 import './styles/not-found.css';
 import './styles/contact.css';
