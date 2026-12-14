@@ -71,6 +71,10 @@ export const ROUTES = Object.freeze({
   adminLogs: '/admin/logs',
   /** An invitation to join the Dashboard administrators (?invitation=<reference>), any signed-in account. */
   adminInvitation: '/admin-invitation',
+  /** "المقالات": published articles (public), /articles/<slug> for one article. */
+  articles: '/articles',
+  /** "المقالات" in the Dashboard: list, /new, /<id> (editor), /<id>/preview. */
+  adminArticles: '/admin/articles',
 });
 
 /**
@@ -89,6 +93,9 @@ export const calculatorPagePath = (key) => `${ROUTES.calculator}/${encodeURIComp
 /** @param {string} id @param {'documents'} [focus] */
 export const requestPath = (id, focus) => `${ROUTES.requests}/${encodeURIComponent(id)}${focus ? `?focus=${focus}` : ''}`;
 export const messagePath = (id) => `${ROUTES.messages}/${encodeURIComponent(id)}`;
+export const articlePath = (slug) => `${ROUTES.articles}/${encodeURIComponent(slug)}`;
+export const adminArticlePath = (id) => `${ROUTES.adminArticles}/${encodeURIComponent(id)}`;
+export const adminArticlePreviewPath = (id) => `${ROUTES.adminArticles}/${encodeURIComponent(id)}/preview`;
 export const adminMessagePath = (id) => `${ROUTES.adminMessages}/${encodeURIComponent(id)}`;
 /** The documents of the customer who uploaded this document. */
 export const adminUploadedDocumentPath = (id) => `${ROUTES.adminDocuments}?document=${encodeURIComponent(id)}`;

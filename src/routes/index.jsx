@@ -21,6 +21,11 @@ import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
 import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
 import AdminAdminsPage from '../pages/admin/AdminAdminsPage.jsx';
 import AdminLogsPage from '../pages/admin/AdminLogsPage.jsx';
+import AdminArticlesPage from '../pages/admin/AdminArticlesPage.jsx';
+import AdminArticleEditorPage from '../pages/admin/AdminArticleEditorPage.jsx';
+import AdminArticlePreviewPage from '../pages/admin/AdminArticlePreviewPage.jsx';
+import ArticlesPage from '../pages/articles/ArticlesPage.jsx';
+import ArticlePage from '../pages/articles/ArticlePage.jsx';
 import AdminInvitationPage from '../pages/admin-invitation/AdminInvitationPage.jsx';
 import ContactPage from '../pages/contact/ContactPage.jsx';
 import MessagePage from '../pages/contact/MessagePage.jsx';
@@ -97,6 +102,9 @@ export default function AppRoutes() {
         <Route path={ROUTES.healthCheck} element={<HealthCheckPage />} />
         {/* "أسعارنا": public, prices managed in "إدارة الأسعار". */}
         <Route path={ROUTES.pricing} element={<PricingPage />} />
+        {/* "المقالات": public, published articles only (prerendered HTML is served for crawlers, see public/.htaccess). */}
+        <Route path={ROUTES.articles} element={<ArticlesPage />} />
+        <Route path={`${ROUTES.articles}/:slug`} element={<ArticlePage />} />
         {/* "الآلة الحاسبة": public (guests included), content and results from the backend. */}
         {/* "الآلة الحاسبة": signed-in users only (the API answers guests 401); Login brings them back here. */}
         <Route path={ROUTES.calculator} element={<SignedInOnly><CalculatorHomePage /></SignedInOnly>} />
@@ -127,6 +135,9 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminNotifications} element={<AdminOnly page="notifications"><AdminNotificationsPage /></AdminOnly>} />
         <Route path={ROUTES.adminAdmins} element={<AdminOnly page="admins"><AdminAdminsPage /></AdminOnly>} />
         <Route path={ROUTES.adminLogs} element={<AdminOnly page="logs"><AdminLogsPage /></AdminOnly>} />
+        <Route path={ROUTES.adminArticles} element={<AdminOnly page="articles"><AdminArticlesPage /></AdminOnly>} />
+        <Route path={`${ROUTES.adminArticles}/:id`} element={<AdminOnly page="articles"><AdminArticleEditorPage /></AdminOnly>} />
+        <Route path={`${ROUTES.adminArticles}/:id/preview`} element={<AdminOnly page="articles"><AdminArticlePreviewPage /></AdminOnly>} />
         {/* An invitation to join the Dashboard administrators: any signed-in account answers its own. */}
         <Route path={ROUTES.adminInvitation} element={<SignedInOnly><AdminInvitationPage /></SignedInOnly>} />
         {/* Anything else: an old address is replaced by the current one, otherwise the not-found page. */}

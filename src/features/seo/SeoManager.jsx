@@ -75,14 +75,16 @@ function computeMeta(pathname, pages, override) {
   const canonical = absoluteUrl(o.explicitCanonical || patternCanonical, origin) || `${origin}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`;
   const robotsIndex = o.noindex ? false : (page?.custom ? s.robotsIndex : d.robotsIndex) ?? true;
   const robotsFollow = (page?.custom ? s.robotsFollow : d.robotsFollow) ?? true;
-  const ogTitle = clean(s.ogTitle || d.ogTitle || title, 120);
-  const ogDescription = clean(s.ogDescription || d.ogDescription || description, 320);
+  // explicitOg* / explicitKeywords: an item's own values (an article), which win like explicitDescription.
+  const ogTitle = clean(o.explicitOgTitle || s.ogTitle || d.ogTitle || title, 120);
+  const ogDescription = clean(o.explicitOgDescription || s.ogDescription || d.ogDescription || description, 320);
   const twitterImage = assetUrl(s.twitterImageUrl || d.twitterImageUrl) || image;
 
   return {
     documentTitle: customTitle || title === SITE_NAME ? title : `${title} | ${SITE_NAME}`,
     description,
-    keywords: clean(s.keywords || d.keywords, 300),
+    keywords: clean(o.explicitKeywords || s.keywords || d.keywords, 300),
+    ogType: o.ogType === 'article' ? 'article' : 'website',
     robots: `${robotsIndex ? 'index' : 'noindex'}, ${robotsFollow ? 'follow' : 'nofollow'}`,
     canonical,
     og: { title: ogTitle, description: ogDescription, image, url: canonical },
@@ -130,7 +132,7 @@ function applyMeta(meta) {
   setTag('meta[name="keywords"]', metaByName('keywords'), meta.keywords);
   setTag('meta[name="robots"]', metaByName('robots'), meta.robots);
   setTag('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), meta.canonical);
-  setTag('meta[property="og:type"]', metaByProperty('og:type'), 'website');
+  setTag('meta[property="og:type"]', metaByProperty('og:type'), meta.ogType);
   setTag('meta[property="og:site_name"]', metaByProperty('og:site_name'), SITE_NAME);
   setTag('meta[property="og:locale"]', metaByProperty('og:locale'), 'ar_EG');
   setTag('meta[property="og:title"]', metaByProperty('og:title'), meta.og.title);
@@ -170,7 +172,9 @@ export function SeoProvider({ children }) {
 
 /**
  * A page's own metadata (from its content). `title`, `description`, `image` are the page's
- * values; `metaTitle` and `explicit*` are values set for this specific item (a service's own SEO),
+ * values; `metaTitle` and `explicit*` are values set for this specific item (a service's or an
+ * article's own SEO: explicitDescription, explicitKeywords, explicitOgTitle, explicitOgDescription,
+ * explicitImage, explicitCanonical; `ogType: 'article'` for an article),
  * which always win; `metaTitle` is used exactly as written (no site name added). Pass null
  * while the content is loading.
  */

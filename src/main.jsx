@@ -26,6 +26,7 @@ import './styles/not-found.css';
 import './styles/contact.css';
 import './styles/questionnaire.css';
 import './styles/requests.css';
+import './styles/articles.css';
 import { NotificationToasts } from './components/notifications/NotificationToasts.jsx';
 import { AuthProvider } from './context/auth/AuthProvider.jsx';
 import { InboxProvider } from './context/inbox/InboxProvider.jsx';

@@ -21,6 +21,7 @@ export const ADMIN_NAV = [
   { to: ROUTES.adminDocuments, page: 'documents', label: 'مستندات العملاء', icon: 'folder_shared' },
   { to: ROUTES.adminNotifications, page: 'notifications', label: 'إدارة الإشعارات', icon: 'campaign' },
   { to: ROUTES.adminPages, page: 'pages', label: 'إدارة الصفحات', icon: 'article' },
+  { to: ROUTES.adminArticles, page: 'articles', label: 'المقالات', icon: 'newspaper' },
   { to: ROUTES.adminPricing, page: 'pricing', label: 'إدارة الأسعار', icon: 'payments' },
   { to: ROUTES.adminCalculators, page: 'calculators', label: 'إدارة الآلة الحاسبة', icon: 'calculate' },
   { to: ROUTES.adminContact, page: 'contact', label: 'بيانات التواصل', icon: 'call' },

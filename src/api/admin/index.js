@@ -262,6 +262,26 @@ export const adminApi = {
   // "Logs" (read-only). params: { page, limit, email, module, action, result, from, to }
   logs: (params) => api.get('/admin/logs', { params }),
   log: (id) => api.get(`/admin/logs/${encodeURIComponent(id)}`),
+
+  // "المقالات". params: { page, status, q }
+  articles: (params) => api.get('/admin/articles', { params }),
+  article: (id) => api.get(`/admin/articles/${encodeURIComponent(id)}`),
+  createArticle: (body) => api.post('/admin/articles', body, json),
+  saveArticle: (id, body) => api.put(`/admin/articles/${encodeURIComponent(id)}`, body, json),
+  publishArticle: (id) => api.post(`/admin/articles/${encodeURIComponent(id)}/publish`, {}, json),
+  unpublishArticle: (id) => api.post(`/admin/articles/${encodeURIComponent(id)}/unpublish`, {}, json),
+  deleteArticle: (id) => api.delete(`/admin/articles/${encodeURIComponent(id)}`),
+  articleLinkTargets: () => api.get('/admin/articles/link-targets'),
+  /**
+   * Article image (multipart): optimized by the API (resized, WebP); the same image is stored once.
+   * @param {File} file
+   * @returns {Promise<{ key: string, url: string, width: number, height: number }>}
+   */
+  uploadArticleImage: (file) => {
+    const body = new FormData();
+    body.append('image', file);
+    return api.post('/admin/articles/images', body, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120_000 });
+  },
 };
 
 /** The invited account's side: open and answer a Dashboard invitation (any signed-in account). */

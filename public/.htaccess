@@ -3,6 +3,7 @@
 # (public_html) next to index.html.
 #
 # - Real files and directories (index.html, /assets/*, /sw.js, favicons, icons.svg) are served as-is.
+# - /articles and /articles/<slug> are answered with their prerendered page when it exists (see below).
 # - Any other path (/login, /register, /terms, /privacy, ...) is answered with index.html so the
 #   client-side router (BrowserRouter) can render it, including on refresh or direct visits.
 # - The API lives on its own subdomain (api.dqaaccounting.com) and is not affected by these rules.
@@ -30,6 +31,18 @@ DirectoryIndex index.html
   # BEGIN DQA-REDIRECTS
   # END DQA-REDIRECTS
 
+  # Articles: prerendered pages (each article's title, description, canonical URL, Open Graph and
+  # text in the HTML itself, for search engines and link previews), written into prerender/ by the
+  # API after every change and by the website build. Served for /articles and /articles/<slug>
+  # when the file exists; otherwise the app answers as usual. React starts on them like on any page.
+  # The folder is never reachable directly (THE_REQUEST is the original request line).
+  RewriteCond %{THE_REQUEST} \s/+prerender(/|\s|\?) [NC]
+  RewriteRule ^ - [R=404,L]
+  RewriteCond %{DOCUMENT_ROOT}/prerender/articles.html -f
+  RewriteRule ^articles/?$ /prerender/articles.html [L]
+  RewriteCond %{DOCUMENT_ROOT}/prerender/articles/$1.html -f
+  RewriteRule ^articles/([a-z0-9]+(-[a-z0-9]+)*)/?$ /prerender/articles/$1.html [L]
+
   # index.html itself: serve directly
   RewriteRule ^index\.html$ - [L]
 
@@ -46,8 +59,9 @@ DirectoryIndex index.html
 </IfModule>
 
 <IfModule mod_headers.c>
-  # The page and the service worker must always be revalidated so a new deployment is picked up.
-  <FilesMatch "^(index\.html|sw\.js)$">
+  # The pages (index.html, prerendered article pages) and the service worker must always be
+  # revalidated so a new deployment or a new article version is picked up.
+  <FilesMatch "^(.+\.html|sw\.js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   # Hashed build assets (name-HASH.ext) never change: cache them for a year.

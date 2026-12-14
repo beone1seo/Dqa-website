@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
@@ -110,6 +110,66 @@ function redirectRules() {
   }
 }
 
+/**
+ * Prerendered article pages (search engines and link previews get each article's metadata and text
+ * in the HTML, not only after JavaScript runs). After the build, the API's pages
+ * (GET <VITE_API_URL>/api/articles/prerender: head tags + content of the list and of every
+ * published article) are inserted into the built dist/index.html and written to
+ * dist/prerender/articles.html and dist/prerender/articles/<slug>.html, which public/.htaccess serves
+ * for /articles and /articles/<slug>. Between deployments the API keeps the published files current
+ * itself when it can reach the website folder.
+ * Never fails the build: if the API cannot be reached, a warning is printed and the articles are
+ * served by the app as usual (metadata applied in the browser).
+ */
+function articlePages() {
+  let apiUrl = ''
+  let outDir = 'dist'
+  const SAFE_PATH = /^prerender\/articles(\/[a-z0-9]+(-[a-z0-9]+)*)?\.html$/
+  return {
+    name: 'dqa-article-pages',
+    apply: 'build',
+    configResolved(config) {
+      apiUrl = (loadEnv(config.mode, process.cwd(), 'VITE_').VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    async closeBundle() {
+      const warn = (reason) => console.warn(`[dqa-article-pages] ${reason}: no prerendered article pages in dist/.`)
+      if (!/^https?:\/\//.test(apiUrl)) return warn('VITE_API_URL is not set')
+      let template
+      try {
+        template = await readFile(path.join(outDir, 'index.html'), 'utf8')
+      } catch {
+        return warn('dist/index.html not found')
+      }
+      const root = '<div id="root"></div>'
+      if (!template.includes(root) || !/<\/head>/i.test(template)) return warn('unexpected dist/index.html')
+
+      let files
+      try {
+        const response = await fetch(`${apiUrl}/api/articles/prerender`, { signal: AbortSignal.timeout(30_000) })
+        if (!response.ok) return warn(`the API answered ${response.status}`)
+        files = (await response.json())?.data?.files
+      } catch (error) {
+        return warn(`the API could not be reached (${error?.message ?? error})`)
+      }
+      if (!Array.isArray(files)) return warn('unexpected answer from the API')
+
+      const base = template.replace(/<title>[\s\S]*?<\/title>\s*/i, '')
+      let written = 0
+      for (const file of files) {
+        if (!file || !SAFE_PATH.test(file.path) || typeof file.head !== 'string' || typeof file.body !== 'string') continue
+        // Function replacers: "$&", "$'"... in article text must stay literal.
+        const html = base.replace(/<\/head>/i, () => `    ${file.head}\n  </head>`).replace(root, () => `<div id="root">${file.body}</div>`)
+        const target = path.join(outDir, ...file.path.split('/'))
+        await mkdir(path.dirname(target), { recursive: true })
+        await writeFile(target, html, 'utf8')
+        written += 1
+      }
+      console.log(`[dqa-article-pages] ${written} prerendered page(s) in dist/prerender/.`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
   if (command === 'build' && mode === 'production') assertProductionApiUrl(mode)
@@ -121,6 +181,7 @@ export default defineConfig(({ command, mode }) => {
       babel({ presets: [reactCompilerPreset()] }),
       robotsTxt(),
       redirectRules(),
+      articlePages(),
     ],
     build: {
       outDir: 'dist',

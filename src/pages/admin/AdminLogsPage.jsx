@@ -18,6 +18,7 @@ const MODULE_LABELS = {
   documents: 'مستندات العملاء',
   notifications: 'الإشعارات',
   pages: 'الصفحات',
+  articles: 'المقالات',
   pricing: 'الأسعار',
   calculators: 'الآلة الحاسبة',
   contact: 'بيانات التواصل',

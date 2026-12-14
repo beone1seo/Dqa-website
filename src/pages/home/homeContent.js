@@ -32,6 +32,8 @@ export const NAV_ITEMS = [
   { id: SECTION_IDS.pricing, label: 'أسعارنا', route: ROUTES.pricing },
   // "الآلة الحاسبة" is its own page (calculators managed in "إدارة الآلة الحاسبة").
   { id: SECTION_IDS.calculator, label: 'الآلة الحاسبة', route: ROUTES.calculator },
+  // "المقالات" is its own page (articles managed in the Dashboard).
+  { id: 'articles', label: 'المقالات', route: ROUTES.articles },
   // تواصل معنا is its own page (contact details from the backend, and the contact form).
   { id: SECTION_IDS.contact, label: 'تواصل معنا', route: ROUTES.contact },
 ];
