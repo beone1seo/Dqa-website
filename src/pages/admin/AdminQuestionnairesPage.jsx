@@ -10,6 +10,7 @@ import { ROUTES } from '../../routes/routeConfig.js';
 import { useServicePaths } from './components/AdminPickers.jsx';
 import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, RowsSkeleton, TextInput, useToast } from './components/AdminUi.jsx';
 import { FlowQuestionDialog, FlowSettingsForm } from './components/FlowEditor.jsx';
+import { PricingRulesEditor } from './components/PricingRulesEditor.jsx';
 import { FLOW_ACTIONS } from './flowActions.js';
 
 const count = (value) => value.toLocaleString('ar-EG');
@@ -109,6 +110,7 @@ function FlowChip({ flow }) {
 const TABS = [
   { id: 'questions', label: 'الأسئلة والإجابات', icon: 'list' },
   { id: 'settings', label: 'المقدمة والنتيجة والحجز', icon: 'tune' },
+  { id: 'pricing', label: 'السعر الاسترشادي', icon: 'price_check' },
 ];
 
 function FlowManager({ serviceId, services, icons, toast }) {
@@ -215,6 +217,7 @@ function FlowManager({ serviceId, services, icons, toast }) {
       </div>
 
       <div role="tabpanel" id={`flow-panel-${tab}`} aria-labelledby={`flow-tab-${tab}`}>
+        {tab === 'pricing' ? <PricingRulesEditor key={flow.pricing?.rules?.map((rule) => rule.id).join(',') ?? ''} flow={flow} onSave={(body) => run(() => adminApi.saveQuestionnairePricing(serviceId, body), 'تم حفظ قواعد السعر الاسترشادي')} /> : null}
         {tab === 'settings' ? <FlowSettingsForm flow={flow} onSave={(body) => run(() => adminApi.saveQuestionnaireSettings(serviceId, body), 'تم حفظ الإعدادات')} /> : null}
         {tab === 'questions' && !questions.length ? (
           <EmptyState

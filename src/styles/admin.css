@@ -640,3 +640,27 @@
 .adm-calc-source--edited { border-color: var(--adm-orange-strong); background: var(--adm-tint-orange); }
 .adm-calc-history summary { cursor: pointer; font-size: 13px; }
 .adm-calc-history__answers { min-width: 220px; font-size: 12.5px; }
+
+/* "إدارة المسؤولين والصلاحيات", "Logs" and "السعر الاسترشادي" editors. */
+.adm-row--end { align-items: flex-end; }
+.adm-row--end > .adm-field { flex: 1; }
+.adm-stack--tight { gap: 8px; }
+.adm-perm { display: flex; flex-direction: column; gap: 6px; }
+.adm-perm__row { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 8px 16px; align-items: center; margin: 0; padding: 10px 12px; border: 1px solid var(--adm-border); border-radius: 10px; }
+.adm-perm__page { float: inline-start; padding: 0; font: 700 13.5px/1.5 var(--font-arabic); color: var(--adm-navy); }
+.adm-perm__actions { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+@media (max-width: 640px) { .adm-perm__row { grid-template-columns: 1fr; } }
+.adm-perm__summary { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.adm-perm__tag { padding: 2px 8px; border-radius: 999px; background: var(--adm-tint-orange); color: var(--adm-orange-text); font: 600 12px/1.6 var(--font-arabic); }
+.adm-price-preview { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--adm-tint-orange); font: 500 13px/1.6 var(--font-arabic); }
+.adm-price-preview strong { font-size: 15px; color: var(--adm-navy); }
+.adm-price-preview.is-unavailable { background: #fdecea; }
+.adm-price-preview__warn { color: var(--adm-danger); font-weight: 700; }
+.adm-rule.is-off { opacity: 0.7; }
+.adm-rule__head { align-items: flex-end; }
+.adm-rule__head > .adm-field { flex: 1; min-width: 200px; }
+.adm-rule__badge { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--adm-orange); color: var(--color-navy-800); font: 800 13px/1 var(--font-arabic); }
+.adm-rule__condition { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px dashed var(--adm-border); border-radius: 10px; }
+.adm-rule__condition .adm-row > .adm-field { flex: 1; }
+.adm-rule__options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.adm-json { margin: 0; max-height: 260px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: #0f1d33; color: #e2e8f0; font: 12px/1.6 var(--font-mono, monospace); white-space: pre-wrap; word-break: break-word; text-align: left; }

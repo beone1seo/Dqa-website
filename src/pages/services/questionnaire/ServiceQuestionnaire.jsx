@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { catalogApi } from '../../../api/catalog/index.js';
+import { IndicativePrice } from '../../../components/shared/IndicativePrice.jsx';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/shared/Skeleton.jsx';
 import { useAuth } from '../../../context/auth/auth-context.js';
 import { Icon } from '../../../design-system/Icon.jsx';
@@ -210,6 +211,26 @@ function Question({ question, number, progress, chosen, onChoose, onBack, onNext
   );
 }
 
+/**
+ * "السعر الاسترشادي" for these answers, decided by the backend from the Dashboard's rules (the rules
+ * never reach the website). No price, an error or a hidden price list item: nothing is shown.
+ */
+function ResultPrice({ serviceId, answers }) {
+  const key = JSON.stringify(answers);
+  const [state, setState] = useState({ key: null, price: null });
+  useEffect(() => {
+    let active = true;
+    catalogApi
+      .questionnairePrice(serviceId, JSON.parse(key))
+      .then(({ price }) => active && setState({ key, price }))
+      .catch(() => active && setState({ key, price: null }));
+    return () => {
+      active = false;
+    };
+  }, [serviceId, key]);
+  return state.key === key ? <IndicativePrice price={state.price} variant="panel" showLabel /> : null;
+}
+
 function Result({ flow, answers, onBack, onBook }) {
   const messages = answers.length ? messagesOf(flow, answers) : flow.intro;
   return (
@@ -226,6 +247,8 @@ function Result({ flow, answers, onBack, onBook }) {
         <p className="qst-result__name">{flow.service.title}</p>
         <p className="qst-result__text">{flow.result.text}</p>
       </div>
+
+      {flow.hasIndicativePrice && answers.length ? <ResultPrice serviceId={flow.service.id} answers={answers} /> : null}
 
       {answers.length ? (
         <details className="qst-answers">

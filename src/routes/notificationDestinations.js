@@ -23,6 +23,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
 const PAGE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const INVITATION_REFERENCE = /^[A-Za-z0-9_-]{43}$/;
 
 /** Service / sub-service page from its slug path ("company-formation/new-company"). */
 function servicePagePath(path) {
@@ -78,6 +79,13 @@ export function destinationPath(destination) {
       return recordId ? adminMessagePath(recordId) : ROUTES.adminMessages;
     case 'admin-documents':
       return recordId ? adminUploadedDocumentPath(recordId) : ROUTES.adminDocuments;
+    // An invitation to join the Dashboard administrators (answered on its own page).
+    case 'admin-invitation': {
+      const reference = destination.params?.invitation;
+      return typeof reference === 'string' && INVITATION_REFERENCE.test(reference)
+        ? `${ROUTES.adminInvitation}?invitation=${encodeURIComponent(reference)}`
+        : ROUTES.notifications;
+    }
     default:
   }
   const base = destination && Object.hasOwn(DESTINATION_ROUTES, destination.screen) ? DESTINATION_ROUTES[destination.screen] : null;

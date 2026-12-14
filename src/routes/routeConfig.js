@@ -65,6 +65,12 @@ export const ROUTES = Object.freeze({
   adminCalculators: '/admin/calculators',
   /** Notification campaigns (compose, send, history). */
   adminNotifications: '/admin/notifications',
+  /** "إدارة المسؤولين والصلاحيات": administrators, invitations, roles. */
+  adminAdmins: '/admin/admins',
+  /** "Logs": the append-only audit trail of the Dashboard. */
+  adminLogs: '/admin/logs',
+  /** An invitation to join the Dashboard administrators (?invitation=<reference>), any signed-in account. */
+  adminInvitation: '/admin-invitation',
 });
 
 /**

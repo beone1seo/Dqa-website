@@ -71,6 +71,8 @@ export const adminApi = {
   createFlowQuestion: (serviceId, body) => api.post(flowUrl(serviceId, '/questions'), body, json),
   updateFlowQuestion: (serviceId, id, body) => api.patch(flowUrl(serviceId, `/questions/${encodeURIComponent(id)}`), body, json),
   reorderFlowQuestions: (serviceId, orderedIds) => api.put(flowUrl(serviceId, '/questions/reorder'), { orderedIds }, json),
+  /** "السعر الاسترشادي" of the final step: { rules (priority order), fallback }. */
+  saveQuestionnairePricing: (serviceId, body) => api.put(flowUrl(serviceId, '/pricing'), body, json),
   /** 409 QUESTION_IN_USE (with the answers that lead to it) unless `force`. */
   deleteFlowQuestion: (serviceId, id, force = false) => api.delete(flowUrl(serviceId, `/questions/${encodeURIComponent(id)}${force ? '?force=true' : ''}`)),
 
@@ -190,6 +192,8 @@ export const adminApi = {
 
   // "إدارة الأسعار" (public: GET /api/pricing)
   pricing: () => api.get('/admin/pricing'),
+  /** Items of "أسعارنا" a "السعر الاسترشادي" can point to, with their availability. */
+  pricingOptions: () => api.get('/admin/pricing/options'),
   savePricingSettings: (body) => api.put('/admin/pricing/settings', body, json),
   createPricingSection: (body) => api.post('/admin/pricing/sections', body, json),
   updatePricingSection: (id, body) => api.patch(`/admin/pricing/sections/${encodeURIComponent(id)}`, body, json),
@@ -238,4 +242,31 @@ export const adminApi = {
   resetSeoPage: (key) => api.delete(`/admin/seo/pages/${encodeURIComponent(key)}`),
   /** "عودة للوضع الافتراضي": the page's original default SEO applies again. */
   restoreSeoDefaults: (key) => api.post(`/admin/seo/pages/${encodeURIComponent(key)}/restore-defaults`, {}, json),
+
+  // "إدارة المسؤولين والصلاحيات" (every change is authorized again on the server)
+  myAccess: () => api.get('/admin/access/me'),
+  admins: () => api.get('/admin/access/admins'),
+  updateAdmin: (id, body) => api.patch(`/admin/access/admins/${encodeURIComponent(id)}`, body, json),
+  deactivateAdmin: (id) => api.post(`/admin/access/admins/${encodeURIComponent(id)}/deactivate`, {}, json),
+  activateAdmin: (id) => api.post(`/admin/access/admins/${encodeURIComponent(id)}/activate`, {}, json),
+  removeAdmin: (id) => api.delete(`/admin/access/admins/${encodeURIComponent(id)}`),
+  lookupAccount: (email) => api.post('/admin/access/lookup', { email }, json),
+  invitations: (status = 'pending') => api.get('/admin/access/invitations', { params: { status } }),
+  invite: (body) => api.post('/admin/access/invitations', body, json),
+  revokeInvitation: (id) => api.post(`/admin/access/invitations/${encodeURIComponent(id)}/revoke`, {}, json),
+  roles: () => api.get('/admin/access/roles'),
+  createRole: (body) => api.post('/admin/access/roles', body, json),
+  updateRole: (id, body) => api.patch(`/admin/access/roles/${encodeURIComponent(id)}`, body, json),
+  deleteRole: (id) => api.delete(`/admin/access/roles/${encodeURIComponent(id)}`),
+
+  // "Logs" (read-only). params: { page, limit, email, module, action, result, from, to }
+  logs: (params) => api.get('/admin/logs', { params }),
+  log: (id) => api.get(`/admin/logs/${encodeURIComponent(id)}`),
+};
+
+/** The invited account's side: open and answer a Dashboard invitation (any signed-in account). */
+export const adminInvitationsApi = {
+  get: (reference) => api.get(`/admin-invitations/${encodeURIComponent(reference)}`),
+  /** @param {'accept' | 'reject'} decision */
+  respond: (reference, decision) => api.post(`/admin-invitations/${encodeURIComponent(reference)}/respond`, { decision }, json),
 };

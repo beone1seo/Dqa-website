@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 
+import { IndicativePrice } from '../../components/shared/IndicativePrice.jsx';
 import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { assetUrl, resolvePath, servicePath } from '../../features/catalog/catalog-utils.js';
@@ -159,6 +160,7 @@ function ServiceDetail({ chain, path }) {
                 <h1 className="sd-banner__title">{node.pageTitle || node.title}</h1>
                 {node.subtitle ? <p className="sd-banner__subtitle">{node.subtitle}</p> : null}
                 {heroText ? <p className="sd-banner__text">{heroText}</p> : null}
+                <IndicativePrice price={node.indicativePrice} variant="panel" />
               </div>
               <div className="sd-banner__side">
                 {heroImage ? (
@@ -285,6 +287,7 @@ function SubServiceTile({ node, parentCategory, featured, to }) {
           {node.subtitle ? <p className="sd-card__subtitle">{node.subtitle}</p> : null}
           {node.description ? <p className="sd-card__text">{node.description}</p> : null}
         </div>
+        <IndicativePrice price={node.indicativePrice} />
         {preview.length ? (
           <ul className="sd-card__list">
             {preview.map((item) => (

@@ -12,4 +12,9 @@ export const catalogApi = {
   healthCheck: () => api.get('/health-check'),
   /** Guided questions of a service: messages, answers and where each answer leads, all resolved by the backend. */
   questionnaire: (serviceId) => api.get(`/services/${encodeURIComponent(serviceId)}/questionnaire`),
+  /**
+   * "السعر الاسترشادي" of the final step for the answers given (decided by the backend).
+   * @returns {Promise<{ price: { amount: number, currency: string, period: string, label: string, note: string } | null }>}
+   */
+  questionnairePrice: (serviceId, answers) => api.post(`/services/${encodeURIComponent(serviceId)}/questionnaire/price`, { answers }),
 };

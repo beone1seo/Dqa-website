@@ -5,6 +5,7 @@ import { Icon } from '../../../design-system/Icon.jsx';
 import { assetUrl } from '../../../features/catalog/catalog-utils.js';
 import { IconPicker, ImageField, ServicePicker } from './AdminPickers.jsx';
 import { Button, Dialog, Switch, TextInput } from './AdminUi.jsx';
+import { IndicativePriceField } from './IndicativePriceField.jsx';
 import { SlugField } from './SlugControls.jsx';
 import { normalizeSlug } from './slug-utils.js';
 
@@ -34,6 +35,8 @@ const EMPTY = {
   robotsIndex: true,
   isActive: true,
   showOnHome: true,
+  /** Sub-services: "السعر الاسترشادي" linked to an item of "أسعارنا". */
+  indicativePrice: { enabled: false, itemId: null },
 };
 
 const SECTIONS = [
@@ -213,6 +216,7 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
     }
     const orderText = String(form.order).trim();
     if (orderText && !/^\d{1,6}$/.test(orderText)) nextErrors.order = 'رقم صحيح من 0 فأكثر';
+    if (!isRoot && form.indicativePrice?.enabled && !form.indicativePrice.itemId) nextErrors.indicativePrice = 'اختر سعراً من قائمة الأسعار';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setSection('general');
@@ -248,6 +252,8 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
       robotsIndex: form.robotsIndex !== false,
       isActive: form.isActive,
       showOnHome: form.showOnHome,
+      // Sub-services only (the backend refuses a price on a main service).
+      ...(!isRoot && { indicativePrice: { enabled: Boolean(form.indicativePrice?.enabled), itemId: form.indicativePrice?.itemId ?? null } }),
       ...(normalizeSlug(form.slug) && { slug: normalizeSlug(form.slug) }),
       ...(slugChanging && { confirmSlugChange: true }),
       // Empty order: a new service goes last; an edited one keeps its place.
@@ -422,6 +428,7 @@ export function ServiceFormDialog({ open, service, parentId, services, onClose, 
                 <Switch checked={form.showOnHome} onChange={set('showOnHome')} label="تظهر في الصفحة الرئيسية للتطبيق" description="بطاقات «خدماتنا» في شاشة التطبيق الرئيسية." />
               ) : null}
             </div>
+            {!isRoot ? <IndicativePriceField value={form.indicativePrice} onChange={set('indicativePrice')} error={errors.indicativePrice} /> : null}
           </div>
         ) : null}
 

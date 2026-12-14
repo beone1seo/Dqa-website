@@ -19,6 +19,9 @@ import AdminReviewRequestsPage from '../pages/admin/AdminReviewRequestsPage.jsx'
 import AdminSeoPage from '../pages/admin/AdminSeoPage.jsx';
 import AdminServicesPage from '../pages/admin/AdminServicesPage.jsx';
 import AdminUsersPage from '../pages/admin/AdminUsersPage.jsx';
+import AdminAdminsPage from '../pages/admin/AdminAdminsPage.jsx';
+import AdminLogsPage from '../pages/admin/AdminLogsPage.jsx';
+import AdminInvitationPage from '../pages/admin-invitation/AdminInvitationPage.jsx';
 import ContactPage from '../pages/contact/ContactPage.jsx';
 import MessagePage from '../pages/contact/MessagePage.jsx';
 import MessagesPage from '../pages/contact/MessagesPage.jsx';
@@ -105,23 +108,27 @@ export default function AppRoutes() {
         {/* "طلباتي": the customer's requests, from the questionnaires, document reviews and the contact form. */}
         <Route path={ROUTES.requests} element={<SignedInOnly><RequestsPage /></SignedInOnly>} />
         <Route path={`${ROUTES.requests}/:id`} element={<SignedInOnly><RequestPage /></SignedInOnly>} />
-        {/* Admin Dashboard: admins only (the backend checks the role on every admin API call too). */}
-        <Route path={ROUTES.admin} element={<AdminOnly><AdminOverviewPage /></AdminOnly>} />
-        <Route path={ROUTES.adminServices} element={<AdminOnly><AdminServicesPage /></AdminOnly>} />
-        <Route path={ROUTES.adminHealthCheck} element={<AdminOnly><AdminHealthCheckPage /></AdminOnly>} />
-        <Route path={ROUTES.adminQuestionnaires} element={<AdminOnly><AdminQuestionnairesPage /></AdminOnly>} />
-        <Route path={ROUTES.adminUsers} element={<AdminOnly><AdminUsersPage /></AdminOnly>} />
-        <Route path={ROUTES.adminDocuments} element={<AdminOnly><AdminDocumentsPage /></AdminOnly>} />
-        <Route path={ROUTES.adminReviewRequests} element={<AdminOnly><AdminReviewRequestsPage /></AdminOnly>} />
-        <Route path={`${ROUTES.adminReviewRequests}/:id`} element={<AdminOnly><AdminReviewRequestDetailPage /></AdminOnly>} />
-        <Route path={ROUTES.adminMessages} element={<AdminOnly><AdminMessagesPage /></AdminOnly>} />
-        <Route path={`${ROUTES.adminMessages}/:id`} element={<AdminOnly><AdminMessageDetailPage /></AdminOnly>} />
-        <Route path={ROUTES.adminContact} element={<AdminOnly><AdminContactPage /></AdminOnly>} />
-        <Route path={ROUTES.adminSeo} element={<AdminOnly><AdminSeoPage /></AdminOnly>} />
-        <Route path={ROUTES.adminPages} element={<AdminOnly><AdminPagesPage /></AdminOnly>} />
-        <Route path={ROUTES.adminPricing} element={<AdminOnly><AdminPricingPage /></AdminOnly>} />
-        <Route path={ROUTES.adminCalculators} element={<AdminOnly><AdminCalculatorsPage /></AdminOnly>} />
-        <Route path={ROUTES.adminNotifications} element={<AdminOnly><AdminNotificationsPage /></AdminOnly>} />
+        {/* Admin Dashboard: admins only, each page needs its "view" permission (the backend authorizes every admin API call too). */}
+        <Route path={ROUTES.admin} element={<AdminOnly page="overview"><AdminOverviewPage /></AdminOnly>} />
+        <Route path={ROUTES.adminServices} element={<AdminOnly page="services"><AdminServicesPage /></AdminOnly>} />
+        <Route path={ROUTES.adminHealthCheck} element={<AdminOnly page="health-check"><AdminHealthCheckPage /></AdminOnly>} />
+        <Route path={ROUTES.adminQuestionnaires} element={<AdminOnly page="questionnaires"><AdminQuestionnairesPage /></AdminOnly>} />
+        <Route path={ROUTES.adminUsers} element={<AdminOnly page="users"><AdminUsersPage /></AdminOnly>} />
+        <Route path={ROUTES.adminDocuments} element={<AdminOnly page="documents"><AdminDocumentsPage /></AdminOnly>} />
+        <Route path={ROUTES.adminReviewRequests} element={<AdminOnly page="review-requests"><AdminReviewRequestsPage /></AdminOnly>} />
+        <Route path={`${ROUTES.adminReviewRequests}/:id`} element={<AdminOnly page="review-requests"><AdminReviewRequestDetailPage /></AdminOnly>} />
+        <Route path={ROUTES.adminMessages} element={<AdminOnly page="messages"><AdminMessagesPage /></AdminOnly>} />
+        <Route path={`${ROUTES.adminMessages}/:id`} element={<AdminOnly page="messages"><AdminMessageDetailPage /></AdminOnly>} />
+        <Route path={ROUTES.adminContact} element={<AdminOnly page="contact"><AdminContactPage /></AdminOnly>} />
+        <Route path={ROUTES.adminSeo} element={<AdminOnly page="seo"><AdminSeoPage /></AdminOnly>} />
+        <Route path={ROUTES.adminPages} element={<AdminOnly page="pages"><AdminPagesPage /></AdminOnly>} />
+        <Route path={ROUTES.adminPricing} element={<AdminOnly page="pricing"><AdminPricingPage /></AdminOnly>} />
+        <Route path={ROUTES.adminCalculators} element={<AdminOnly page="calculators"><AdminCalculatorsPage /></AdminOnly>} />
+        <Route path={ROUTES.adminNotifications} element={<AdminOnly page="notifications"><AdminNotificationsPage /></AdminOnly>} />
+        <Route path={ROUTES.adminAdmins} element={<AdminOnly page="admins"><AdminAdminsPage /></AdminOnly>} />
+        <Route path={ROUTES.adminLogs} element={<AdminOnly page="logs"><AdminLogsPage /></AdminOnly>} />
+        {/* An invitation to join the Dashboard administrators: any signed-in account answers its own. */}
+        <Route path={ROUTES.adminInvitation} element={<SignedInOnly><AdminInvitationPage /></SignedInOnly>} />
         {/* Anything else: an old address is replaced by the current one, otherwise the not-found page. */}
         <Route path="*" element={<MissingAddress />} />
       </Routes>

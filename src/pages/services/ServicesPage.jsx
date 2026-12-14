@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { IndicativePrice } from '../../components/shared/IndicativePrice.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
@@ -22,6 +23,7 @@ function SubServiceTile({ node, path }) {
           <span className="svd-sub__title">{node.listTitle || node.title}</span>
         </span>
         {node.description ? <span className="svd-sub__text">{node.description}</span> : null}
+        <IndicativePrice price={node.indicativePrice} />
         <span className="svd-sub__action">
           ابدأ الخدمة
           <Icon name="arrow_back" size={16} />
