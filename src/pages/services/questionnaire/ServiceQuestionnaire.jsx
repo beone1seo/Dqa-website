@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { catalogApi } from '../../../api/catalog/index.js';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/shared/Skeleton.jsx';
@@ -10,7 +10,7 @@ import { servicePath } from '../../../features/catalog/catalog-utils.js';
 import { clearDraft, readDraft, saveDraft } from '../../../features/questionnaire/draft.js';
 import { answered, longestPath, messagesOf, nextQuestionId, questionOf, validPath } from '../../../features/questionnaire/flow.js';
 import { MessageBlocks } from '../../../features/questionnaire/MessageBlocks.jsx';
-import { contactPath, requestPath, ROUTES } from '../../../routes/routeConfig.js';
+import { contactPath, requestPath } from '../../../routes/routeConfig.js';
 import { CatalogError } from '../ServiceBits.jsx';
 import { BookingDialog } from './BookingDialog.jsx';
 
@@ -62,13 +62,11 @@ export function ServiceQuestionnaire({ serviceId }) {
 function Walk({ flow, onChanged }) {
   const { status } = useAuth();
   const signedIn = status === 'authenticated';
-  const location = useLocation();
   const navigate = useNavigate();
   const serviceId = flow.service.id;
   const [initial] = useState(() => readDraft(serviceId));
   const [walk, setWalk] = useState(() => startOf(flow, initial));
-  // Back from signing in, asked for by the booking button: the popup opens by itself.
-  const [booking, setBooking] = useState(() => Boolean(initial?.book) && signedIn && startOf(flow, initial).done);
+  const [booking, setBooking] = useState(false);
   const [created, setCreated] = useState(null);
   const topRef = useRef(null);
   const moved = useRef(false);
@@ -95,11 +93,8 @@ function Walk({ flow, onChanged }) {
     setCreated(null);
     go(startOf(flow, null));
   };
-  const book = () => {
-    if (signedIn) return setBooking(true);
-    saveDraft(serviceId, { answers, index, done, book: true });
-    return navigate(ROUTES.login, { state: { from: `${location.pathname}${location.search}` } });
-  };
+  // The questions are shown to signed-in users only (ServiceDetailPage), so booking opens the popup directly.
+  const book = () => setBooking(true);
 
   let step;
   if (created) step = <Created request={created} onAgain={restart} />;

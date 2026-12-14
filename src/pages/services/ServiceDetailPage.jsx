@@ -5,6 +5,7 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { assetUrl, resolvePath, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
+import { SignedInOnly } from '../../routes/guards.jsx';
 import { contactPath, ROUTES } from '../../routes/routeConfig.js';
 import { useOldAddressRedirect } from '../../routes/useOldAddressRedirect.js';
 import { CatalogError, ServiceNotFound, ServiceVisual, usesImage } from './ServiceBits.jsx';
@@ -25,7 +26,8 @@ export function subServicesCount(count) {
  * dqa_web_sub_services_desktop.html (768px and up): breadcrumb + back link, navy service banner,
  * sub-service cards, quick health check strip. Every service text, icon / image and the hierarchy
  * come from GET /api/services; a service with active
- * questions ("أسئلة الخدمات") runs them here, and one without shows its details and booking action.
+ * questions ("أسئلة الخدمات") runs them here for signed-in users only (guests are sent to Login,
+ * which returns them to this page), and one without shows its details and booking action.
  */
 export default function ServiceDetailPage() {
   const params = useParams();
@@ -40,6 +42,8 @@ export default function ServiceDetailPage() {
   if (loading && !data) content = <ServiceDetailSkeleton />;
   else if (error && !data) content = <StateFrame><CatalogError error={error} onRetry={retry} /></StateFrame>;
   else if (!chain) content = oldAddress === 'none' ? <StateFrame><ServiceNotFound /></StateFrame> : <ServiceDetailSkeleton />;
+  // A service with questions is for signed-in users only: guests go to Login and come back here.
+  else if (chain[chain.length - 1].hasQuestionnaire) content = <SignedInOnly><ServiceDetail chain={chain} path={path} /></SignedInOnly>;
   else content = <ServiceDetail chain={chain} path={path} />;
 
   return (

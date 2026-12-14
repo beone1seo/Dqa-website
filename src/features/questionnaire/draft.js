@@ -1,10 +1,10 @@
 /**
- * The unfinished answers of a service, kept in this tab: a reload, or signing in to book, continues
+ * The unfinished answers of a service, kept in this tab: a reload, or leaving and coming back, continues
  * where the visitor stopped. Only question / answer ids are kept, never personal details.
  */
 const keyOf = (serviceId) => `dqa-questions:${serviceId}`;
 
-/** @returns {{ answers: { questionId: string, optionId: string }[], index: number, done: boolean, book?: boolean } | null} */
+/** @returns {{ answers: { questionId: string, optionId: string }[], index: number, done: boolean } | null} */
 export function readDraft(serviceId) {
   try {
     const draft = JSON.parse(window.sessionStorage.getItem(keyOf(serviceId)) ?? 'null');
