@@ -31,6 +31,18 @@
 }
 .svc-page .svd-pill:hover { border-color: var(--svc-orange-strong); }
 .svc-page .svd-pill.is-active { background: var(--svc-navy); border-color: var(--svc-navy); color: var(--color-white); font-weight: 700; }
+/* Phones: one row that scrolls sideways (touch, wheel, keyboard), from edge to edge of the screen so a
+   cut-off category shows there is more. The block padding keeps the focus ring inside the scroller. */
+@media (max-width: 767.98px) {
+  .svd-pills {
+    --svd-edge: 16px; /* .svd-container's own padding */
+    flex: 0 0 auto; width: calc(100% + 2 * var(--svd-edge)); margin: -4px calc(-1 * var(--svd-edge)); padding: 4px var(--svd-edge);
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .svd-pills::-webkit-scrollbar { display: none; }
+  .svc-page .svd-pill { flex-shrink: 0; min-height: 44px; white-space: nowrap; }
+}
+@media (min-width: 640px) and (max-width: 767.98px) { .svd-pills { --svd-edge: 24px; } }
 .svc-page .svd-check { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border-radius: 8px; font: 700 14px/22px var(--font-arabic); color: var(--svc-orange-text); }
 .svd-check:hover { text-decoration: underline; }
 

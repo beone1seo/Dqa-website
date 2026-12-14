@@ -90,9 +90,9 @@
 }
 .site-header__menu:hover { background: #d6e3ff; }
 .site-header__menu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-/* A page action (e.g. back) takes the tagline's place next to the six links, at any width. */
+/* A page action (e.g. back) takes the tagline's place next to the links, at any width. */
 .site-header__bar:has(.site-header__actions .site-button) .site-header__tagline { display: none; }
-/* Narrower desktops: the tagline makes room for the six links. */
+/* Narrower desktops: the tagline makes room for the links. */
 @media (max-width: 1279.98px) {
   /* Page actions (e.g. back) become icon buttons, so the links / the menu button always fit; their text stays
      for screen readers. */
@@ -101,8 +101,31 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
   .site-header__tagline { display: none; }
-  .site-nav { gap: 16px; }
   .account-menu__name { max-width: 96px; }
+}
+/* Signed in: next to the eight links, the account toggle takes the tagline's place at any width. */
+@media (min-width: 1024px) {
+  .site-header__bar:has(.account-menu) .site-header__tagline,
+  .home-header__bar:has(.account-menu) .home-header__tagline { display: none; }
+}
+/* ... and a page action (e.g. back) takes a little of the links' spacing too. */
+@media (min-width: 1280px) {
+  .site-header__bar:has(.account-menu):has(.site-header__actions .site-button) .site-nav { gap: 14px; }
+}
+/* Smallest desktops: tighter links and buttons, and the account toggle shows its avatar only (its
+   aria-label and the opened menu still say the name). */
+@media (min-width: 1024px) and (max-width: 1179.98px) {
+  .site-header__bar { padding-inline: 24px; gap: 12px; }
+  .site-nav { gap: 10px; }
+  .site-nav__link { font-size: 13px; }
+  .site-header__login, .site-header__book { padding-inline: 14px; }
+  .account-menu__name { display: none; }
+}
+/* Dashboard panel open next to the page (260px, see .adm-dock below): the bar is 1180px again. */
+@media (min-width: 1440px) and (max-width: 1539.98px) {
+  html.has-admin-dock .site-header__bar .site-nav { gap: 12px; }
+  html.has-admin-dock .account-menu__name { max-width: 96px; }
+  html.has-admin-dock .site-header__bar:has(.site-header__actions .site-button) .account-menu__name { display: none; }
 }
 /* Tablets and phones (design): the navigation moves to the mobile menu; logo at the start, the
    actions and the menu button at the end. */

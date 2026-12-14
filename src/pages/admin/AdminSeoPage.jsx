@@ -696,68 +696,69 @@ export default function AdminSeoPage() {
       ) : null}
       {state.status === 'error' && !state.data ? <ErrorState error={state.error} onRetry={load} /> : null}
       {state.data ? (
-        <div className="adm-seo-layout">
-          <nav className="adm-card adm-seo-pages" aria-label="صفحات الموقع">
-            <div className="adm-search">
-              <Icon name="search" size={20} />
-              <input className="adm-input" type="search" placeholder="ابحث عن صفحة…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="ابحث عن صفحة" />
-            </div>
-            {filtered.length === 0 ? <EmptyState icon="search_off" title="لا توجد صفحات مطابقة" /> : null}
-            {SEO_GROUPS.map((group) => {
-              const items = filtered.filter((page) => page.group === group.id);
-              if (items.length === 0) return null;
-              return (
-                <div key={group.id} className="adm-seo-pages__group">
-                  <span className="adm-preview__label">{group.label}</span>
-                  <ul>
-                    {items.map((page) => {
-                      const saved = page.custom;
-                      const noindex = saved ? saved.robotsIndex === false : page.defaults?.robotsIndex === false;
-                      return (
-                        <li key={page.key}>
-                          <button
-                            type="button"
-                            className={`adm-seo-pages__item${page.key === selected?.key ? ' is-active' : ''}`}
-                            aria-current={page.key === selected?.key ? 'true' : undefined}
-                            onClick={() => setSelectedKey(page.key)}>
-                            <span className="adm-seo-pages__name">{page.label}</span>
-                            <span className="adm-seo-pages__path" dir="ltr">
-                              {page.path}
-                            </span>
-                            <span className="adm-row">
-                              {saved ? <Chip tone="success">مخصص</Chip> : <Chip tone="muted">افتراضي</Chip>}
-                              {noindex ? <Chip tone="danger">noindex</Chip> : null}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-          </nav>
+        <div className="adm-stack">
+          <div className="adm-seo-layout">
+            <nav className="adm-card adm-seo-pages" aria-label="صفحات الموقع">
+              <div className="adm-search">
+                <Icon name="search" size={20} />
+                <input className="adm-input" type="search" placeholder="ابحث عن صفحة…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="ابحث عن صفحة" />
+              </div>
+              {filtered.length === 0 ? <EmptyState icon="search_off" title="لا توجد صفحات مطابقة" /> : null}
+              {SEO_GROUPS.map((group) => {
+                const items = filtered.filter((page) => page.group === group.id);
+                if (items.length === 0) return null;
+                return (
+                  <div key={group.id} className="adm-seo-pages__group">
+                    <span className="adm-preview__label">{group.label}</span>
+                    <ul>
+                      {items.map((page) => {
+                        const saved = page.custom;
+                        const noindex = saved ? saved.robotsIndex === false : page.defaults?.robotsIndex === false;
+                        return (
+                          <li key={page.key}>
+                            <button
+                              type="button"
+                              className={`adm-seo-pages__item${page.key === selected?.key ? ' is-active' : ''}`}
+                              aria-current={page.key === selected?.key ? 'true' : undefined}
+                              onClick={() => setSelectedKey(page.key)}>
+                              <span className="adm-seo-pages__name">{page.label}</span>
+                              <span className="adm-seo-pages__path" dir="ltr">
+                                {page.path}
+                              </span>
+                              <span className="adm-row">
+                                {saved ? <Chip tone="success">مخصص</Chip> : <Chip tone="muted">افتراضي</Chip>}
+                                {noindex ? <Chip tone="danger">noindex</Chip> : null}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </nav>
 
-          {selected ? (
-            <SeoEditor
-              key={selected.key}
-              page={selected}
-              toast={toast}
-              onSaved={() => {
-                setDraftPage(null);
-                load();
-              }}
-              onReset={(kind) => {
-                if (kind === 'delete') setSelectedKey('home');
-                load();
-              }}
-            />
-          ) : null}
+            {selected ? (
+              <SeoEditor
+                key={selected.key}
+                page={selected}
+                toast={toast}
+                onSaved={() => {
+                  setDraftPage(null);
+                  load();
+                }}
+                onReset={(kind) => {
+                  if (kind === 'delete') setSelectedKey('home');
+                  load();
+                }}
+              />
+            ) : null}
+          </div>
+          <RedirectSyncCard />
+          <RedirectsPanel />
         </div>
       ) : null}
-
-      {state.data ? <RedirectSyncCard /> : null}
-      {state.data ? <RedirectsPanel /> : null}
 
       <AddPageDialog
         open={adding}

@@ -136,6 +136,11 @@
   animation: ntf-panel-in 160ms ease-out;
   transform-origin: top left;
 }
+/* Tablets: the account, booking and menu buttons stand between the bell and the screen's edge, so the
+   panel opens toward the other side of the bell (it ran off the screen). */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .ntf-panel { left: auto; right: 0; transform-origin: top right; }
+}
 @keyframes ntf-panel-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
 .ntf-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 18px 10px; border-bottom: 1px solid var(--home-muted); }
 .ntf-panel__title { margin: 0; font: 700 18px/26px var(--font-arabic); color: var(--color-text-primary); }

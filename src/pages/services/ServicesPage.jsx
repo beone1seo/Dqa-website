@@ -109,9 +109,11 @@ export default function ServicesPage() {
   const [expanded, setExpanded] = useState(undefined);
   const openSlug = expanded === undefined ? services[0]?.slug : expanded;
 
-  const pickCategory = (value) => {
+  const pickCategory = (value, event) => {
     setCategory(value);
     setExpanded(undefined);
+    // Phones: the categories are a horizontal slider; bring a partly hidden one fully into view.
+    event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   };
 
   let content;
@@ -163,7 +165,7 @@ export default function ServicesPage() {
             <div className="svd-filters">
               {categories.length ? (
                 <div className="svd-pills" role="group" aria-label="تصنيف الخدمات">
-                  <button type="button" className={`svd-pill${activeCategory ? '' : ' is-active'}`} aria-pressed={!activeCategory} onClick={() => pickCategory('')}>
+                  <button type="button" className={`svd-pill${activeCategory ? '' : ' is-active'}`} aria-pressed={!activeCategory} onClick={(event) => pickCategory('', event)}>
                     {`الكل (${all.length})`}
                   </button>
                   {categories.map((name) => (
@@ -172,7 +174,7 @@ export default function ServicesPage() {
                       type="button"
                       className={`svd-pill${activeCategory === name ? ' is-active' : ''}`}
                       aria-pressed={activeCategory === name}
-                      onClick={() => pickCategory(name)}>
+                      onClick={(event) => pickCategory(name, event)}>
                       {name}
                     </button>
                   ))}

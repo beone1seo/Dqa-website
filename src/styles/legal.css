@@ -110,7 +110,7 @@
 }
 
 .site-nav { display: flex; align-items: center; justify-content: center; gap: 20px; min-width: 0; }
-/* Seven links (with "الآلة الحاسبة"): a little less space between them on narrower desktops. */
+/* Eight links: a little less space between them on narrower desktops. */
 @media (min-width: 1024px) and (max-width: 1279.98px) { .site-nav { gap: 12px; } }
 .site-nav__link {
   padding-block: 4px;

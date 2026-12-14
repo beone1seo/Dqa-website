@@ -364,8 +364,11 @@
 .adm-preview__eyebrow { font: 700 12px/1.5 var(--font-arabic); color: var(--adm-orange); }
 .adm-preview__text { font: 600 14px/1.7 var(--font-arabic); color: var(--color-white); }
 .adm-preview__cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; background: var(--adm-orange); color: var(--color-navy-800); font: 700 14.5px/1.4 var(--font-arabic); }
-.adm-sticky-actions { position: sticky; bottom: 12px; display: flex; justify-content: flex-end; }
-.adm-sticky-actions .adm-btn { box-shadow: 0 10px 24px rgb(8 26 51 / 0.2); }
+/* Floats over the form while it scrolls: its own surface keeps the fields from showing through. */
+.adm-sticky-actions {
+  position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 10px;
+  border: 1px solid var(--adm-border); border-radius: 16px; background: var(--color-white); box-shadow: 0 10px 24px rgb(8 26 51 / 0.14);
+}
 
 /* ---------------------------------------------------------------- users */
 .adm-filters { display: grid; grid-template-columns: 1fr; gap: 12px; }
