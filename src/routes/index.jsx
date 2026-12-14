@@ -95,8 +95,9 @@ export default function AppRoutes() {
         {/* "أسعارنا": public, prices managed in "إدارة الأسعار". */}
         <Route path={ROUTES.pricing} element={<PricingPage />} />
         {/* "الآلة الحاسبة": public (guests included), content and results from the backend. */}
-        <Route path={ROUTES.calculator} element={<CalculatorHomePage />} />
-        <Route path={`${ROUTES.calculator}/:pageKey`} element={<CalculatorSectionPage />} />
+        {/* "الآلة الحاسبة": signed-in users only (the API answers guests 401); Login brings them back here. */}
+        <Route path={ROUTES.calculator} element={<SignedInOnly><CalculatorHomePage /></SignedInOnly>} />
+        <Route path={`${ROUTES.calculator}/:pageKey`} element={<SignedInOnly><CalculatorSectionPage /></SignedInOnly>} />
         {/* "تواصل معانا": public; the conversations belong to the signed-in customer (scoped by the backend). */}
         <Route path={ROUTES.contact} element={<ContactPage />} />
         <Route path={ROUTES.messages} element={<SignedInOnly><MessagesPage /></SignedInOnly>} />
