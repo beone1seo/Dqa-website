@@ -6,11 +6,6 @@ import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { calculatorPagePath, contactPath, ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError, CatalogLoading } from '../services/ServiceBits.jsx';
 
-/**
- * "الآلة الحاسبة": entry point of the calculator system (DQA_Dynamic_Client_System_v13.xlsx). One
- * card per visible page (الحاسبات الضريبية, المستشار المالي, المراجع المالية والضريبية), in the order
- * set in "إدارة الآلة الحاسبة"; every text comes from GET /api/calculators.
- */
 export default function CalculatorHomePage() {
   const { data, loading, error, retry } = useCalculatorsIndex();
   const settings = data?.settings;

@@ -2,11 +2,6 @@ import { cachedServicePathById } from '../features/catalog/catalog-store.js';
 import { pageKeyPath } from '../features/content-pages/content-pages-store.js';
 import { adminMessagePath, adminReviewRequestPath, adminUploadedDocumentPath, contactPath, messagePath, requestPath, ROUTES } from './routeConfig.js';
 
-/**
- * Notification deep links. The backend stores a stable destination identifier with each
- * notification (backend: notification-destinations.ts), never a URL; this is the website's single
- * mapping from those identifiers to its own routes. Unknown identifiers fall back to the inbox.
- */
 const DESTINATION_ROUTES = Object.freeze({
   home: ROUTES.home,
   notifications: ROUTES.notifications,
@@ -94,10 +89,6 @@ export function destinationPath(destination) {
   return base;
 }
 
-/**
- * Opens a notification's destination: an in-site route with the router, an external https link
- * (admin announcements) as a normal page load. `options` go to navigate (e.g. { replace: true }).
- */
 export function openDestination(navigate, destination, options) {
   const external = externalLinkOf(destination);
   if (external) {

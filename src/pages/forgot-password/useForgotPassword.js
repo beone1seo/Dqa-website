@@ -5,10 +5,6 @@ import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { forgotPasswordSchema } from '../../utils/auth-schemas.js';
 
-/**
- * Forgot password: request a recovery code by email (API call through the auth context). Opened
- * from "تغيير كلمة المرور" while signed in, it is for that account's own email.
- */
 export function useForgotPassword() {
   const navigate = useNavigate();
   const { status, user, startRecovery } = useAuth();

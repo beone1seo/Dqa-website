@@ -9,12 +9,6 @@ import { DocumentUploadForm } from './DocumentUploadForm.jsx';
 
 const TOAST_MS = 3500;
 
-/**
- * Add Document (/documents/new, signed-in customers). Design: dqa_web_add_document_desktop.html.
- * React Hook Form + Zod through the shared useAuthForm; the file goes to the existing upload API
- * (POST /api/documents, multipart) with progress. Nothing is stored in the browser or in a
- * public folder: the backend keeps the file in private storage under a server-generated name.
- */
 export default function AddDocumentPage() {
   const [saved, setSaved] = useState(null); // name of the last saved document
   const [toast, setToast] = useState(null);

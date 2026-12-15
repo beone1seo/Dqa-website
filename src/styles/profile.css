@@ -1,8 +1,3 @@
-/*
- * Profile pages (pages/profile) and the sign-out confirmation, designs dqa_web_profile_*,
- * dqa_web_change_password_* and dqa_web_profile_logout_confirm_*. The page frame, cards, tabs,
- * buttons and dialog come from styles/documents.css (.mydocs*).
- */
 .profile .material-symbols-outlined.icon-directional { transform: none; }
 .profile .profile-btn--logout { background: var(--color-white); border-color: rgb(53 71 102 / 0.3); color: var(--color-slate-600); }
 .profile .profile-btn--logout:hover { border-color: var(--color-orange-500); color: var(--color-orange-700); }

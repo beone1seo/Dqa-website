@@ -25,13 +25,6 @@ function saveBlob(blob, name, type) {
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-/**
- * My Documents (/documents, signed-in customers). Design: dqa_web_my_documents_desktop.html, empty
- * state: م1.png. Everything comes from the customer's own documents API: summary metrics,
- * category filters with counts, server-side name search, secure preview / download (Blob read
- * with the session), and deletion with confirmation. Documents attached to a review request are
- * locked by the backend; the page explains why instead of offering to delete them.
- */
 export default function MyDocumentsPage() {
   const docs = useMyDocuments();
   const { list, summary } = docs;
@@ -363,11 +356,6 @@ function PreviewDialog({ doc, onClose, onDownload, downloading }) {
   );
 }
 
-/**
- * Delete confirmation. Names the document; Cancel never calls the API. A document locked by a request
- * under active review gets an explanation instead of a delete button; one attached only to requests
- * outside that stage can be deleted (the request keeps its name in its history).
- */
 function DeleteDialog({ state, onCancel, onConfirm }) {
   const doc = state?.doc;
   const locked = Boolean(state?.locked);

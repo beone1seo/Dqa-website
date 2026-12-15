@@ -1,10 +1,3 @@
-/*
- * Shared content-shaped loading placeholders (src/components/shared/Skeleton.jsx).
- *  - A group stays invisible for its first 150ms (its space is already reserved), so very short
- *    requests never flash a skeleton.
- *  - Blocks shimmer softly in the reading direction; with reduced motion they are static.
- *  - Inside a navy surface (banners), use the inverse group.
- */
 /* Placeholders reuse the real cards' classes: no hover / press effects on them. */
 .sk-group { animation: sk-reveal 1ms linear 150ms both; pointer-events: none; }
 @keyframes sk-reveal { from { visibility: hidden; } to { visibility: visible; } }

@@ -7,21 +7,6 @@ import { useSeoSettings } from './seo-store.js';
 import { SeoContentSection } from './SeoContentSection.jsx';
 import { SeoContext } from './seo-context.js';
 
-/**
- * Applies each website page's SEO metadata to <head>: title, description, keywords, robots,
- * canonical URL, Open Graph and Twitter tags.
- *
- * Resolution for the current route: the best-matching page of GET /api/seo/pages (built-in pages,
- * content pages at their current address, pages added in the Dashboard) -> the admin's custom
- * values of that page -> the page's original defaults (stored separately by the backend).
- * Pages with dynamic content (a service, a legal document) give their own values with
- * useSeoOverride; on dynamic routes ("/services/*") those win over the route-wide settings.
- *
- * Everything is recomputed on every navigation and every managed tag is rewritten or removed, so
- * metadata never leaks from one page to the next, and each tag exists once: a saved value replaces
- * the previous one (never appended), a cleared value falls back to the default. The Dashboard pages
- * are not managed.
- */
 const ATTR = 'data-dqa-seo';
 
 const clean = (value, max = 400) => {
@@ -61,9 +46,6 @@ function computeMeta(pathname, pages, override) {
   // Static pages: Dashboard settings first. Dynamic pages: the page's own content first.
   const pick = (setting, pageValue, fallback) => (dynamic ? pageValue || setting || fallback : setting || pageValue || fallback) || '';
 
-  // A Meta Title written by an admin is the whole <title>: it replaces the default, nothing is
-  // added to it. Without one, a registered page uses the original default title (SITE_NAME); the
-  // pages that name themselves (a service, the account pages, 404) keep "<name> | <site>".
   const ownTitle = o.explicitTitle || (dynamic || !page ? o.title : '');
   const customTitle = clean(o.metaTitle || (ownTitle ? '' : s.metaTitle), 120);
   const title = customTitle || clean(ownTitle, 120) || SITE_NAME;
@@ -100,11 +82,6 @@ function computeMeta(pathname, pages, override) {
   };
 }
 
-/**
- * Writes (or removes, when empty) one managed tag. Exactly one tag per name stays in <head>: any
- * other copy (a static tag of index.html, a duplicate) is removed, so a new value always replaces
- * the previous one.
- */
 function setTag(selector, create, value) {
   const all = [...document.head.querySelectorAll(selector)];
   let element = all.find((node) => node.hasAttribute(ATTR)) ?? null;

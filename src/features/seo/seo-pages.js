@@ -1,11 +1,3 @@
-/**
- * Website SEO helpers. The pages themselves (built-in pages, content pages at their current
- * address, pages added in "إدارة SEO"), their original defaults and the admins' custom values all come
- * from the backend (GET /api/seo/pages): nothing about a page is hard-coded here.
- *
- * Patterns: "/" and "/services" match exactly; ":name" matches one segment; a trailing "/*"
- * matches everything below ("/services/*" = every service and sub-service page).
- */
 
 /** Brand name appended to page titles ("<page> | <brand>"). */
 export const SITE_NAME = 'دقة للحلول المالية والمراجعة';

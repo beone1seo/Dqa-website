@@ -7,12 +7,6 @@ import { Button } from '../AdminUi.jsx';
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
-/**
- * An article image (cover, image inside the content, Open Graph image). The file is uploaded at
- * once and optimized by the API (resized, converted to WebP, stored once even if uploaded again);
- * the value is { key, url, width, height } of the stored image. Images an article stops using are
- * cleaned up by the API, so replacing or removing one here never leaves files behind.
- */
 export function ArticleImagePicker({ label, value, onChange, error, hint = 'PNG أو JPG أو WebP حتى 8 ميجابايت. تُضغط الصورة وتُحوّل إلى WebP تلقائياً.', removable = true }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');

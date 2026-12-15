@@ -4,11 +4,6 @@ import { FormAlert } from './AuthBits.jsx';
 
 const TITLE_ID = 'delete-account-dialog-title';
 
-/**
- * "هل أنت متأكد من حذف حسابك؟" (design dqa_web (3).html): red warning icon, title, what deletion
- * means, then "تأكيد حذف الحساب" (red) and "إلغاء". The text says what really happens: requests
- * that reached a price quotation are kept by the office without the customer's personal details.
- */
 export function DeleteAccountDialog({ open, busy, error, onCancel, onConfirm }) {
   return (
     <Modal open={open} onClose={onCancel} busy={busy} labelledBy={TITLE_ID}>

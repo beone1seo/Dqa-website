@@ -3,20 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLegalInfo, usePageHref } from '../features/content-pages/content-pages-store.js';
 import { ROUTES } from './routeConfig.js';
 
-/**
- * How the legal documents open, depending on where the user is:
- *
- *  - From Register: as an in-app modal over the Register page. The URL becomes the document's
- *    address (its slug, managed in the Dashboard: /terms, /privacy by default), but the page underneath stays the mounted Register page (React Router
- *    "background location"), so closing the modal returns to the exact form state: values,
- *    validation messages, password strength, consent box. Browser Back closes the modal too, and
- *    a refresh keeps the modal over Register (history state survives reloads).
- *  - Anywhere else: as a normal in-app page. Its back action returns to the previous in-app
- *    screen, or Home when there is none (direct visit, new tab, bookmark).
- *
- * Only Register may open the modal: a background location pointing anywhere else is ignored, so
- * crafted or stale history state can never render a page under a document.
- */
 const MODAL_ORIGINS = new Set([ROUTES.register]);
 
 /** A content page address (/<slug>): the modal route checks that it is a legal-layout page. */
@@ -34,9 +20,6 @@ const historyIndex = () => (typeof window === 'undefined' ? 0 : (window.history.
 /** True when Back would stay inside the website (there is an earlier in-app entry). */
 export const hasInAppHistory = () => historyIndex() > 0;
 
-/**
- * Link props for a legal document. `presentation: 'modal'` is used by Register only.
- */
 export function useLegalLinkProps() {
   const location = useLocation();
   const pageHref = usePageHref();

@@ -80,11 +80,6 @@ function Pagination({ data, limit, onPage, onLimit }) {
 /** File name for saving: the document's name with its real extension. */
 const fileNameOf = (doc) => `${doc.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'document'}.${doc.extension}`;
 
-/**
- * One customer's documents. Every row shows the owner (also in the dialog header), so an admin
- * always knows whose document it is. Files are fetched with the admin session as Blobs: no public
- * or reusable file URL exists.
- */
 function CustomerDocumentsDialog({ email, highlightId = null, onClose }) {
   const [category, setCategory] = useState('');
   const [page, setPage] = useState(1);
@@ -278,11 +273,6 @@ function CustomerDocumentsDialog({ email, highlightId = null, onClose }) {
   );
 }
 
-/**
- * Customer documents: how many customers and documents exist (database counts), every customer
- * with their document count and last upload, search / sort / pagination, and each customer's
- * documents with secure preview and download. Read-only: admins never edit or delete documents.
- */
 export default function AdminDocumentsPage() {
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search.trim());

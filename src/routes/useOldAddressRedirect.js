@@ -3,15 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { redirectsApi } from '../api/pages/index.js';
 
-/**
- * Old addresses (bookmarks, shared links, older notifications) of services, pages and articles whose slug
- * changed: when `enabled` (the address matched nothing current), asks the backend where it leads
- * now and replaces the address (no extra history entry). The backend answers with a live address
- * only, computed from the item's id, so this can never loop; at most one lookup per address.
- *
- * @param {boolean} enabled
- * @returns {'idle' | 'checking' | 'none'} 'none' = nothing lives there any more
- */
 export function useOldAddressRedirect(enabled) {
   const location = useLocation();
   const navigate = useNavigate();

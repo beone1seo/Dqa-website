@@ -1,10 +1,6 @@
 import { SelectInput, Switch } from './AdminUi.jsx';
 import { formatPrice, usePriceOptions } from './indicative-price-utils.js';
 
-/**
- * Picker of one price list item, grouped by section. The price itself is never typed here: the
- * amount, currency and description always come from "إدارة الأسعار".
- */
 export function PricePicker({ label = 'السعر من قائمة الأسعار', value, onChange, error, options, status, hint, emptyLabel = 'اختر سعراً…', onlyAvailable = false }) {
   const sections = [...new Set(options.map((option) => option.section))];
   const selected = options.find((option) => option.id === value) ?? null;

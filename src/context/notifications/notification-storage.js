@@ -1,9 +1,3 @@
-/**
- * Local, non-personal notification settings:
- *  - installation id: random id of this browser, so a refreshed subscription replaces the old one,
- *  - preference: 'enabled' | 'disabled' (chosen in settings) | 'dismissed' ("not now" on the prompt).
- *    null means the user has not decided yet, which is the only state that shows the prompt.
- */
 const INSTALLATION_KEY = 'dqa.push.installation.v1';
 const PREFERENCE_KEY = 'dqa.push.preference.v1';
 

@@ -1,11 +1,3 @@
-/**
- * Walking through a service's questions. The questions, answers and paths all come from
- * GET /api/services/<id>/questionnaire; these helpers only follow them, with the backend's rule: an
- * answer that leads to a question already answered ends the flow.
- *
- * `answers` is the path so far: [{ questionId, optionId }], first question first.
- * Keep in sync with DQA mobile: src/features/questionnaire/flow.ts.
- */
 
 export const questionOf = (flow, id) => flow.questions.find((question) => question.id === id) ?? null;
 
@@ -57,10 +49,6 @@ export function messagesOf(flow, answers) {
 /** A price the backend returned for an answer (read live from "أسعارنا"); null when there is none. */
 export const answerPrice = (option) => (option?.price && Number(option.price.amount) > 0 ? option.price : null);
 
-/**
- * The chosen answers that carry a price, in path order, for the result page. One entry per answer:
- * prices are never added up (an answer's price is not the service's total).
- */
 export const pricedAnswers = (flow, answers) =>
   answered(flow, answers)
     .filter(({ option }) => answerPrice(option))

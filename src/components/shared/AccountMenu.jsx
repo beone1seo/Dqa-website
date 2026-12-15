@@ -12,14 +12,6 @@ const initialsOf = (user) =>
     .map((name) => Array.from(String(name ?? '').trim())[0] ?? '')
     .join('');
 
-/**
- * Account toggle of the website navbars (reference م1): navy initials avatar, the customer's name
- * and a chevron; it opens a dropdown with the account (name + email), the signed-in pages that
- * exist on the website (الملف الشخصي, مستنداتي, طلباتي, الإشعارات, the Dashboard for admins), "حذف الحساب"
- * (customers; its confirmation dialog lives here) and "تسجيل الخروج".
- * Closes on outside click, Escape (focus returns to the toggle), choosing an item and navigation.
- * Rendered only for a signed-in customer.
- */
 export function AccountMenu({ onSignOut, className = '' }) {
   const { user } = useAuth();
   const location = useLocation();

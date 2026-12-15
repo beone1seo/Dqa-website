@@ -6,11 +6,6 @@ import { HomeLogo } from '../pages/home/components/HomeBits.jsx';
 import { ROUTES } from '../routes/routeConfig.js';
 import { ADMIN_NAV } from './admin-nav.js';
 
-/**
- * Admin Dashboard navigation (navy sidebar on the right; a drawer on small screens): every
- * Dashboard page, "اتجه للموقع" (the public website, the session stays signed in) and sign out.
- * Used by the Dashboard pages (AdminLayout) and on the public website for admins (AdminDock).
- */
 export function AdminSidebar({ id, open, onSignOut, onNavigate }) {
   const { can } = useAdminAccess();
   const items = ADMIN_NAV.filter((item) => can(item.page));

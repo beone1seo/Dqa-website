@@ -10,16 +10,6 @@ import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton
 import { apiFieldErrors } from './components/admin-format.js';
 import { useToast } from './components/use-toast.jsx';
 
-/**
- * "إدارة الأسعار": the price list of "أسعارنا" on the website (/pricing) and in the mobile app, both
- * read from GET /api/pricing, so every change here shows on both at their next load.
- *  - نصوص الصفحة: intro banner, note, currency label and the bottom call to action.
- *  - Sections: add, edit (name, filter label, icon, colour, rows or package cards, opened by
- *    default), activate / deactivate, reorder (arrows), delete (with its items).
- *  - Items of a section: add, edit (name, price, period, badge, note), activate / deactivate,
- *    reorder, delete.
- * Inactive sections and items stay here but are hidden from visitors.
- */
 
 const LAYOUTS = [
   { value: 'list', label: 'قائمة أسعار (صفوف)' },

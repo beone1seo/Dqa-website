@@ -1,8 +1,3 @@
-/*
- * DQA website authentication pages (design references 40-43).
- * Desktop: split layout, form panel at the RTL start (right), navy illustrated showcase at the end.
- * Below 1024px: single column form (references 42-43).
- */
 
 .auth-page {
   min-height: 100vh;
@@ -394,10 +389,6 @@
   .name-row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
 
-/*
- * Interaction states (hover / active / focus-visible / disabled / selected), completed so every
- * clickable control gives the same feedback. Decorative elements get none.
- */
 .auth-back-link { transition: color 0.15s ease, background-color 0.15s ease; }
 .auth-back-link:hover { background: var(--color-surface-muted); }
 .auth-back-link:active { color: var(--color-accent-strong); background: #e9eef6; }

@@ -4,16 +4,6 @@ import { Icon } from '../../../../design-system/Icon.jsx';
 import { domToRuns, LIMITS, paragraphLength, runsToHtml } from './article-editor-utils.js';
 import { LinkDialog } from './LinkDialog.jsx';
 
-/**
- * One paragraph of an article: text with bold parts and links (internal pages of the site or
- * external websites). The value is a list of runs; the editable area only ever holds text,
- * <strong>, <a href> and line breaks (pasted content is inserted as plain text, drops are refused),
- * and is read back into runs after every change.
- *
- *  - Bold: Ctrl/⌘+B or the B button, on the selected text.
- *  - Link: select text, then "رابط" (Ctrl/⌘+K). Clicking inside a link and "رابط" edits it.
- *  - Enter adds a line break inside the paragraph.
- */
 export function RichParagraph({ value, onChange, label, error, linkTargets, readOnly = false }) {
   const ref = useRef(null);
   const emitted = useRef(null);

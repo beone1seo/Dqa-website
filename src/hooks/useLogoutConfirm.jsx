@@ -5,10 +5,6 @@ import { LogoutDialog } from '../components/shared/LogoutDialog.jsx';
 import { useAuth } from '../context/auth/auth-context.js';
 import { ROUTES } from '../routes/routeConfig.js';
 
-/**
- * Sign-out with confirmation, for every "تسجيل الخروج" of the public website: call `askLogout` from
- * the button and render `logoutDialog` once. Confirming ends the session and opens Home.
- */
 export function useLogoutConfirm() {
   const { logout } = useAuth();
   const navigate = useNavigate();

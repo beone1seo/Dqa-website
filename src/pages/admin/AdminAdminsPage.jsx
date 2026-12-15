@@ -81,11 +81,6 @@ function blockedReason(item) {
   return null;
 }
 
-/**
- * Invite an existing account: search registered emails by any part of the address (on the
- * server, never a download of every email), pick one result, choose its access, send. The search
- * field only changes when typed in or when its own clear button is clicked.
- */
 function InviteDialog({ open, onClose, catalog, roles, limit, onInvited }) {
   const [query, setQuery] = useState('');
   const [queryError, setQueryError] = useState(null);
@@ -455,11 +450,6 @@ const TABS = [
   { id: 'roles', label: 'الأدوار', icon: 'badge' },
 ];
 
-/**
- * "إدارة المسؤولين والصلاحيات": administrators (status, role or custom permissions), invitations
- * of existing accounts, and roles. Every action is authorized again by the backend (owners are
- * protected, nobody changes their own access, delegation never exceeds one's own permissions).
- */
 export default function AdminAdminsPage() {
   const { access, can } = useAdminAccess();
   const toast = useToast();

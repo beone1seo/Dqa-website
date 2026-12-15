@@ -7,11 +7,6 @@ const BLOCKED_TEXT = {
     'الإشعارات محظورة لهذا الموقع في المتصفح. لتفعيلها: اضغط على أيقونة القفل بجوار عنوان الموقع، ثم اسمح بالإشعارات من "إعدادات الموقع"، وبعدها اضغط تفعيل الإشعارات.',
 };
 
-/**
- * Browser push setting of the bell dropdown and the notifications page: the current state, and a
- * switch labelled with its action ("تفعيل الإشعارات" / "غلق الإشعارات"). The browser permission
- * is only requested from this click. Push being off never affects the in-app inbox.
- */
 export function PushToggle({ id }) {
   const { support, permission, enabled, accountOff, preferenceLoading, busy, notice, enable, disable } = useWebNotifications();
   const unsupported = support !== 'supported' ? BLOCKED_TEXT[support] : null;

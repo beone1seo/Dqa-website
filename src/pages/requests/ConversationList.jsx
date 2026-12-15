@@ -11,11 +11,6 @@ import { ActionLink } from '../documents/DocumentsBits.jsx';
 
 const PAGE_SIZE = 20;
 
-/**
- * "طلباتي" -> "المحادثات والرسائل": the customer's own conversations with DQA, newest activity first
- * (GET /api/contact/messages). This was the page "رسائلي مع دقة" (/messages, which now redirects here).
- * Read again when a notification arrives (a reply from the team).
- */
 export function ConversationList() {
   const [state, setState] = useState({ status: 'loading', items: [], total: 0, page: 0, error: null });
   const latest = useInbox().items[0]?.id;

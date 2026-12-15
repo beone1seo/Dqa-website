@@ -11,11 +11,6 @@ import { CalculatorTool } from './CalculatorTools.jsx';
 
 const PAGE_KEYS = ['tax', 'advisor', 'references'];
 
-/**
- * The financial advisor page: one advisor at a time, picked with the chips (the workbook's
- * "القسم / الخدمة المطلوبة" choice). The quick health check ("situation") is not shown
- * (calculatorsApi); the chips wrap their long names on narrow screens.
- */
 function AdvisorPage({ tools }) {
   const advisors = tools.filter((tool) => tool.kind === 'advisor');
   const others = tools.filter((tool) => tool.kind !== 'situation' && tool.kind !== 'advisor');
@@ -48,10 +43,6 @@ function AdvisorPage({ tools }) {
   );
 }
 
-/**
- * One page of "الآلة الحاسبة" (/calculator/tax | advisor | references): its visible tools in the
- * Dashboard order, from GET /api/calculators/pages/:key. Results come from the backend.
- */
 export default function CalculatorSectionPage() {
   const { pageKey } = useParams();
   if (!PAGE_KEYS.includes(pageKey)) return <NotFoundPage />;

@@ -27,23 +27,6 @@ async function syncSubscription() {
   await notificationsApi.register(installationId(), subscription.toJSON());
 }
 
-/**
- * Browser (Web Push) notifications for guests and signed-in users.
- *
- *  - On entering the website, the browser's own permission prompt ("Allow notifications from this
- *    website?") is requested automatically, once per page load, while the visitor has not decided
- *    yet and has not turned notifications off here. Allow enables them like the "تفعيل" button;
- *    Block is remembered by the browser. Browsers that ignore requests without a click (Firefox,
- *    Safari) leave the permission undecided: the in-page invitation then stays as the fallback.
- *  - `enable()` (button click) requests the permission when it is still undecided.
- *  - The decision is remembered: "not now" hides the prompt for good; settings can still enable it.
- *  - Whenever the session changes (guest <-> signed in <-> signed out) an active subscription is
- *    registered again, so the server attaches it to the right user or to no account.
- *  - Signed in, the on/off choice is also the account's preference on the server (shared with the
- *    mobile app): turning it off here stops push on every device; the inbox keeps working.
- *  - "Enabled" is only ever shown when this browser really can receive notifications: supported,
- *    permission granted, subscribed, and (signed in) the account preference on.
- */
 export function NotificationsProvider({ children }) {
   const { status, user } = useAuth();
   const inbox = useInbox();

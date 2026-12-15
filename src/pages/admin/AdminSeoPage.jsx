@@ -13,16 +13,6 @@ import { Button, Chip, Dialog, EmptyState, ErrorState, RowsSkeleton, CardsSkelet
 import { apiFieldErrors, formatDate } from './components/admin-format.js';
 import { useToast } from './components/use-toast.jsx';
 
-/**
- * "إدارة SEO": the SEO settings of every website page (title, description, keywords, canonical,
- * robots, Open Graph, Twitter card, optional SEO text). Pages come from the backend registry
- * (GET /api/admin/seo/pages: built-in pages, content pages at their current address, pages added
- * here), each with its original defaults kept apart from the custom values:
- *  - "حفظ" replaces the custom values (a cleared field drops its previous value: the default applies),
- *  - "عودة للوضع الافتراضي" (after a confirmation) removes the custom values: the original defaults
- *    apply again, whatever was saved before. Page content and other settings are untouched.
- * Saved changes apply on the website's next page load.
- */
 
 const TITLE_RANGE = [50, 60];
 const DESCRIPTION_RANGE = [150, 160];
@@ -52,11 +42,6 @@ const EMPTY_FORM = {
 /** The fields PUT /api/admin/seo/pages/:key accepts (strict schema): nothing else is ever sent. */
 const FORM_FIELDS = Object.keys(EMPTY_FORM);
 
-/**
- * Only the editable SEO values of a saved record. `custom` may carry record metadata (id, key, dates,
- * editor...) depending on the API version; sending those back made every save after the first one
- * fail with "طلب غير صالح" (unknown fields), until "استعادة الوضع الافتراضي" cleared the record.
- */
 function editableValues(source) {
   const values = {};
   if (!source) return values;
@@ -457,12 +442,6 @@ const SYNC_STATUS = {
 
 const formatTime = (iso) => (iso ? new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
-/**
- * State of the website's server-side 301 rules (.htaccess block generated from the redirect
- * records). Shows exactly what the server reports: "synced" only after the file was written and
- * verified; a failure keeps its reason and can be retried. While a sync is pending, it is checked
- * again a few seconds later.
- */
 function RedirectSyncCard() {
   const [state, setState] = useState({ status: 'loading', data: null });
   const [running, setRunning] = useState(false);
@@ -534,11 +513,6 @@ function RedirectSyncCard() {
   );
 }
 
-/**
- * Old addresses kept after slug changes (read-only): each one redirects to the item's current
- * address. They are created and removed automatically (slug change, new item at the address,
- * deletion).
- */
 function RedirectsPanel() {
   const [state, setState] = useState({ status: 'idle', redirects: [] });
   const load = () => {

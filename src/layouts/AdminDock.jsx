@@ -9,14 +9,6 @@ import { AdminSidebar } from './AdminSidebar.jsx';
 /** Pages where the public website frame is replaced by something else (auth forms, the Dashboard). */
 const isOutsidePublicSite = (pathname) => pathname === ROUTES.admin || pathname.startsWith(`${ROUTES.admin}/`);
 
-/**
- * Dashboard navigation for a signed-in admin browsing the public website. The website stays the
- * main page; the Dashboard sidebar (every Dashboard page, "اتجه للموقع", sign out) is:
- *  - 1440px and up: a persistent panel on the right, the page shifted to make room for it;
- *  - below: a floating "لوحة التحكم" button that opens the same sidebar as a side drawer.
- * The Dashboard pages render their own sidebar (AdminLayout), so the dock steps aside there.
- * Routes and guards are unchanged: every Dashboard page is still AdminOnly.
- */
 export function AdminDock() {
   const { status, user, logout } = useAuth();
   const navigate = useNavigate();

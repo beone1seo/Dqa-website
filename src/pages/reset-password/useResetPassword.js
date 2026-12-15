@@ -6,10 +6,6 @@ import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { resetPasswordSchema } from '../../utils/auth-schemas.js';
 
-/**
- * New password (after a verified recovery code). `expired` is true once the server rejected the
- * reset authorization; the form is then locked and the user can request a new code.
- */
 export function useResetPassword() {
   const navigate = useNavigate();
   const { status, recovery, resetPassword } = useAuth();

@@ -44,11 +44,6 @@ function Stat({ icon, label, value, note, tone = 'navy' }) {
   );
 }
 
-/**
- * "رسائل التواصل": every message of the contact form (website and app, guests and customers),
- * newest activity first: counters, search (number, name, phone, email), filters by status and
- * requested service, backend pagination. A row opens the conversation.
- */
 export default function AdminMessagesPage() {
   // A new notification (message, reply, request, documents) refreshes what is on screen.
   const latest = useInbox().items[0]?.id;

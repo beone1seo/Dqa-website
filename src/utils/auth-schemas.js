@@ -2,14 +2,6 @@ import { z } from 'zod';
 
 import { confirmPasswordError, emailError, identifierError, legalConsentError, nameError, passwordError, phoneError } from './validation.js';
 
-/**
- * Zod schemas of the auth forms. Messages come from the shared rule functions in validation.js,
- * so every form reports exactly the same Arabic messages, in the same priority, as before; the
- * rules stay the single source of truth (and mirror the backend).
- *
- * `rules` maps each field to a check over all form values (cross-field checks such as password
- * confirmation included) that returns an error message or null.
- */
 export function ruleSchema(shape, rules) {
   return z.object(shape).superRefine((values, ctx) => {
     for (const [field, rule] of Object.entries(rules)) {

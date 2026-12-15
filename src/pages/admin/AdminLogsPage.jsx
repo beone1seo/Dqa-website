@@ -144,10 +144,6 @@ function LogDialog({ id, onClose }) {
   );
 }
 
-/**
- * "Logs": the append-only audit trail of the Dashboard (administrator, action, module, record,
- * result, request id, before / after). Read-only: entries can never be edited or deleted.
- */
 export default function AdminLogsPage() {
   const [filters, setFilters] = useState(INITIAL);
   const email = useDeferredValue(filters.email.trim());

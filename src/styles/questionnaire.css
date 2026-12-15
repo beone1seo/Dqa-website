@@ -1,7 +1,3 @@
-/*
- * Guided questions of a service (reference: "New Content", dqa_web.html screens 18-21 and the
- * contact popup of dqa_web (1).html), on the service page and in the booking popup.
- */
 .qst, .qst-card, .qst-blocks, .qst-methods, .qst-details { box-sizing: border-box; font-family: var(--font-arabic); color: #263238; }
 .qst *, .qst-blocks * { box-sizing: border-box; }
 .qst :where(h2, p, ul, dl, dd), .qst-blocks :where(p, ul) { margin: 0; }

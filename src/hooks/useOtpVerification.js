@@ -9,11 +9,6 @@ const elapsed = (issuedAt) => Math.floor((Date.now() - issuedAt) / 1000);
 const remainingOf = (seconds, issuedAt) => Math.max(0, seconds - elapsed(issuedAt));
 const messageOf = (error) => splitApiError(error, []).formError;
 
-/**
- * OTP entry, verification and resend, shared by email verification and password recovery.
- * The flows stay separate: each passes its own verify/resend actions (different endpoints and
- * OTP purposes on the server).
- */
 export function useOtpVerification({ timers, onVerify, onResend }) {
   const [code, setCode] = useState('');
   /** Last outcome message: `{ tone: 'error' | 'info', message }`. */

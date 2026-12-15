@@ -80,10 +80,6 @@ function Pagination({ data, limit, onPage, onLimit }) {
   );
 }
 
-/**
- * Review requests queue: counters, search (number, customer name / phone / email), filters by
- * status, service and reviewer, sort, backend pagination. A row opens the request's page.
- */
 export default function AdminReviewRequestsPage() {
   // A new notification (message, reply, request, documents) refreshes what is on screen.
   const latest = useInbox().items[0]?.id;

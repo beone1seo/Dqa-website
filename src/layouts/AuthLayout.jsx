@@ -8,10 +8,6 @@ import { BrandLockup } from '../components/shared/BrandLockup.jsx';
 import { LegalLinks } from '../components/shared/LegalLinks.jsx';
 import { Icon } from '../design-system/Icon.jsx';
 
-/**
- * Marketing panel content per hero (design references 40-41). Static brand copy, no data.
- * `security` serves forgot password, OTP verification and reset; `changePassword` the signed-in change.
- */
 const SHOWCASE = {
   login: {
     image: loginHero,
@@ -67,10 +63,6 @@ function Showcase({ hero }) {
     <aside className="auth-showcase" aria-hidden="true">
       <div className="auth-showcase__image" style={{ backgroundImage: `url(${content.image})`, backgroundPosition: content.position }} />
       <div className="auth-showcase__content">
-        {/* <span className="auth-showcase__badge">
-          <span className="auth-showcase__dot" />
-          {content.badge}
-        </span> */}
         <h2 className="auth-showcase__headline">{content.headline}</h2>
         <p className="auth-showcase__body">{content.body}</p>
         <ul className="auth-showcase__points">
@@ -86,14 +78,6 @@ function Showcase({ hero }) {
   );
 }
 
-/**
- * Shared frame of the website auth pages (design references 40-43): on desktop a split layout,
- * form panel on the right (RTL start) and the navy illustrated showcase on the left; below 1024px
- * the showcase is dropped and the form becomes a single column.
- * `wide` gives the form room for two-column rows (registration). `backTo` adds a header link.
- * `legalPresentation="modal"` (Register) opens the footer's legal documents over the page, so the
- * form in progress stays mounted; the other auth pages open them as normal in-app pages.
- */
 export function AuthLayout({ hero, title, subtitle, children, footer, wide = false, backTo, legalPresentation = 'page' }) {
   return (
     <div className="auth-page" dir="rtl" lang="ar">

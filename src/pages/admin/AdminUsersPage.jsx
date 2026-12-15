@@ -127,10 +127,6 @@ function UserDetailsDialog({ email, onClose }) {
   );
 }
 
-/**
- * Users: every registered account with search (name, email, phone), filters, pagination and a
- * details popup. Readable information only: no internal ids, passwords, hashes or tokens.
- */
 export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search.trim());

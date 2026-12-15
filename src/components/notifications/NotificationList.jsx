@@ -8,14 +8,6 @@ import { openDestination } from '../../routes/notificationDestinations.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { fullTime, iconOf, relativeTime } from './notificationFormat.js';
 
-/**
- * The notification inbox (newest first), shared by the navbar dropdown and the notifications
- * page: header actions (mark all read, delete all with confirmation), one card per notification
- * (open = mark read + go to its destination; mark read; delete), paging, and the loading / empty /
- * error states. Signed-out visitors and guests see an invitation to log in instead.
- *
- * @param {{ focusId?: string | null, onNavigate?: () => void, headingId: string, compact?: boolean }} props
- */
 export function NotificationList({ focusId = null, onNavigate, headingId, compact = false }) {
   const inbox = useInbox();
   const navigate = useNavigate();

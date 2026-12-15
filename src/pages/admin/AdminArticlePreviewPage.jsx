@@ -9,11 +9,6 @@ import { CatalogError } from '../services/ServiceBits.jsx';
 import { ArticleScreen, ArticleScreenSkeleton } from '../articles/ArticleScreen.jsx';
 import { publicViewFromAdmin } from './components/article-editor/article-editor-utils.js';
 
-/**
- * Preview of an article (draft or published) exactly as the website shows it: same frame and
- * components as /articles/<slug>, from the saved version. Dashboard only (admins with the
- * "view" permission of المقالات); never indexed (the SEO manager ignores /admin pages).
- */
 export default function AdminArticlePreviewPage() {
   const { id = '' } = useParams();
   const [state, setState] = useState({ status: 'loading', article: null, error: null });

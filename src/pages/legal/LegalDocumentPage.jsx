@@ -12,21 +12,6 @@ import { LegalToc } from './components/LegalToc.jsx';
 import { formatUpdated, legalDesign, relatedLegalDocument, sectionId, statusLine } from './legalPageContent.js';
 import { useActiveSection } from './useActiveSection.js';
 
-/**
- * Terms of Use / Privacy Policy as a full website page (opened from normal navigation, a footer,
- * a bookmark or directly by URL). Layout of the design references: navy heading band with
- * breadcrumb and document status card, then the numbered section cards next to a sticky table of
- * contents and the related-document card.
- *
- * The content (and the related document's title / summary) is published from the Dashboard
- * (GET /api/pages/:key); the "last update" is its publication date. The back action returns to
- * the previous in-app screen, or Home when there is none.
- *
- * Any page with the "legal" layout uses this design (the registration documents, and pages added
- * in the Dashboard); only the two registration documents show each other as related.
- *
- * @param {{ documentId: string }} props page key
- */
 export default function LegalDocumentPage({ documentId }) {
   const resource = useContentPage(documentId);
   const doc = resource.data;

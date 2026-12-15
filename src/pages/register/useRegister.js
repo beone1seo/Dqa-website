@@ -23,12 +23,6 @@ const DEFAULT_VALUES = {
   legalConsent: false,
 };
 
-/**
- * Registration form values -> API body (names and email normalized, optional volume omitted).
- * The form only submits once the consent box is checked; the body then carries the versions of
- * the published documents (GET /api/pages/legal/versions, the documents this website displays),
- * which the backend checks against the versions in force.
- */
 const toRegisterBody = (values, versions) => ({
   firstName: normalizeName(values.firstName),
   secondName: normalizeName(values.secondName),
@@ -41,10 +35,6 @@ const toRegisterBody = (values, versions) => ({
   legalConsent: { accepted: true, termsVersion: versions.terms, privacyVersion: versions.privacy },
 });
 
-/**
- * Registration feature logic: React Hook Form state, validation, submission through the auth
- * context (api/auth/register.js). On success the user continues to email verification.
- */
 export function useRegister() {
   const navigate = useNavigate();
   const { register } = useAuth();

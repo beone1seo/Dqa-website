@@ -1,8 +1,3 @@
-/*
- * "أسعارنا" (design reference dqa_web_pricing_desktop_responsive.html): pages/pricing/PricingPage.jsx.
- * 1280px container; navy intro banner; filter chips; sections as white accordions (rows in two
- * columns from 1024px, package cards in four columns); navy call to action.
- */
 .pricing-page {
   max-width: 1280px; margin: 0 auto; padding: 32px; display: flex; flex-direction: column; gap: 24px;
   font-family: var(--font-arabic); color: #263238;

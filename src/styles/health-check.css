@@ -1,8 +1,3 @@
-/*
- * Quick health check page (pages/health-check/HealthCheckPage.jsx).
- * Mobile layout (default, < 768px): dqa_web_quick_health_check_mobile.html.
- * Desktop layout (>= 768px): reference image "فحص سريع علي ويب سايت".
- */
 .hq-page {
   --hq-navy: #142b4f;
   --hq-orange: #f28c28;

@@ -5,14 +5,6 @@ import { documentsApi } from '../../api/documents/index.js';
 const PAGE_SIZE = 24;
 const SEARCH_DELAY_MS = 300;
 
-/**
- * Data of the My Documents page, straight from the backend (no local copies of records):
- *  - the summary (counts per category, bytes used, limits),
- *  - the documents of the selected category matching the search, newest first, page by page
- *    ("عرض المزيد" appends the next page),
- *  - `refresh()` reloads both after a change (upload elsewhere, delete here).
- * While refreshing, the documents already shown stay on screen (skeletons only on first load).
- */
 export function useMyDocuments() {
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState('');

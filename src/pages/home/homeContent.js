@@ -1,11 +1,3 @@
-/**
- * Copy of the public Home page, transcribed from the design references dqa_web_home_page.html
- * (desktop) and dqa_web_home_mobile.html (mobile). `short` holds the mobile reference's shorter
- * wording; `mobile: false` marks items the mobile reference leaves out.
- *
- * Items with a route open their own page (fed by the backend); the others scroll to the matching
- * section here.
- */
 
 import { ROUTES } from '../../routes/routeConfig.js';
 

@@ -133,10 +133,6 @@ export function ImageField({ label = 'الصورة (اختياري)', value, onC
 }
 
 // ---------------------------------------------------------------- services
-/**
- * Pick a service at any depth. Options are indented by depth and searchable by their full path;
- * inactive services are marked.
- */
 export function ServicePicker({ label = 'الخدمة', services, value, onChange, error, excludeIds, allowNone = false, noneLabel = '— بدون —' }) {
   const id = useId();
   const paths = useServicePaths(services);

@@ -18,10 +18,6 @@ const ROLE_OPTIONS = [{ value: '', label: 'اختر صفتك في الشركة' 
 /** The answers no longer match the questions (an admin changed them): they have to be answered again. */
 const STALE = new Set(['QUESTIONNAIRE_CHANGED', 'QUESTIONNAIRE_INCOMPLETE', 'QUESTIONNAIRE_UNAVAILABLE']);
 
-/**
- * Final popup of a service's questions (reference: dqa_web (1).html): how the customer wants to be
- * contacted, then the required details that are not known yet. Confirming creates the request.
- */
 export function BookingDialog({ open, flow, answers, onClose, onCreated, onChanged }) {
   const titleId = useId();
   const [busy, setBusy] = useState(false);

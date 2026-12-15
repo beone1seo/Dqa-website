@@ -1,12 +1,3 @@
-/*
- * Managed content pages (content from the Dashboard, "إدارة الصفحات"):
- *  - .cp-*:    shared content blocks (paragraphs, sub-headings, lists, images, notes, load states),
- *              used by من نحن and, next to the legal cards' own classes, by the legal documents;
- *  - .about-*: من نحن, design references dqa_web_about_us_desktop_responsive (desktop) and
- *              dqa_about_us (phone). Breakpoints of the references: 640 (sm), 768 (md), 1024 (lg).
- * Admin text is plain text of any length: every text wraps (long words included) and no box has a
- * fixed text height, so short or long content keeps the layout.
- */
 
 /* ---------------------------------------------------------------- shared blocks */
 .cp-paragraph,

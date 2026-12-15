@@ -1,9 +1,3 @@
-/*
- * Public site frame (layouts/SiteLayout.jsx) and the legal documents: full page
- * (pages/legal/LegalDocumentPage.jsx) and Register modal (pages/legal/LegalDocumentModal.jsx).
- * Design references: ش / شش / ششش (terms), سس / سسس / سسسس (privacy), "س وش" (phone width).
- * Tokens: design-system/tokens.css.
- */
 :root {
   --legal-page-bg: #f4f6fa;
   --legal-border: #e6ebf3;

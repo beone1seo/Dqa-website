@@ -8,11 +8,6 @@ import { iconOf } from './notificationFormat.js';
 
 const TOAST_MS = 5000;
 
-/**
- * A notification that arrives while the website is open, customer pages and Dashboard alike: shown
- * for 5 seconds (longer while it is hovered or focused). Opening it marks it read and goes to its
- * exact request or page; it stays in the inbox either way.
- */
 export function NotificationToasts() {
   const { arrived } = useInbox();
   return (

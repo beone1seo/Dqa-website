@@ -17,10 +17,6 @@ import { contactPath, ROUTES } from '../routes/routeConfig.js';
 /** "احجز استشارتك": the contact form with the consultation request selected. */
 const BOOK = contactPath({ topic: 'consultation' });
 
-/**
- * Website navigation (reference م1, item order of dqa_web_pricing_desktop_responsive.html): pages
- * (the current one is marked as selected).
- */
 const NAV = [
   { to: ROUTES.home, label: 'الرئيسية', end: true },
   { to: ROUTES.services, label: 'جميع الخدمات' },
@@ -32,14 +28,6 @@ const NAV = [
   { to: ROUTES.contact, label: 'تواصل معنا' },
 ];
 
-/**
- * Public website frame (header + dark footer) of the content pages, e.g. the legal documents
- * (design references ش / سس), the services / quick check pages and مستنداتي. Navbar of reference
- * م1: DQA logo + tagline, the navigation (current page selected), the notifications bell, the
- * account menu (signed in) or "تسجيل الدخول", and "احجز استشارتك". `actions` adds page actions
- * (e.g. a back button) before the bell. Below 1024px the navigation moves to the mobile menu that
- * drops down under the bar (components/shared/MobileNav.jsx), opened by the menu button.
- */
 export function SiteLayout({ children, actions }) {
   const { status } = useAuth();
   const { askLogout, logoutDialog } = useLogoutConfirm();

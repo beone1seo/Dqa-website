@@ -1,7 +1,3 @@
-/**
- * "محتوى SEO" of a page: how much of the text is shown. Above `visible` characters nothing is shown
- * on screen; the text stays in the page's HTML.
- */
 export const SEO_CONTENT_LIMITS = { desktop: 200, mobile: 150, visible: 1500 };
 
 /** Paragraphs of the text (separated by an empty line). */
@@ -22,10 +18,6 @@ function cutAt(text, limit) {
   return space > 0 ? space : limit;
 }
 
-/**
- * Each paragraph split at the mobile and desktop limits: `lead` always shows, `mid` from the
- * desktop layout up, `rest` once expanded. `mobileEnd` / `desktopEnd` mark where the text is cut.
- */
 export function splitSeoContent(body) {
   const text = seoContentText(body);
   const mobileCut = cutAt(text, SEO_CONTENT_LIMITS.mobile);

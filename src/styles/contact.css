@@ -1,7 +1,3 @@
-/*
- * "تواصل معانا" (design references dqa_web_contact_us_desktop_responsive.html and its success
- * state), the customer's conversations (/messages) and the footer's social icons.
- */
 .site-main:has(> .contact-page) { background: #f4f6f9; }
 
 .contact-page {

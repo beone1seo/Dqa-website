@@ -1,8 +1,3 @@
-/*
- * Service details / sub-services page (pages/services/ServiceDetailPage.jsx).
- * Mobile layout (default, < 768px): dqa_web_sub_services_mobile.html.
- * Desktop layout (>= 768px, banner side column >= 1024px): dqa_web_sub_services_desktop.html.
- */
 .sd-page {
   --sd-navy: #142b4f;
   --sd-orange: #f28c28;

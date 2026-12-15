@@ -6,14 +6,6 @@ import { formatDate } from './admin-format.js';
 import { moveItem } from './calculator-admin-utils.js';
 import { ErrorList } from './CalculatorEditors.jsx';
 
-/**
- * Advisors of "إدارة الآلة الحاسبة": their questions / options, and the outputs (recommendation,
- * minimum fee, documents) of every combination of answers. The workbook's visible formulas are the
- * only authoritative source (business decision of 2026-12-14): every output is approved from them,
- * the hidden table is shown only as a historical reference. The fee of each combination can be
- * edited (explicit save, audited, restorable to the formula fee); recommendation and documents are
- * the formula outputs (a text is written only for a combination added here, which has none).
- */
 
 const FIELDS = [
   { key: 'recommendation', label: 'التوصية' },
@@ -148,10 +140,6 @@ const FEE_ACTIONS = {
   combination_removed: 'حُذف التعديل بحذف خيار',
 };
 
-/**
- * Audit trail of the fee changes (admin, old value, new value, time): of one combination when
- * `outcomeId` is given, otherwise of the whole advisor.
- */
 function FeeHistory({ toolKey, outcomeId, revision = 0 }) {
   const [page, setPage] = useState(1);
   const [state, setState] = useState({ key: '', data: null, error: null });
@@ -273,10 +261,6 @@ function OutputText({ field, value, onWrite, busy }) {
   );
 }
 
-/**
- * The fee of one combination: the original formula fee, the admin fee (if any) shown instead of
- * it, an explicit "save" and "restore the original fee", and the change history.
- */
 function FeeEditor({ toolKey, outcome, label, onSaved, toast }) {
   const fee = outcome.fee;
   const [value, setValue] = useState(fee.override ?? fee.original ?? '');

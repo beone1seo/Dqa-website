@@ -7,12 +7,6 @@ import { API_CONFIG } from './config.js';
 
 /** Normalized error thrown by every API call. Messages are user-facing (Arabic). */
 export class ApiClientError extends Error {
-  /**
-   * @param {string} message
-   * @param {ApiErrorKind} kind
-   * @param {number | null} [status]
-   * @param {{ code?: string | null, fieldErrors?: Record<string, string>, details?: unknown }} [options]
-   */
   constructor(message, kind, status = null, options = {}) {
     super(message);
     this.name = 'ApiClientError';
@@ -34,23 +28,12 @@ function isErrorBody(value) {
   return typeof value === 'object' && value !== null && value.success === false;
 }
 
-/**
- * Message of an error answered by the hosting layer (reverse proxy / web server) instead of the API,
- * so without the API's JSON body: e.g. a request body above the proxy's size limit (413) or the
- * API process being down or restarting (502 / 503 / 504).
- * @param {number} status
- */
 function nonApiErrorMessage(status) {
   if (status === 413) return 'حجم الملف أكبر من المسموح به، اختر ملفاً أصغر';
   if (status === 502 || status === 503 || status === 504) return 'الخدمة غير متاحة مؤقتاً، حاول مرة أخرى بعد قليل';
   return 'حدث خطأ غير متوقع، حاول مرة أخرى';
 }
 
-/**
- * Turns any Axios/unknown error into an ApiClientError.
- * @param {unknown} error
- * @returns {ApiClientError}
- */
 export function normalizeApiError(error) {
   if (error instanceof ApiClientError) return error;
 
@@ -77,9 +60,6 @@ export function normalizeApiError(error) {
   return new ApiClientError('حدث خطأ غير متوقع، حاول مرة أخرى', 'unknown');
 }
 
-// ---------------------------------------------------------------------------
-// Session hooks (registered by the auth feature)
-// ---------------------------------------------------------------------------
 
 /** @type {UnauthorizedHandler | null} */
 let unauthorizedHandler = null;
@@ -96,12 +76,6 @@ export function setSessionRefresher(refresher) {
   sessionRefresher = refresher;
 }
 
-// ---------------------------------------------------------------------------
-// Axios instance
-//
-// The website never sees tokens: the backend keeps the session in HttpOnly cookies, which the
-// browser sends automatically (withCredentials). Nothing is stored in localStorage.
-// ---------------------------------------------------------------------------
 
 export const apiClient = create({
   baseURL: API_CONFIG.apiUrl,
@@ -135,9 +109,6 @@ apiClient.interceptors.response.use(
   },
 );
 
-// ---------------------------------------------------------------------------
-// Helpers: return the unwrapped `data` field of the backend envelope.
-// ---------------------------------------------------------------------------
 
 /** @template T @param {Promise<{ data: import('./types.js').ApiSuccessResponse<T> }>} request @returns {Promise<T>} */
 async function unwrap(request) {

@@ -10,13 +10,6 @@ import { Button, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, T
 import { formatDate } from './components/admin-format.js';
 import { useToast } from './components/use-toast.jsx';
 
-/**
- * "إدارة الإشعارات": compose an announcement, save it as a draft, then send it after a
- * confirmation step ("إرسال الإشعار"). Saving never sends. The server sends in the background:
- * every recipient gets an inbox entry; push goes to the devices of the selected platform(s) of
- * users who kept push enabled. The history shows what the push services accepted or rejected;
- * they do not confirm that a notification was displayed, so nothing here says "delivered".
- */
 
 const DEFAULT_LIMITS = { title: { min: 3, max: 120, recommended: 65 }, body: { min: 3, max: 500, recommended: 180 } };
 const ACTIVE = new Set(['queued', 'sending']);

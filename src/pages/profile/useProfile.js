@@ -3,11 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { profileApi } from '../../api/profile/index.js';
 import { useAuth } from '../../context/auth/auth-context.js';
 
-/**
- * The signed-in user's profile, loaded from the backend each time a profile page opens. `save`
- * sends changes and keeps both this page and the session's user (navbar name, initials) up to date
- * with what the server stored.
- */
 export function useProfile() {
   const { updateUser } = useAuth();
   const [state, setState] = useState({ status: 'loading', data: null, error: null });

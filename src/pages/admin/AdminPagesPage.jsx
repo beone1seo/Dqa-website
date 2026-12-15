@@ -16,20 +16,6 @@ import { Button, CardsSkeleton, Chip, Dialog, ErrorState, IconButton, RowsSkelet
 import { apiFieldErrors, formatDate } from './components/admin-format.js';
 import { useToast } from './components/use-toast.jsx';
 
-/**
- * "إدارة الصفحات": the managed content pages, the single source of the website and the mobile app:
- * the system pages (من نحن, سياسة الخصوصية, الشروط والأحكام: never deleted) and pages added here.
- * Pages are added (as unpublished drafts), reordered (menus and lists) and, for added pages, deleted.
- *
- *  - الرابط والإعدادات: the page's address (slug; changing an existing one asks for a confirmation,
- *    and the old address keeps redirecting) and whether it is listed in the site / app menus.
- *  - المحتوى: page fields and sections (add / edit / reorder / delete sections and their blocks).
- *    "حفظ المسودة" stores the draft (visitors keep seeing the published version); "نشر" publishes
- *    it (saving first). A legal document can be published as a new version: new registrations
- *    must then accept it. "تجاهل التعديلات" returns to the published version.
- *  - معاينة: the draft drawn with the website's own components.
- * Concurrent edits are refused (409) instead of overwriting another admin's draft.
- */
 
 const TABS = [
   { id: 'content', label: 'المحتوى', icon: 'edit_note' },

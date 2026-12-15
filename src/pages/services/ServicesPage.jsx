@@ -88,11 +88,6 @@ function ServiceAccordion({ service, open, onToggle }) {
   );
 }
 
-/**
- * "جميع الخدمات" (design dqa_web_services_desktop.html): searchable list of every active service,
- * filtered by the categories they are published under, all cards closed to start with and one open at
- * a time. Content comes only from the API (GET /api/services).
- */
 export default function ServicesPage() {
   const { data, loading, error, retry } = useServiceTree();
   const [query, setQuery] = useState('');

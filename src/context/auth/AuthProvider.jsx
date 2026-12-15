@@ -6,10 +6,6 @@ import { AuthContext } from './auth-context.js';
 import { clearAllDrafts } from '../../features/questionnaire/draft.js';
 import { normalizeEmail } from '../../utils/validation.js';
 
-/**
- * "Continue as guest" is a UI preference only (no account, no token, no permissions). It is kept
- * in sessionStorage; authentication itself lives exclusively in HttpOnly cookies.
- */
 const GUEST_KEY = 'dqa.session.guest.v1';
 const readGuest = () => {
   try {
@@ -27,11 +23,6 @@ const writeGuest = (enabled) => {
   }
 };
 
-/**
- * Session states: 'loading' | 'signedOut' | 'guest' | 'authenticated'.
- * Flow state (pending verification ticket, recovery progress and the single-use reset token) is
- * kept in memory only, so a reload never exposes or reuses it.
- */
 /** The page-load session restore, shared by every mount of the provider during this page load. */
 let restoreRequest = null;
 const restoreOnce = () => {
@@ -47,10 +38,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [verification, setVerification] = useState(null);
   const [recovery, setRecovery] = useState(null);
-  /**
-   * One-shot "account created" welcome for the Home toast. Memory only: set by a successful email
-   * verification, cleared once shown, so a refresh or a later visit never shows it again.
-   */
   const [welcomePending, setWelcomePending] = useState(false);
   const statusRef = useRef(status);
   useEffect(() => {
@@ -89,9 +76,6 @@ export function AuthProvider({ children }) {
     };
   }, [refreshSession]);
 
-  // Restore an existing cookie session on load (one request even when the effect runs twice, as in
-  // React StrictMode: two concurrent refreshes of the same token would trip the server's
-  // refresh-token reuse detection and revoke the session).
   useEffect(() => {
     let active = true;
     restoreOnce()
@@ -165,10 +149,6 @@ export function AuthProvider({ children }) {
     setStatus('signedOut');
   }, []);
 
-  /**
-   * Deletes the signed-in account on the server (every session revoked, cookies cleared), then
-   * forgets everything this tab kept for it. Throws when the server refused: nothing changes then.
-   */
   const deleteAccount = useCallback(async () => {
     await authApi.deleteAccount();
     clearAllDrafts();

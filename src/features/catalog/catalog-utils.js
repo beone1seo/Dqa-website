@@ -31,12 +31,6 @@ export function filterServices(services, query) {
   return services.filter((service) => normalizeArabic(searchText(service)).includes(q));
 }
 
-/**
- * Resolves a slug path (e.g. ['<service-slug>', '<sub-service-slug>']) to the chain of nodes from the
- * main service down. Returns null when any slug is unknown (stale or mistyped link).
- * @param {import('./types.js').ServiceNode[]} tree
- * @param {string[]} path
- */
 export function resolvePath(tree, path) {
   const chain = [];
   let level = tree;

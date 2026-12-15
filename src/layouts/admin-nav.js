@@ -1,10 +1,5 @@
 import { ROUTES } from '../routes/routeConfig.js';
 
-/**
- * Every Admin Dashboard page (the routes and their AdminOnly guards are in routes/index.jsx).
- * `page`: the permission page key (backend admin-access/permissions.ts); an administrator sees only
- * the pages it may view.
- */
 export const ADMIN_NAV = [
   { to: ROUTES.admin, page: 'overview', label: 'نظرة عامة', icon: 'home', end: true },
   { to: ROUTES.adminServices, page: 'services', label: 'إدارة الخدمات', icon: 'account_tree' },

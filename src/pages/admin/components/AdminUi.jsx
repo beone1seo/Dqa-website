@@ -5,18 +5,10 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/share
 import { AdminInput, AdminSelect, AdminSwitchInput, AdminTextArea } from '../../../components/ui/AdminFields.jsx';
 import { Icon } from '../../../design-system/Icon.jsx';
 
-/**
- * Small, dependency-free building blocks of the Admin Dashboard: dialog, form fields, switches,
- * states and toasts. Styles: styles/admin.css (adm-*).
- */
 
 export function Dialog({ open, title, description, onClose, children, footer, size = 'md', busy = false }) {
   const titleId = useId();
   const panelRef = useRef(null);
-  // The latest onClose / busy, read by the listeners below. Callers usually pass a new onClose on
-  // every render (an inline arrow); the open effect must not depend on it, or each keystroke in a
-  // field would re-run it: focus jumped back to the dialog's first control (the X button), so the
-  // next characters were lost and Space/Enter closed the dialog, clearing what was typed.
   const latest = useRef({ onClose, busy });
   useEffect(() => {
     latest.current = { onClose, busy };
@@ -173,10 +165,6 @@ export function Chip({ tone = 'neutral', icon, children, title }) {
   );
 }
 
-/*
- * Content-shaped first-load placeholders of the dashboard (shared Skeleton primitives). Pages keep
- * showing loaded data while refreshing (`is-loading`), so these only stand in for data never loaded.
- */
 
 /** Figures row (Overview): .adm-stats grid of stat cards (icon, label, value, note). */
 export function StatsSkeleton({ count = 4, label = 'جارٍ تحميل الأرقام' }) {

@@ -1,12 +1,6 @@
 import { Icon } from '../../../design-system/Icon.jsx';
 import { sectionId } from '../legalPageContent.js';
 
-/**
- * Sticky table of contents of the legal page. Items scroll to their section without touching the
- * URL or browser history (so Back keeps returning to the previous screen), and move focus to the
- * section heading for keyboard and screen-reader users. The active item is the section being read
- * or the one just selected (useActiveSection), the same one highlighted in the content.
- */
 export function LegalToc({ documentId, sections, heading, withArrows, active, onSelect }) {
   const ids = sections.map((_, index) => sectionId(documentId, index + 1));
 

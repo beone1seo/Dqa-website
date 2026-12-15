@@ -1,7 +1,3 @@
-/**
- * Every website URL, in one place. Pages, links and redirects use these constants; the route
- * table itself is in routes/index.jsx.
- */
 export const ROUTES = Object.freeze({
   home: '/',
   login: '/login',
@@ -11,11 +7,6 @@ export const ROUTES = Object.freeze({
   verifyResetOtp: '/verify-reset-otp',
   resetPassword: '/reset-password',
   resetSuccess: '/reset-success',
-  /**
-   * Content pages (من نحن, the legal documents, pages added in the Dashboard) have no fixed address:
-   * each lives at /<slug>, slug managed in the Dashboard ("إدارة الصفحات") and read from the API.
-   * /pages/<key> is the stable address of a page by key: it redirects to the current slug.
-   */
   pages: '/pages',
   /** The signed-in customer's documents, and adding one (designs dqa_web_my_documents / add_document). */
   myDocuments: '/documents',
@@ -53,10 +44,6 @@ export const ROUTES = Object.freeze({
   contact: '/contact',
   /** One conversation of the customer with DQA is /messages/<id>; /messages redirects to "طلباتي" (?section=messages). */
   messages: '/messages',
-  /**
-   * "طلباتي": the customer's submitted requests and (?section=messages) conversations with DQA; one
-   * request is /requests/<id> (?focus=documents opens its documents).
-   */
   requests: '/requests',
   /** Contact form messages (inbox); one conversation is /admin/messages/<id>. */
   adminMessages: '/admin/messages',
@@ -82,11 +69,6 @@ export const ROUTES = Object.freeze({
   adminArticles: '/admin/articles',
 });
 
-/**
- * Contact form, opened for a request: a service (by its stable id) or a subject
- * ("consultation", "appointment", "quote").
- * @param {{ serviceId?: string, topic?: string }} [request]
- */
 export function contactPath({ serviceId, topic } = {}) {
   if (serviceId) return `${ROUTES.contact}?service=${encodeURIComponent(serviceId)}`;
   return topic ? `${ROUTES.contact}?topic=${encodeURIComponent(topic)}` : ROUTES.contact;

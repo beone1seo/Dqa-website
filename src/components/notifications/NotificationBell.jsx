@@ -9,17 +9,6 @@ import { NotificationList } from './NotificationList.jsx';
 import { badgeText } from './notificationFormat.js';
 import { PushToggle } from './PushToggle.jsx';
 
-/**
- * Navbar bell: unread badge (signed in) and a dropdown anchored to it with the inbox and, fixed at
- * its bottom, the browser push setting. Closes on outside click, Escape (focus returns to the
- * bell) and navigation.
- *
- * Below 640px the panel is a full-height side drawer that slides in from the right edge over a
- * dimmed backdrop (closed by the backdrop, its close button or Escape, with a slide-out), and the
- * page behind it does not scroll. The drawer is rendered in <body>: the sticky headers use
- * backdrop-filter, which would otherwise confine a fixed panel to the header box. Desktop keeps the
- * anchored dropdown inside the header.
- */
 const DRAWER_QUERY = '(max-width: 639px)';
 const subscribeDrawer = (onChange) => {
   const query = window.matchMedia(DRAWER_QUERY);

@@ -7,10 +7,6 @@ import { Button, Dialog, LoadingState } from './AdminUi.jsx';
 // The add / edit form lives in its own file; re-exported here for existing imports.
 export { ServiceFormDialog } from './ServiceFormDialog.jsx';
 
-/**
- * Delete with full visibility of the consequences: the sub-services removed with it and the
- * health-check answers that will be reset to "not configured".
- */
 export function DeleteServiceDialog({ service, onClose, onDeleted }) {
   const [impact, setImpact] = useState(null);
   const [error, setError] = useState(null);

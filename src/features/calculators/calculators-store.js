@@ -1,11 +1,6 @@
 import { calculatorsApi } from '../../api/calculators/index.js';
 import { createResource, useResource } from '../catalog/catalog-store.js';
 
-/**
- * "الآلة الحاسبة": the main page and each of its pages, cached for the visit like the catalogue and
- * revalidated when stale, when the tab becomes visible again, and right after an admin saves a
- * change in "إدارة الآلة الحاسبة".
- */
 const indexResource = createResource(() => calculatorsApi.index());
 const pageResources = new Map();
 

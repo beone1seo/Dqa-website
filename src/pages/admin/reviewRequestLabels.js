@@ -1,8 +1,3 @@
-/**
- * Review requests ("طلبات المراجعة") on the Admin Dashboard: Arabic labels and chip tones of the
- * backend enums (backend: modules/reviews/review.constants.ts). The API also returns labels for
- * most values (statusLabel, kindLabel, ...); these lists are for filters, forms and fallbacks.
- */
 
 export const REVIEW_STATUSES = [
   { value: 'submitted', label: 'تم الاستلام', tone: 'orange' },
@@ -157,11 +152,6 @@ export function waitingFor(iso, now = Date.now()) {
   return `${n(Math.round(hours / 24))} يوم`;
 }
 
-/**
- * Opens the browser's file chooser without rendering a raw <input> (the website's input standard
- * keeps raw form controls inside src/components/ui; a file chooser has no visible control).
- * @param {string} accept @param {(file: File) => void} onPick
- */
 export function chooseFile(accept, onPick) {
   const input = document.createElement('input');
   input.type = 'file';

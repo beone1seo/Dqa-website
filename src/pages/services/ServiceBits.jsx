@@ -4,15 +4,7 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/S
 import { Icon } from '../../design-system/Icon.jsx';
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
 
-/**
- * Building blocks of the public services pages (website versions of the app's references 12, 13
- * and 17): service visual, navy hero, sub-service cards, loading / error / empty states.
- */
 
-/**
- * A service's picture on cards and lists, as configured in the Dashboard: its image when the
- * service uses one (and it is set), otherwise its icon.
- */
 export function ServiceVisual({ node, size = 22, className = '' }) {
   const image = node.visualType === 'image' ? assetUrl(node.imageUrl) : '';
   if (image) return <img className={`svc-visual-img ${className}`.trim()} src={image} alt={`صورة خدمة «${node.title}»`} loading="lazy" />;
@@ -45,10 +37,6 @@ export function ServiceHero({ badge, badgeIcon, title, subtitle, text, imageUrl 
   );
 }
 
-/**
- * First load of the catalogue (cached data is shown while it refreshes): placeholders shaped like
- * the "جميع الخدمات" accordion cards (icon, category, title, text, + toggle), in the same list.
- */
 export function CatalogLoading({ label = 'جارٍ التحميل…', count = 5 }) {
   return (
     <SkeletonGroup label={label} className="svc-list">

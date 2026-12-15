@@ -3,11 +3,6 @@ import { z } from 'zod';
 import { ruleSchema } from './auth-schemas.js';
 import { confirmPasswordError, nameError, passwordError, phoneError, toAsciiDigits } from './validation.js';
 
-/**
- * Profile forms: option lists and Zod schemas, mirroring the backend (modules/profile and the shared
- * lists of modules/reviews/review.constants.ts). The server validates everything again.
- * Keep in sync with DQA mobile: src/features/profile/profile-fields.ts.
- */
 
 export const ACCOUNT_TYPES = [
   { value: 'company', label: 'شركة / مؤسسة', icon: 'business' },

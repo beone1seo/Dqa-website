@@ -1,7 +1,3 @@
-/*
- * "جميع الخدمات" (pages/services/ServicesPage.jsx), design dqa_web_services_desktop.html.
- * Uses the --svc-* tokens of .svc-page (styles/services.css).
- */
 .svc-page.svd-page { padding-block: 0 64px; }
 /* The design draws the RTL arrows as they are. */
 .svd-page .material-symbols-outlined.icon-directional { transform: none; }

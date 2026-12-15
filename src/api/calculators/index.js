@@ -2,31 +2,9 @@ import { api } from '../client.js';
 
 const json = { headers: { 'Content-Type': 'application/json' } };
 
-/**
- * "الآلة الحاسبة" (DQA_Dynamic_Client_System_v13.xlsx): every text, option and rule comes from the
- * backend, managed in the Dashboard ("إدارة الآلة الحاسبة"). Results are computed by the backend
- * (POST …/calculate), so the website and the mobile app always show the same figures; the website
- * holds no rate, threshold, fee or recommendation of its own.
- *
- * Result shapes (data.result):
- *  - simplified_tax: { amount, status: 'zero'|'band'|'above', rateLabel, rate, tax, message }
- *  - withholding_tax: { amount, option: { id, label }, rate, belowThreshold, withheld, net }
- *  - vat: { amount, option: { id, label }, rate, vat, total }
- *  - advisor: { answers: { question, option }[], recommendation|fee|documents: { label, status: 'approved'|'pending', text }, pending }
- */
-/**
- * Tools the website does not show. "situation" is the workbook's quick health check ("الفحص الصحي
- * السريع لشركتك"), removed from the financial advisor (it stays editable in the Dashboard). Same rule
- * as the mobile app.
- */
 const HIDDEN_KINDS = new Set(['situation']);
 const visible = (tools) => (Array.isArray(tools) ? tools.filter((tool) => !HIDDEN_KINDS.has(tool?.kind)) : tools);
 
-/**
- * Wording copied from the Excel workbook that means nothing on the website ("the yellow lists",
- * "type:" before choices that are dropdowns here). Applied to every text of the calculator pages.
- * @param {string} text
- */
 export function readableCalculatorText(text) {
   return text
     .replace(/\s*\((?:اختر\s+)?(?:إجاباتك\s+)?من\s+القوائم\s+الصفراء\)/g, '')

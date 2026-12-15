@@ -1,15 +1,6 @@
 import { API_CONFIG } from '../../api/index.js';
 import { notificationsApi } from '../../api/notifications/index.js';
 
-/**
- * Real-time inbox events (Server-Sent Events from GET /api/notifications/stream), read with
- * fetch() so the request carries the X-DQA-Client header and the HttpOnly session cookies.
- *
- * The server ends the stream when the access token it was opened with expires or the session is
- * revoked; the client then renews the session through the API client (which refreshes the
- * cookies) and reconnects with backoff. Each (re)connection starts with a `ready` event, on which
- * the inbox is re-fetched, so events missed while offline are never lost.
- */
 
 const MAX_BACKOFF_MS = 30_000;
 const sleep = (ms, signal) =>
@@ -50,11 +41,6 @@ async function readEvents(body, onEvent) {
   }
 }
 
-/**
- * Keeps a stream open until the returned function is called.
- * @param {(name: string, data: any) => void} onEvent
- * @returns {() => void} stop
- */
 export function startInboxStream(onEvent) {
   const stop = new AbortController();
   let failures = 0;

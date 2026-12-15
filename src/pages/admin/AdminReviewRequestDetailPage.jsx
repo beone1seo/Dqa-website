@@ -41,12 +41,6 @@ function Section({ icon, title, actions, children, className = '', id }) {
   );
 }
 
-/**
- * One review request: header, customer, documents, DQA files, status actions, conversation,
- * internal notes, quotations, reviewer and audit trail. Every action returns the whole updated
- * request, which replaces the page state. 409 conflicts (someone else changed the request) show
- * the server's message with a refresh button.
- */
 export default function AdminReviewRequestDetailPage() {
   // A new notification (message, reply, request, documents) refreshes what is on screen.
   const latest = useInbox().items[0]?.id;

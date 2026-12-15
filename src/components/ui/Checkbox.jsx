@@ -2,19 +2,6 @@ import { forwardRef, useId } from 'react';
 
 import { Icon } from '../../design-system/Icon.jsx';
 
-/**
- * Checkbox of the DQA website input system (styles/inputs.css): same states as the other inputs,
- * error (red) over focused (orange) over normal; disabled is muted.
- *
- * Works with React Hook Form `register` (forwards ref, name, onChange, onBlur): the form owns the
- * checked state. `children` is the label and may contain links (e.g. to the legal documents);
- * following a link does not toggle the box.
- *
- * @param {object} props
- * @param {import('react').ReactNode} props.children  Label content.
- * @param {string} [props.error]   Arabic error message; also sets aria-invalid.
- * @param {boolean} [props.disabled]
- */
 export const Checkbox = forwardRef(function Checkbox({ children, error, disabled = false, className = '', ...inputProps }, ref) {
   const id = useId();
   const errorId = `${id}-error`;

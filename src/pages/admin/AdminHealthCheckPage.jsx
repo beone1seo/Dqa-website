@@ -18,11 +18,6 @@ const TABS = [
 
 const destinationLabel = Object.fromEntries(DESTINATIONS.map((d) => [d.type, d]));
 
-/**
- * Quick Health Check Management: questions and answers (each answer opens a service at any depth,
- * another question, or the emergency screen), a visual map of the whole flow, the screen copy and
- * the emergency screen. Configuration problems are listed at the top.
- */
 export default function AdminHealthCheckPage() {
   const toast = useToast();
   const [tab, setTab] = useState('questions');

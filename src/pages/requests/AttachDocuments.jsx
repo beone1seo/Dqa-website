@@ -14,10 +14,6 @@ const MODES = [
   { value: 'library', label: 'اختيار من مستنداتي', icon: 'folder_open' },
 ];
 
-/**
- * Adds documents to a request: a new upload (also saved in "مستنداتي") or documents already there.
- * The backend only accepts the customer's own documents, while the request still takes them.
- */
 export function AttachDocuments({ requestId, attached, startOpen = false, onAdded }) {
   const [mode, setMode] = useState(startOpen ? 'upload' : null);
 

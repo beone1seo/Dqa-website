@@ -17,11 +17,6 @@ import { FLOW_ACTIONS } from './flowActions.js';
 
 const count = (value) => value.toLocaleString('ar-EG');
 
-/**
- * "أسئلة الخدمات": the guided questions of every service and sub-service. Without ?service= the
- * services are listed with the state of their questions; with it, that service's questions, answers,
- * instant messages, paths and texts are edited. A service added later appears here by itself.
- */
 export default function AdminQuestionnairesPage() {
   const toast = useToast();
   const [params] = useSearchParams();

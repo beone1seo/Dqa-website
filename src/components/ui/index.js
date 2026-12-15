@@ -1,7 +1,3 @@
-/**
- * DQA website input system: the only components feature code may use for user input.
- * See docs/inputs.md for usage, props and the React Hook Form conventions.
- */
 export { Button } from './Button.jsx';
 export { Checkbox } from './Checkbox.jsx';
 export { FileDropInput } from './FileDropInput.jsx';

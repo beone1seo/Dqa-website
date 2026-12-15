@@ -4,10 +4,6 @@ import { Link, NavLink } from 'react-router-dom';
 import { Icon } from '../../design-system/Icon.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 
-/**
- * Account sub-navigation of the profile and documents pages (design: dqa_web_my_documents_desktop). Only
- * sections that exist on the website are listed; `end` is the page's own action (add / back).
- */
 export function AccountTabs({ end }) {
   return (
     <div className="mydocs-tabs">
@@ -44,10 +40,6 @@ export function ActionLink({ to, icon, title, children, variant = 'primary' }) {
   );
 }
 
-/**
- * Modal dialog on the native <dialog> element: focus moves inside and is kept there, Escape and
- * the backdrop close it (unless `busy`), and focus returns to the opener when it closes.
- */
 export function Modal({ open, onClose, labelledBy, busy = false, wide = false, children }) {
   const ref = useRef(null);
 

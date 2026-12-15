@@ -12,12 +12,6 @@ const fromApi = (pricing) => ({
   fallback: pricing?.fallback ?? null,
 });
 
-/**
- * "السعر الاسترشادي" of a questionnaire's final step: rules over the customer's answers, in priority
- * order (top first), and a fallback. The backend decides the price from the submitted answers:
- * the first active rule whose conditions all hold wins; otherwise the fallback; otherwise none.
- * A decided price that is hidden or deleted in "أسعارنا" shows nothing (no fall through).
- */
 export function PricingRulesEditor({ flow, onSave }) {
   const prices = usePriceOptions();
   const [form, setForm] = useState(() => fromApi(flow.pricing));

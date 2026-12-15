@@ -49,10 +49,6 @@ function LostCalculator() {
   );
 }
 
-/**
- * Not found (design dqa_web_404_desktop (1).html): an address that matches no route, no published page
- * and no old address. Kept out of search results.
- */
 export default function NotFoundPage() {
   useSeoOverride({ explicitTitle: 'الصفحة غير موجودة', noindex: true });
   return (

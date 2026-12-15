@@ -1,14 +1,6 @@
 import { Icon } from '../../design-system/Icon.jsx';
 import { assetUrl } from '../catalog/catalog-utils.js';
 
-/**
- * Blocks of a managed content section (من نحن, سياسة الخصوصية, الشروط والأحكام), the same model the
- * mobile app renders. Every value is plain text from the Dashboard, rendered as text (never HTML),
- * so content can only change the words, not the design. Unknown block types are skipped.
- *
- * `variant="legal"` keeps the legal cards' original classes (paragraphs and bullet / check lists of
- * the approved design); other variants use the shared content classes (styles/content-pages.css).
- */
 
 /** Paragraph text: blank lines separate paragraphs, single line breaks are kept (pre-line). */
 const paragraphs = (text) =>
@@ -85,10 +77,6 @@ function Block({ block, variant, paragraphClass }) {
   }
 }
 
-/**
- * @param {{ blocks?: Array<object>, variant?: 'legal' | 'content', paragraphClass?: (index: number) => string }} props
- * `paragraphClass(index)` styles the n-th paragraph block (e.g. a darker first paragraph).
- */
 export function ContentBlocks({ blocks = [], variant = 'content', paragraphClass }) {
   let paragraphIndex = -1;
   return blocks.map((block) => {

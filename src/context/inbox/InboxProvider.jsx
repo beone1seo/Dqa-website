@@ -22,15 +22,6 @@ const EMPTY = {
 
 const messageOf = (error, fallback) => (isApiClientError(error) && error.kind === 'http' ? error.message : fallback);
 
-/**
- * In-app notification inbox of the signed-in user (website).
- *
- *  - Always available, whatever the browser's push permission: it reads the backend inbox.
- *  - Every action (read, read all, delete, delete all) is performed by the backend; the state is
- *    updated from its answer, never optimistically, so it can never disagree with the server.
- *  - Real-time: changes made on another tab, browser or the mobile app arrive over the inbox stream
- *    (see inbox-stream.js) and update the list and the unread badge without a reload.
- */
 export function InboxProvider({ children }) {
   const { status } = useAuth();
   const signedIn = status === 'authenticated';

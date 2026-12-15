@@ -1,13 +1,3 @@
-/**
- * Form controls of the Admin Dashboard (docs/inputs.md, "Admin Dashboard"). The Dashboard has its
- * own compact field style (`adm-input`, styles/admin.css) instead of the website's TextField, but
- * its raw <input>, <textarea> and <select> elements live here, like every other input of the site:
- * Dashboard pages use these components (directly, or through AdminUi's TextInput / SelectInput /
- * Switch), never raw controls.
- *
- * Common props: `size` ('md' | 'sm'), `invalid` (red error state, sets aria-invalid), `className`
- * (added to the field classes). Every other prop, `ref` included, goes to the element.
- */
 
 const fieldClass = (base, size, className) => [base, size === 'sm' ? 'adm-input--sm' : '', className].filter(Boolean).join(' ');
 

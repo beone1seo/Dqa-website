@@ -1,8 +1,3 @@
-/**
- * Client-side mirror of the backend identity rules (DQA Backend: src/modules/auth/auth.rules.ts),
- * used for instant feedback. The server re-validates everything and is the authority.
- * Keep in sync with the backend and with DQA mobile: src/features/auth/validation.ts.
- */
 
 import { toAsciiDigits } from './digits.js';
 

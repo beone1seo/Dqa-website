@@ -93,10 +93,6 @@ export function LengthCounter({ value, max, recommended }) {
   );
 }
 
-/**
- * Searchable recipient selector (name, email or phone) over the existing users API. Only display
- * data is used; the recipient is sent to the server by email.
- */
 export function UserPicker({ value, onChange, error }) {
   const [query, setQuery] = useState('');
   const [results, setState] = useState({ status: 'idle', items: [], error: null });

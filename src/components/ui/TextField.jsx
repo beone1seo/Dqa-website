@@ -2,25 +2,6 @@ import { forwardRef, useId } from 'react';
 
 import { Icon } from '../../design-system/Icon.jsx';
 
-/**
- * Base input of the DQA website: every text-like input (text, email, password, phone, search,
- * textarea) is drawn by this component, so styles and states live in one place
- * (styles/inputs.css): normal, hover, focused (orange), error (red, wins over focus), disabled.
- *
- * Works with React Hook Form `register` (forwards ref, name, onChange, onBlur) and with plain
- * controlled `value` / `onChange`. Extra props go to the underlying <input> / <textarea>.
- *
- * @param {object} props
- * @param {string} [props.label]        Visible label (linked to the input).
- * @param {string} [props.icon]         Material Symbols name shown at the start (orange).
- * @param {string} [props.error]        Arabic error message; also sets aria-invalid.
- * @param {boolean} [props.disabled]
- * @param {'rtl'|'ltr'} [props.valueDir]   Direction of the typed value ('ltr' for Latin values).
- * @param {'right'|'left'} [props.valueAlign]
- * @param {boolean} [props.multiline]   Renders a <textarea> (see TextArea).
- * @param {import('react').ReactNode} [props.endAccessory]  Element at the end (e.g. password eye).
- * @param {import('react').ReactNode} [props.children]      Content between the field and the error.
- */
 export const TextField = forwardRef(function TextField(
   {
     label,

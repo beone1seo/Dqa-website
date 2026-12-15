@@ -59,11 +59,6 @@ import { legalBackgroundLocation } from './legalNavigation.js';
 import { ROUTES } from './routeConfig.js';
 import { useServiceWorkerNavigation } from './useServiceWorkerNavigation.js';
 
-/**
- * Website routes. When a legal document is opened from Register, the main route table keeps
- * rendering the Register page (the "background location") and the document is rendered on top of
- * it as a modal, so the form is never unmounted. See routes/legalNavigation.js.
- */
 export default function AppRoutes() {
   const location = useLocation();
   const { status } = useAuth();

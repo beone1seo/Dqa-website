@@ -1,9 +1,5 @@
 import { api } from '../client.js';
 
-/**
- * Signed-in user's notification inbox and account-wide preference (/api/notifications).
- * Every action is persisted by the backend; the UI only reflects its answers.
- */
 
 /** @returns {Promise<{ items: Array<object>, nextCursor: string | null, unreadCount: number }>} */
 export const listNotifications = ({ cursor, limit } = {}) =>

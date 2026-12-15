@@ -2,10 +2,6 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { useWebNotifications } from '../../../context/notifications/notifications-context.js';
 
-/**
- * In-app explanation shown before the browser's own permission prompt. The native prompt only
- * opens when the user clicks "Enable".
- */
 export function NotificationPrompt() {
   const { shouldPrompt, busy, enable, dismiss } = useWebNotifications();
   if (!shouldPrompt) return null;

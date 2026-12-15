@@ -1,14 +1,3 @@
-/*
- * DQA global input standard (website).
- *
- * Every input of the site is drawn by the components in src/components/ui (TextField and its
- * wrappers, OtpInput). States, in priority order:
- *   1. error     red border (danger), also while focused, so the problem stays visible
- *   2. focused   orange border (brand accent) + soft orange ring
- *   3. disabled  muted background, reduced opacity, no hover / focus styling
- *   4. normal    light border; hover darkens it slightly
- * See docs/inputs.md.
- */
 :root {
   --input-border: #e6ebf3;
   --input-border-hover: var(--color-field-border);

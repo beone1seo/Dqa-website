@@ -6,12 +6,6 @@ import { linkKind } from './article-editor-utils.js';
 
 const GROUP_LABELS = { pages: 'صفحات الموقع', services: 'الخدمات', articles: 'المقالات' };
 
-/**
- * Link of the selected text: a page of the DQA website (picked from the live list of pages,
- * services and published articles, or any site path typed by hand) or an external website (http/
- * https only; opened in a new tab on the site). The form is keyed by the dialog's opening, so it
- * starts from the link being edited each time.
- */
 export function LinkDialog(props) {
   if (!props.open) return null;
   return <LinkDialogContent key={props.initialHref} {...props} />;

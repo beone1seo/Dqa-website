@@ -1,10 +1,6 @@
 /** File name for saving: the given name with the real extension. */
 export const fileNameOf = (item) => `${String(item.name ?? '').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'file'}.${item.extension}`;
 
-/**
- * Opens a file Blob: in the tab opened synchronously by the click (preview) or as a download.
- * `fetchBlob` is the authenticated API call; no public or reusable file URL exists.
- */
 export async function openBlob(fetchBlob, item, disposition) {
   const preview = disposition === 'inline' ? window.open('', '_blank') : null;
   try {

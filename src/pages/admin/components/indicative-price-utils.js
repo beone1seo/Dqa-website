@@ -9,10 +9,6 @@ export function formatPrice(option) {
   return `${amount} ${option.currency}${option.period ? ` / ${option.period}` : ''}`;
 }
 
-/**
- * Items of "أسعارنا" (GET /api/admin/pricing/options), loaded once per editor. Each option says
- * whether customers can see it now (`available`: item and section active, amount above zero).
- */
 export function usePriceOptions() {
   const [state, setState] = useState({ status: 'loading', options: [], error: null });
   useEffect(() => {

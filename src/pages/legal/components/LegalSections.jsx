@@ -32,17 +32,6 @@ function Section({ documentId, section, number, numberBadge, active, onSelect })
   );
 }
 
-/**
- * The numbered sections of a legal document (published from the Dashboard), shared by the full
- * page and the Register modal so the legal text is rendered from one place. Only "content"
- * sections exist on the legal pages; anything else is skipped.
- *
- * The section being read / selected (`activeId`) is the only one drawn with the orange active
- * style; every other section, including the one flagged `highlight` in the content, keeps the
- * normal style.
- *
- * @param {{ documentId: string, sections: Array<object>, numberBadges?: boolean, activeId?: string, onSelect?: (id: string, options?: object) => void }} props
- */
 export function LegalSections({ documentId, sections, numberBadges = false, activeId, onSelect }) {
   return (
     <div className="legal-sections">

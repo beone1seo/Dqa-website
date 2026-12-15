@@ -53,12 +53,6 @@ function MinimumFeesNotice() {
   );
 }
 
-/**
- * "أسعارنا" (design reference dqa_web_pricing_desktop_responsive.html): intro banner, a filter chip
- * per section with "فتح جميع الأقسام", the sections as accordions (rows, or package cards), and the
- * "اطلب عرض سعر" call to action. Every text and price comes from GET /api/pricing (managed in
- * "إدارة الأسعار"), except the fixed minimum fees notice.
- */
 export default function PricingPage() {
   const { data, loading, error, retry } = usePricing();
   const settings = data?.settings;

@@ -10,12 +10,6 @@ import { Button, CardsSkeleton, ErrorState, IconButton, SelectInput, Switch, Tex
 import { apiFieldErrors, formatDate } from './components/admin-format.js';
 import { useToast } from './components/use-toast.jsx';
 
-/**
- * "بيانات التواصل": phones, WhatsApp numbers, emails, office address and social links shown by the
- * contact page, the website footers and the mobile app (GET /api/contact). Hidden entries stay
- * here but are not sent to visitors. Saved as one document; a save based on an older copy is
- * refused by the server (another admin changed it meanwhile).
- */
 
 const CHANNELS = [
   { key: 'phones', title: 'أرقام الهاتف', add: 'إضافة رقم', value: 'رقم الهاتف', placeholder: '01012345678', icon: 'call', input: { inputMode: 'tel', dir: 'ltr', maxLength: 30 } },

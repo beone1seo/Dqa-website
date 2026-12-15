@@ -2,11 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { articlesApi } from '../../api/articles/index.js';
 
-/**
- * Data of the public articles pages. Each page and article is kept for the visit, so going back to
- * the list (or opening an article again) shows it at once while it is refreshed in the background
- * (skeletons only on a first load). Nothing is ever invented: no data means loading, empty or error.
- */
 const cache = new Map();
 
 function useCachedRequest(key, load) {

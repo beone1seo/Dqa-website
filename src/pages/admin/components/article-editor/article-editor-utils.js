@@ -1,12 +1,3 @@
-/**
- * Helpers of the article editor (Dashboard "المقالات").
- *
- * An article is structured data, never HTML: blocks (heading H2, paragraph, image) and, inside a
- * paragraph, text runs { t, b, l } (text, bold, link). The paragraph editor shows runs as editable
- * markup and reads them back from the DOM; only text, <strong>/<b>, <a href> and line breaks are
- * kept, everything else (pasted styles, scripts, other tags) is dropped. The API validates and
- * sanitizes again.
- */
 
 export const LIMITS = {
   title: 160,
@@ -174,10 +165,6 @@ export function bodyFromForm(form) {
   };
 }
 
-/**
- * The form as the public page shows it (Dashboard preview of unsaved changes is not offered: the
- * preview shows the saved article exactly as the API returns it).
- */
 export function publicViewFromAdmin(article) {
   return {
     title: article.title,

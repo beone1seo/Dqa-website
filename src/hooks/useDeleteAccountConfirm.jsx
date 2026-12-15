@@ -6,11 +6,6 @@ import { DeleteAccountDialog } from '../components/shared/DeleteAccountDialog.js
 import { useAuth } from '../context/auth/auth-context.js';
 import { ROUTES } from '../routes/routeConfig.js';
 
-/**
- * Account deletion with confirmation, for every "حذف الحساب" of the website: call `askDeleteAccount`
- * from the button and render `deleteAccountDialog` once. Confirming deletes the account on the server
- * and opens Login (as in the design); a refusal keeps the dialog open with the reason.
- */
 export function useDeleteAccountConfirm() {
   const { deleteAccount } = useAuth();
   const navigate = useNavigate();

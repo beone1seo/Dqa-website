@@ -27,13 +27,6 @@ const SECTIONS = [
 ];
 const ICONS = { questionnaire: 'assignment', documents: 'folder_shared', contact: 'chat' };
 
-/**
- * "طلباتي" (/requests, signed in): everything the customer has with DQA, in two clearly separated
- * sections (same as the mobile app):
- *  - "الطلبات المقدمة": service requests and document reviews (GET /api/my-requests), ?type= filter;
- *  - "المحادثات والرسائل" (?section=messages): the conversations with the team (what the page
- *    "رسائلي مع دقة" was; /messages redirects here).
- */
 export default function RequestsPage() {
   useSeoOverride({ title: 'طلباتي', noindex: true });
   const [params, setParams] = useSearchParams();
@@ -126,10 +119,6 @@ function CountsLoader({ onCounts }) {
 /** Backend counts plus `requests`: the submitted requests only (contact messages excluded). */
 const withRequests = (counts) => (counts ? { ...counts, requests: (counts.service ?? 0) + (counts.documents ?? 0) } : counts);
 
-/**
- * "الطلبات المقدمة". "الكل" is read without a type (every kind) and the contact messages are left
- * out here, so the list works with every backend version; "عرض المزيد" stays while pages remain.
- */
 function RequestList({ type, onCounts }) {
   const [state, setState] = useState({ status: 'loading', items: [], totalPages: 1, page: 0, error: null });
   // A new notification can mean a request changed: the first page is read again.

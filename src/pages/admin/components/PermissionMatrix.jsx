@@ -1,13 +1,5 @@
 import { Checkbox } from '../../../components/ui/Checkbox.jsx';
 
-/**
- * Page x action permission matrix ("إدارة المسؤولين والصلاحيات"). Only the actions that exist on a
- * page are offered (catalog from GET /api/admin/access/me). Any action implies "مشاهدة" (the
- * backend normalizes the same way). `limit`: what the current administrator may grant (delegated
- * administrators grant only their own permissions); other boxes are disabled.
- *
- * @param {{ catalog: { pages: { key: string, label: string, actions: string[] }[], actions: { key: string, label: string }[] }, value: Record<string, string[]>, onChange?: (next: Record<string, string[]>) => void, limit?: Record<string, string[]> | null, readOnly?: boolean }} props
- */
 export function PermissionMatrix({ catalog, value, onChange, limit = null, readOnly = false }) {
   const labels = Object.fromEntries(catalog.actions.map((action) => [action.key, action.label]));
   const allowed = (page, action) => !limit || Boolean(limit[page]?.includes(action));

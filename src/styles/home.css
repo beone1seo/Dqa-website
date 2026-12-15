@@ -1,8 +1,3 @@
-/*
- * Public Home page. Desktop: dqa_web_home_page.html. Below 640px: dqa_web_home_mobile.html
- * (its own compact layout and shorter copy, not a scaled-down desktop).
- * Breakpoints of the references: 640 (sm), 768 (md), 1024 (lg).
- */
 .home-page {
   --home-navy: var(--color-navy-700);
   --home-orange: var(--color-orange-400);
@@ -488,9 +483,6 @@
 .home-service__image .svc-visual-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .home-card__subtitle { font: 600 13.5px/1.5 var(--font-arabic); color: var(--home-orange-text); }
 
-/* Small screens (< 1024px), design reference dqa_web_pricing_desktop_responsive.html: DQA logo at
-   the start, then the notifications / booking actions and the menu button at the end (it opens the
-   mobile menu under the bar). Session and admin actions live in the menu. */
 @media (max-width: 1023.98px) {
   .home-header__brand { min-width: 0; }
   .home-header__actions { margin-inline-start: auto; min-width: 0; }

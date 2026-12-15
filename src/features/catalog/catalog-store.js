@@ -2,12 +2,6 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 import { catalogApi } from '../../api/catalog/index.js';
 
-/**
- * In-memory cache of the public catalogue (service tree, health-check flow), shared by every page
- * of the visit. Data is refetched when older than STALE_MS, when the tab becomes visible again,
- * and right after an admin saves a change (invalidateCatalog), so dashboard edits show up without
- * a reload. There is no built-in fallback content: errors are shown with a retry.
- */
 const STALE_MS = 60_000;
 
 export function createResource(fetcher) {
@@ -72,10 +66,6 @@ export const useServiceTree = () => useResource(servicesResource);
 /** @returns {{ data: import('./types.js').HealthCheckFlow | null, loading: boolean, error: unknown, retry: () => void }} */
 export const useHealthCheckFlow = () => useResource(healthCheckResource);
 
-/**
- * Current address of a service by its stable id, from the catalogue already loaded in this visit
- * (null when it is not loaded yet or the service is not public). Used by notification links.
- */
 export function cachedServicePathById(id) {
   const tree = servicesResource.getSnapshot().data;
   if (!tree) return null;

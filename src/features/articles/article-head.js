@@ -2,11 +2,6 @@ import { useEffect } from 'react';
 
 import { assetUrl } from '../catalog/catalog-utils.js';
 
-/**
- * Article-only <head> extras the site-wide SEO manager does not manage (JSON-LD, publication
- * times, image size). They are also present in the prerendered HTML; this keeps them in step
- * on client navigation and removes them when the reader leaves the article.
- */
 export function useArticleHeadExtras(article, canonical) {
   const key = article ? `${article.path}|${article.updatedAt}|${canonical}` : '';
   useEffect(() => {

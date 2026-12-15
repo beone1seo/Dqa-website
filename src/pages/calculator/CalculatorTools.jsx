@@ -6,11 +6,6 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { formatAmount, formatRate } from '../../features/calculators/calculators-store.js';
 import { toAsciiDigits } from '../../utils/digits.js';
 
-/**
- * The calculators of "الآلة الحاسبة", one component per kind. They only collect inputs and show
- * what the backend returns (POST /api/calculators/tools/:key/calculate): no rate, threshold, fee
- * or recommendation is computed or stored here.
- */
 
 /** Sends a calculation and keeps its result / errors. */
 function useCalculation(toolKey) {

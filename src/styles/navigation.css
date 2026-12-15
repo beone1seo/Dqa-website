@@ -1,11 +1,3 @@
-/*
- * Website navigation on small screens and for admins:
- *  - .mobile-nav: menu of the Home / site headers below 1024px (components/shared/MobileNav.jsx),
- *    design reference dqa_web_pricing_desktop_responsive.html "Mobile Menu Drawer";
- *  - .side-drawer: generic side drawer (components/shared/SideDrawer.jsx);
- *  - site header below 1024px: logo at the start, bell and menu button at the end (layouts/SiteLayout.jsx);
- *  - .adm-dock: Dashboard sidebar next to the public website for admins (layouts/AdminDock.jsx).
- */
 
 /* ------------------------------------------------------------------ side drawer */
 .side-drawer { position: fixed; inset: 0; z-index: 1000; visibility: hidden; pointer-events: none; font-family: var(--font-arabic); }

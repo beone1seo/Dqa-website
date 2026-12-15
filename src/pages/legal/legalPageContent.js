@@ -1,9 +1,3 @@
-/**
- * Design configuration of the legal pages (design references: ش / شش / ششش for the terms,
- * سس / سسس / سسسس for the privacy policy, "س وش" for both at phone width). No text lives here:
- * the documents (titles, heading, introduction, status line, sections, version) are managed in the
- * Dashboard and come from GET /api/pages/:key, the same content as the mobile app.
- */
 export const LEGAL_PAGE_DESIGN = {
   terms: { icon: 'description', numberBadges: false },
   privacy: { icon: 'verified_user', numberBadges: true },

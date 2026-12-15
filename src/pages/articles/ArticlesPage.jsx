@@ -13,11 +13,6 @@ import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';
 
 const pageHref = (page) => (page > 1 ? `${ROUTES.articles}?page=${page}` : ROUTES.articles);
 
-/**
- * "المقالات": every published article, newest first, 12 per page (?page=). Title, image, short
- * description and date of each come from the Dashboard; the page's own SEO is "المقالات" in
- * "إدارة SEO". Each page of the list is its own canonical address.
- */
 export default function ArticlesPage() {
   const [params] = useSearchParams();
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);

@@ -7,10 +7,6 @@ import { REPLY_DESTINATIONS } from '../contactLabels.js';
 import { ServicePicker } from './AdminPickers.jsx';
 import { Chip, SelectInput, Switch, TextInput } from './AdminUi.jsx';
 
-/**
- * What an admin reply can carry besides its text: the page the customer opens from it, and an
- * appointment (date, time, place, Google Maps link). Shared by contact conversations and requests.
- */
 
 /** Today in Egypt (the appointment's time zone), YYYY-MM-DD. */
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -35,10 +31,6 @@ function useServices(needed) {
   return services;
 }
 
-/**
- * @param {{ extras: ReturnType<typeof useReplyExtras>, requests: { id: string, number: string, statusLabel: string, serviceTitle?: string | null }[],
- *   registered?: boolean, fallback: string }} props `fallback`: what opens without a destination
- */
 export function ReplyExtrasFields({ extras, requests, registered = true, fallback }) {
   const { target, setTarget, appointment, setAppointment, errors, option } = extras;
   const services = useServices(Boolean(option?.service));

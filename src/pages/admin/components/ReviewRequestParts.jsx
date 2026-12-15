@@ -8,11 +8,6 @@ import { useReplyExtras } from './useReplyExtras.js';
 import { Button, Chip, Dialog, EmptyState, IconButton, SelectInput, Switch, TextInput } from './AdminUi.jsx';
 import { formatDate } from './admin-format.js';
 
-/**
- * Building blocks of the admin review request page (pages/admin/AdminReviewRequestDetailPage.jsx).
- * Every `onSubmit` / `onSave` returns `{ ok, error }` from the page's mutation helper; on failure
- * the form shows the server's field errors (422) or its message (e.g. a 409 conflict).
- */
 
 const MESSAGE_MAX = 3000;
 const ACCEPTED_FILES = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';

@@ -122,10 +122,6 @@ function ReplyForm({ message, onReply }) {
   );
 }
 
-/**
- * One contact message (/admin/messages/<id>), the page admin notifications open: customer and
- * contact details, the conversation, the reply with its optional destination, and the status.
- */
 export default function AdminMessageDetailPage() {
   // A new notification (message, reply, request, documents) refreshes what is on screen.
   const latest = useInbox().items[0]?.id;

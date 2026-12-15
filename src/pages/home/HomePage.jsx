@@ -16,12 +16,6 @@ import {
 import { SECTION_IDS } from './homeContent.js';
 import { useHome } from './useHome.js';
 
-/**
- * Public Home page: the website's landing page at "/" for every visitor (signed out, guest or
- * signed in). Design references: dqa_web_home_page.html (desktop) and dqa_web_home_mobile.html
- * (below 640px). Guests and signed-in users also get the one-time browser-notification invitation;
- * the notification settings live in the bell's panel.
- */
 export default function HomePage() {
   const home = useHome();
 

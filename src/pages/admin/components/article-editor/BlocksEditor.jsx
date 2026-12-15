@@ -7,12 +7,6 @@ import { RichParagraph } from './RichParagraph.jsx';
 const TYPE_LABELS = { heading: 'عنوان فرعي (H2)', paragraph: 'فقرة', image: 'صورة' };
 const TYPE_ICONS = { heading: 'title', paragraph: 'notes', image: 'image' };
 
-/**
- * The article's content: an ordered list of elements (H2 sub-headings, paragraphs with bold text
- * and links, images with alternative text and caption). Each element can be edited, moved, or
- * deleted; new elements are added at the end or right after any element. The H1 is the article's
- * own H1 field (one per page), never a content element.
- */
 export function BlocksEditor({ blocks, onChange, errors, linkTargets, readOnly = false }) {
   const update = (index, patch) => onChange(blocks.map((block, i) => (i === index ? { ...block, ...patch } : block)));
   const move = (index, step) => {

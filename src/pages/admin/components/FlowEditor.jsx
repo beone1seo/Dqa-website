@@ -8,11 +8,6 @@ import { Button, Chip, Dialog, IconButton, SelectInput, Switch, TextInput } from
 import { PricePicker } from './IndicativePriceField.jsx';
 import { formatPrice, usePriceOptions } from './indicative-price-utils.js';
 
-/**
- * Editing the questions of a service ("أسئلة الخدمات"): the question dialog, the instant messages of
- * an answer, and the settings of the flow. Everything is stored by the backend; the website and the
- * app show it on their next load.
- */
 
 const TONES = [
   { value: 'result', label: 'النتيجة / الترشيح' },

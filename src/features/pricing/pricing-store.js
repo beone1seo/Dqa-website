@@ -1,10 +1,6 @@
 import { pricingApi } from '../../api/pricing/index.js';
 import { createResource, useResource } from '../catalog/catalog-store.js';
 
-/**
- * The price list, cached for the visit like the catalogue and revalidated when stale, when the tab
- * becomes visible again, and right after an admin saves a change in "إدارة الأسعار".
- */
 const pricingResource = createResource(() => pricingApi.get());
 
 /** @returns {{ data: object | null, loading: boolean, error: unknown, retry: () => void }} */

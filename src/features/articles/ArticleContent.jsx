@@ -3,17 +3,6 @@ import { Link } from 'react-router-dom';
 import { assetUrl } from '../catalog/catalog-utils.js';
 import { formatArticleDate } from './article-data.js';
 
-/**
- * One article as readers see it: H1, publication date, cover, short description and the content
- * blocks (H2 sub-headings, paragraphs with bold text and links, images with captions). Used by the
- * public article page and by the Dashboard preview, so the preview is exactly the published look.
- *
- * Content is structured data from the API (never HTML): every text is rendered as text, internal
- * links use the router, external links open in a new tab without access to this page.
- *
- * @param {{ article: { h1: string, title: string, excerpt: string, publishedAt: string | null,
- *   cover: { url: string, alt: string, width: number, height: number } | null, content: object[] } }} props
- */
 export function ArticleView({ article }) {
   return (
     <article className="art-article">

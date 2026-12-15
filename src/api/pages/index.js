@@ -1,10 +1,5 @@
 import { api } from '../client.js';
 
-/**
- * Managed content pages (من نحن, the legal documents and any page added from the Dashboard). The
- * website holds none of their text or addresses: it renders what the API returns (the same content
- * the mobile app shows). A page has a stable `key` and an editable `slug` (its address: /<slug>).
- */
 export const pagesApi = {
   /** Every published page: [{ key, slug, path, layout, legal, system, title, summary, showInMenu, order }]. */
   list: () => api.get('/pages').then((payload) => payload.pages ?? []),
@@ -18,10 +13,6 @@ export const pagesApi = {
   legalVersions: () => api.get('/pages/legal/versions').then((payload) => payload.versions),
 };
 
-/**
- * Old addresses (after a slug change): the current address of a service / page address that no
- * longer exists, or null when nothing lives there any more.
- */
 export const redirectsApi = {
   /** @param {string} path @returns {Promise<string | null>} */
   resolve: (path) =>

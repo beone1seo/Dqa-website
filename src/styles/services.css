@@ -1,8 +1,3 @@
-/*
- * Public services pages and quick health check (pages/services, pages/health-check): the website
- * versions of the app references 12 / 13 (all services), 17 (sub-services), 14 / 16 (health
- * check). Same tokens and card language as the Home page (styles/home.css).
- */
 .svc-page {
   --svc-navy: var(--color-navy-700);
   --svc-orange: var(--color-orange-400);

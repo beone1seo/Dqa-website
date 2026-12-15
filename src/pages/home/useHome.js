@@ -8,10 +8,6 @@ const NOTICE_MS = 3500;
 const WELCOME_MS = 5000;
 export const WELCOME_TOAST = 'أهلاً بيك في DQA! تم إنشاء حسابك بنجاح 🎉';
 
-/**
- * Home page state: the real session (guest / signed in / signed out), the mobile menu, smooth
- * scrolling to in-page sections, and a polite notice for actions whose pages are not built yet.
- */
 export function useHome() {
   const { askLogout, logoutDialog } = useLogoutConfirm();
   const { status, user, welcomePending, consumeWelcome } = useAuth();

@@ -6,11 +6,6 @@ import { SEO_CONTENT_LIMITS, splitSeoContent } from './seo-content.js';
 /** A paragraph that starts after a cut is hidden as a whole (no empty line is left). */
 const paragraphClass = ({ lead, mid }) => `seo-content__text${lead ? '' : mid ? ' seo-content__mid' : ' seo-content__rest'}`;
 
-/**
- * "محتوى SEO" at the end of a page (title and text from the Dashboard). Collapsed, it shows the first
- * 200 characters (150 on mobile) with "اقرأ المزيد". The whole text is always in the HTML: the
- * shortening is CSS only (index.css). Above 1,500 characters nothing is shown on screen.
- */
 export function SeoContentSection({ heading, body, className = '' }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();

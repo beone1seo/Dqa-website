@@ -66,10 +66,6 @@ const FIELD_SECTION = {
   slug: 'general',
 };
 
-/**
- * A confirmation shown inside the form (a second modal over this one would also close the form on
- * Escape).
- */
 function InlineConfirm({ title, children, confirmLabel, confirmIcon, onConfirm, onCancel, busy }) {
   return (
     <div className="adm-card adm-stack adm-stack--sm adm-inline-confirm" role="alertdialog" aria-label={title}>
@@ -157,12 +153,6 @@ function Counter({ value, limit }) {
   );
 }
 
-/**
- * Add / edit a service or sub-service, in four sections: basic data, icon / image (with a live
- * card preview), the service page on the website (header image, title, text) and SEO for the
- * website only (meta title / description, Open Graph image, with a search-result preview).
- * Changing "الخدمة الأعلى" moves the node with all its sub-services.
- */
 export function ServiceFormDialog({ open, service, parentId, services, onClose, onSaved }) {
   const [form, setForm] = useState(EMPTY);
   const [section, setSection] = useState('general');

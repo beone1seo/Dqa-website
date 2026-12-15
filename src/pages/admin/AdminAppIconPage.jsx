@@ -18,11 +18,6 @@ const DESCRIPTIONS = {
   eid: 'زينة وأعلام العيد بهوية دقة.',
 };
 
-/**
- * "أيقونة التطبيق": which launcher icon the Android app shows (default, Ramadan or Eid). All three
- * are packaged in the app; the choice is read by the app and applied the next time it is not running
- * (never while someone is using it). Saved with PUT /api/admin/app-icon.
- */
 export default function AdminAppIconPage() {
   const toast = useToast();
   const { can } = useAdminAccess();

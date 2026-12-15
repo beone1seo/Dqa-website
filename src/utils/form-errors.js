@@ -9,10 +9,6 @@ export function splitApiError(error, fields) {
   return { fieldErrors, formError: hasFieldErrors && error.status === 422 ? null : error.message };
 }
 
-/**
- * Shows an API error on a React Hook Form form: field messages under their inputs, the rest as
- * the form-level message (`errors.root.server`, typed with the API error code when there is one).
- */
 export function applyApiError(error, fields, setError) {
   const { fieldErrors, formError } = splitApiError(error, fields);
   for (const [field, message] of Object.entries(fieldErrors)) setError(field, { type: 'server', message });

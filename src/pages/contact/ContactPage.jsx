@@ -276,12 +276,6 @@ function ContactSkeleton() {
   );
 }
 
-/**
- * "تواصل معانا" (/contact, public). Design references: dqa_web_contact_us_desktop_responsive.html
- * and dqa_web_contact_us_success_desktop_responsive.html. The contact details, subjects and
- * services come from the backend (Dashboard: "بيانات التواصل", "إدارة الخدمات"). ?service=<id> or
- * ?topic=<subject> (the booking buttons of the site) selects the request in the form.
- */
 export default function ContactPage() {
   const { status, user } = useAuth();
   const info = useContactInfo();

@@ -12,22 +12,7 @@ import { apiFieldErrors } from './components/admin-format.js';
 import { useToast } from './components/use-toast.jsx';
 import { ContentEditor, ErrorList, RulesEditor } from './components/CalculatorEditors.jsx';
 
-/**
- * "إدارة الآلة الحاسبة": the calculator system of the website (/calculator) and the mobile app, both
- * read from /api/calculators, so a change here shows on both at their next load.
- *  - نصوص الصفحة الرئيسية: title, intro, disclaimer, the message shown for outputs pending approval.
- *  - The three pages: title, description, icon, shown / hidden, order.
- *  - Each calculator: title, labels, shown / hidden, enabled / disabled, order, and by kind:
- *      tax rules (draft, then publish), reference content, advisor questions and the approval of
- *      the workbook's conflicting outputs; review notes, original formulas and "restore".
- */
 
-/**
- * Kinds the Dashboard no longer manages: "situation" is the workbook's quick health check question
- * ("الفحص الصحي السريع لشركتك ... سؤال الوضع الحالي"), retired on 2026-12-15. The backend no longer
- * lists it; this also keeps it out of the list with an older backend. The Home quick health check
- * is a separate feature.
- */
 const RETIRED_KINDS = new Set(['situation']);
 const withoutRetired = (data) => ({ ...data, pages: (data.pages ?? []).map((page) => ({ ...page, tools: page.tools.filter((tool) => !RETIRED_KINDS.has(tool.kind)) })) });
 

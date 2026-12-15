@@ -1,8 +1,3 @@
-/*
- * "الآلة الحاسبة": pages/calculator/*. Same frame as "أسعارنا" (1280px container, navy banner,
- * white cards with light blue borders, orange accents); breadcrumbs and the call to action reuse
- * the pricing classes. Inputs are the shared ones (styles/inputs.css).
- */
 .calc-page {
   max-width: 1280px; margin: 0 auto; padding: 32px; display: flex; flex-direction: column; gap: 24px;
   font-family: var(--font-arabic); color: #263238;

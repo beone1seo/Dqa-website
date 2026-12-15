@@ -130,11 +130,6 @@ function CompletionPrompt({ resource }) {
   );
 }
 
-/**
- * Profile (/profile, signed in). Design: dqa_web_profile_desktop_responsive.html and its mobile
- * version. Everything belongs to the session's own account: GET /api/profile, plus the notification
- * switch, documents and legal pages that already exist on the website.
- */
 export default function ProfilePage() {
   useSeoOverride({ title: 'الملف الشخصي', noindex: true });
   const location = useLocation();

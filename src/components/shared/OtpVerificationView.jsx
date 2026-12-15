@@ -7,10 +7,6 @@ import { formatSeconds } from '../../hooks/useCountdown.js';
 import { AuthLayout } from '../../layouts/AuthLayout.jsx';
 import { FormAlert, InlineLink } from './AuthBits.jsx';
 
-/**
- * OTP verification page (design screen 9) used by both email verification and password recovery.
- * The flows remain separate: each passes its own verify/resend actions and endpoints.
- */
 export function OtpVerificationView({ title = 'رمز التحقق', subtitle, maskedEmail, timers, onVerify, onResend, footer }) {
   const otp = useOtpVerification({ timers, onVerify, onResend });
   const resendLabel =

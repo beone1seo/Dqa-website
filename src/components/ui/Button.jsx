@@ -1,9 +1,5 @@
 import { Icon } from '../../design-system/Icon.jsx';
 
-/**
- * DQA button. Variants: "strong" (navy primary action of the auth screens) and "secondary"
- * (outlined, e.g. guest access). `loading` shows a spinner and blocks repeated submissions.
- */
 export function Button({ label, variant = 'strong', loading = false, disabled = false, icon, trailingIcon, type = 'button', onClick }) {
   return (
     <button

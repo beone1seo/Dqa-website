@@ -5,10 +5,6 @@ import { ServicePicker } from './AdminPickers.jsx';
 import { useServicePaths } from './use-service-paths.js';
 import { Button, Chip, SelectInput, TextInput } from './AdminUi.jsx';
 
-/**
- * Visual map of the flow: every question as a card, each answer with an arrow to where it leads.
- * Clicking a "next question" arrow scrolls to that question's card. The start question is marked.
- */
 export function FlowMap({ settings, questions, services, warnings, onEdit }) {
   const paths = useServicePaths(services);
   const serviceById = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);

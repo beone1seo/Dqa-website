@@ -1,10 +1,5 @@
 import { api, apiClient, ApiClientError, isApiClientError } from '../client.js';
 
-/**
- * With `responseType: 'blob'` an error body arrives as a Blob: read its JSON envelope so the
- * dashboard shows the backend's Arabic message (e.g. "المستند غير موجود").
- * @param {unknown} error
- */
 async function blobErrorToApiError(error) {
   if (!isApiClientError(error) || !(error.details instanceof Blob)) return error;
   try {
@@ -18,10 +13,6 @@ async function blobErrorToApiError(error) {
   return error;
 }
 
-/**
- * Admin Dashboard endpoints (/api/admin). The backend only answers signed-in admins (role
- * checked on every request); everyone else gets 401 / 403.
- */
 const json = { headers: { 'Content-Type': 'application/json' } };
 const flowUrl = (serviceId, rest = '') => `/admin/questionnaires/${encodeURIComponent(serviceId)}${rest}`;
 
@@ -84,10 +75,6 @@ export const adminApi = {
   documentsSummary: () => api.get('/admin/documents/summary'),
   documentCustomers: (params) => api.get('/admin/documents/customers', { params }),
   customerDocuments: (params) => api.get('/admin/documents/customers/documents', { params }),
-  /**
-   * The file as a Blob, fetched with the admin session (the API never exposes public file URLs).
-   * @param {string} id @param {'inline' | 'attachment'} disposition @returns {Promise<Blob>}
-   */
   documentFile: async (id, disposition = 'attachment') => {
     try {
       const response = await apiClient.get(`/admin/documents/${encodeURIComponent(id)}/file`, {
@@ -127,12 +114,6 @@ export const adminApi = {
   reviewMessage: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/messages`, body, json),
   reviewNote: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/notes`, { body }, json),
   reviewSendOffer: (id, body) => api.post(`/admin/review-requests/${encodeURIComponent(id)}/offers`, body, json),
-  /**
-   * Uploads a DQA file (multipart). `onProgress(0..100)` follows the upload.
-   * @param {string} id
-   * @param {{ file: File, kind: string, name: string, description?: string, customerVisible: boolean }} fields
-   * @param {(percent: number) => void} [onProgress]
-   */
   reviewUploadFile: (id, { file, kind, name, description, customerVisible }, onProgress) => {
     const body = new FormData();
     body.append('kind', kind);
@@ -150,10 +131,6 @@ export const adminApi = {
   },
   /** @param {{ name?: string, description?: string | null, kind?: string, customerVisible?: boolean }} body */
   reviewUpdateFile: (id, fileId, body) => api.patch(`/admin/review-requests/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}`, body, json),
-  /**
-   * A DQA file of the request as a Blob (admin session; no public URL exists).
-   * @param {string} id @param {string} fileId @param {'inline' | 'attachment'} disposition @returns {Promise<Blob>}
-   */
   reviewFile: async (id, fileId, disposition = 'attachment') => {
     try {
       const response = await apiClient.get(`/admin/review-requests/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}`, {
@@ -227,11 +204,6 @@ export const adminApi = {
   /** Advisor questions and options; dryRun only reports the combinations kept / added / removed. */
   saveAdvisorQuestions: (key, questions, dryRun = false) => api.put(`/admin/calculators/tools/${encodeURIComponent(key)}/questions`, { questions, dryRun }, json),
   advisorOutcomes: (key, params) => api.get(`/admin/calculators/tools/${encodeURIComponent(key)}/outcomes`, { params }),
-  /**
-   * Recommendation / documents of a combination added in the Dashboard (no formula output): the
-   * visible formulas are the only source of every workbook combination.
-   * @param {{ field: 'recommendation'|'documents', source: 'formula'|'custom', text?: string }} body
-   */
   approveAdvisorOutcome: (key, id, body) => api.patch(`/admin/calculators/tools/${encodeURIComponent(key)}/outcomes/${encodeURIComponent(id)}`, body, json),
   /** Admin fee of one combination, shown instead of the formula fee (audited). */
   setAdvisorFee: (key, id, fee) => api.put(`/admin/calculators/tools/${encodeURIComponent(key)}/outcomes/${encodeURIComponent(id)}/fee`, { fee }, json),
@@ -279,11 +251,6 @@ export const adminApi = {
   unpublishArticle: (id) => api.post(`/admin/articles/${encodeURIComponent(id)}/unpublish`, {}, json),
   deleteArticle: (id) => api.delete(`/admin/articles/${encodeURIComponent(id)}`),
   articleLinkTargets: () => api.get('/admin/articles/link-targets'),
-  /**
-   * Article image (multipart): optimized by the API (resized, WebP); the same image is stored once.
-   * @param {File} file
-   * @returns {Promise<{ key: string, url: string, width: number, height: number }>}
-   */
   uploadArticleImage: (file) => {
     const body = new FormData();
     body.append('image', file);

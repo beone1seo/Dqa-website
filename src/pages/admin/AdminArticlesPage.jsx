@@ -22,10 +22,6 @@ const PRERENDER_NOTES = {
   failed: 'تعذر تحديث صفحات المقالات الجاهزة لمحركات البحث على الموقع.',
 };
 
-/**
- * "المقالات": every article (drafts and published), newest change first, with search, status
- * filter and pagination. Each action follows the admin's permissions (the API checks them too).
- */
 export default function AdminArticlesPage() {
   const { can } = useAdminAccess();
   const navigate = useNavigate();

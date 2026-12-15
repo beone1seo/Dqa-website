@@ -22,11 +22,6 @@ function indexChildren(services) {
   return map;
 }
 
-/**
- * Services Management: the whole hierarchy as an expandable tree. Every node can be edited,
- * (de)activated, moved up / down among its siblings, given sub-services (unlimited depth) or
- * deleted (with a preview of what that affects).
- */
 export default function AdminServicesPage() {
   const toast = useToast();
   const [state, setState] = useState({ status: 'loading', services: [], error: null });

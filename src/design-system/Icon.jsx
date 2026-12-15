@@ -1,7 +1,3 @@
-/**
- * DQA icon for React (web). Material Symbols Outlined via font ligatures.
- * Requires design-system/web/fonts.css. Uses the same icon names as the mobile <Icon />.
- */
 const DIRECTIONAL = new Set(['arrow_back', 'arrow_forward', 'chevron_left', 'chevron_right', 'logout']);
 const SIZES = { sm: 16, md: 20, lg: 24, xl: 32 };
 

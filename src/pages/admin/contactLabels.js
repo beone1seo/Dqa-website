@@ -8,10 +8,6 @@ export const CONTACT_STATUSES = [
 
 export const contactStatusTone = (value) => CONTACT_STATUSES.find((status) => status.value === value)?.tone ?? 'neutral';
 
-/**
- * Where a reply can send the customer. `service`: 'required' / 'optional' service choice;
- * `request`: one of the customer's requests; `appOnly`: the screen exists in the app only.
- */
 export const REPLY_DESTINATIONS = [
   { value: 'documents-upload', label: 'صفحة رفع المستندات' },
   { value: 'service', label: 'صفحة خدمة محددة', service: 'required' },

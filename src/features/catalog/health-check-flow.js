@@ -1,8 +1,3 @@
-/**
- * Navigation helpers of the quick health check. The flow is a graph of questions (answers can
- * lead to another question); the progress bar shows how far the visitor is along the longest
- * remaining path, so it reaches 100% on the last question of any branch.
- */
 
 /** Longest number of questions still ahead of `questionId` (itself included), cycles ignored. */
 export function remainingDepth(flow, questionId, seen = new Set()) {

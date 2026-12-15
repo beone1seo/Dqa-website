@@ -26,11 +26,6 @@ import { money, timelineText } from './requestFormat.js';
 
 const TOAST_MS = 5000;
 
-/**
- * One request of the signed-in customer (/requests/<id>), the page its notifications open: status,
- * what the team asks for, appointment, answers, conversation, quotations, documents and files.
- * ?focus=documents (a request to upload documents) goes straight to the documents.
- */
 export default function RequestPage() {
   useSeoOverride({ title: 'تفاصيل الطلب', noindex: true });
   const { id } = useParams();

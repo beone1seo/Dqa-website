@@ -3,15 +3,6 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { adminApi } from '../../api/admin/index.js';
 import { useAuth } from '../../context/auth/auth-context.js';
 
-/**
- * The signed-in administrator's Dashboard access ("إدارة المسؤولين والصلاحيات"), loaded once per
- * account from GET /api/admin/access/me and shared by the sidebar, the route guards and the pages.
- *
- * This only decides what is shown: the backend authorizes every Dashboard request again, so a
- * stale value can never grant anything (a refused request answers 403 "غير مصرح لك بالوصول").
- *
- * state.status: 'idle' | 'loading' | 'ready' | 'denied' | 'error'
- */
 let state = { status: 'idle', userId: null, access: null, error: null };
 let inFlight = null;
 const listeners = new Set();
@@ -53,9 +44,6 @@ const subscribe = (listener) => {
 };
 const snapshot = () => state;
 
-/**
- * @returns {{ status: string, error: unknown, access: { isOwner: boolean, role: string | null, permissions: Record<string, string[]>, catalog: { pages: { key: string, label: string, actions: string[] }[], actions: { key: string, label: string }[] } } | null, can: (page: string, action?: string) => boolean, retry: () => void }}
- */
 export function useAdminAccess() {
   const { status: authStatus, user } = useAuth();
   const current = useSyncExternalStore(subscribe, snapshot, snapshot);

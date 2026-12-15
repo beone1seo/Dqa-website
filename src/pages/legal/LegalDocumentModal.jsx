@@ -9,18 +9,6 @@ import { LegalSections } from './components/LegalSections.jsx';
 import { formatUpdated, legalDesign, relatedLegalDocument, sectionId } from './legalPageContent.js';
 import { useActiveSection } from './useActiveSection.js';
 
-/**
- * Terms of Use / Privacy Policy opened from Register: an in-app modal dialog over the Register
- * page, which stays mounted underneath (see routes/legalNavigation.js), so closing it returns to
- * the exact form state.
- *
- * Native <dialog> + showModal(): focus is moved into the dialog and kept there, the page behind is
- * inert, Escape closes it. Close, Escape, a click on the backdrop and browser Back all return to
- * Register. The sections are the same component as the full page; the content is the published
- * document (GET /api/pages/:key), the same one whose version the registration accepts.
- *
- * @param {{ documentId: string }} props page key
- */
 export default function LegalDocumentModal({ documentId }) {
   const dialogRef = useRef(null);
   const resource = useContentPage(documentId);

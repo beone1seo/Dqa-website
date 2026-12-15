@@ -4,10 +4,6 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/S
 import { ArticleView } from '../../features/articles/ArticleContent.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 
-/**
- * The article page body: navy band with the breadcrumb (same band as the content pages), then the
- * article itself. Shared by the public page and the Dashboard preview.
- */
 export function ArticleScreen({ article, banner = null }) {
   return (
     <>

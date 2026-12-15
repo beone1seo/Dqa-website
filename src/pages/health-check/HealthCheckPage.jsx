@@ -12,15 +12,6 @@ import { ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 
-/**
- * Quick health check. Layout from the references "فحص سريع علي ويب سايت" (desktop, 768px and up)
- * and dqa_web_quick_health_check_mobile.html (below 768px): breadcrumb, navy intro banner with the
- * illustration, progress bar, the question and its answer cards, the emergency panel.
- * Questions, answers and where each answer leads all come from the backend (Admin Dashboard):
- *  - service:   opens that service / sub-service page;
- *  - question:  shows the next question (the visitor can step back);
- *  - emergency: opens the emergency panel with its configured text and button action.
- */
 export default function HealthCheckPage() {
   const { data: flow, loading, error, retry } = useHealthCheckFlow();
   const navigate = useNavigate();

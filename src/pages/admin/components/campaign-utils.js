@@ -34,11 +34,6 @@ export const DESTINATION_OPTIONS = [
 
 export const EMPTY_DESTINATION = { screen: '', serviceId: '', path: '', pageKey: '', url: '' };
 
-/**
- * Form value -> API value (null = none). A service is sent by its stable id (its address is
- * resolved when the notification is sent and opened, so a later slug change never breaks it); the
- * slug path is sent only for an older campaign whose service could not be matched.
- */
 export function toApiDestination(value) {
   if (!value?.screen) return null;
   if (value.screen === 'service') return value.serviceId ? { screen: 'service', serviceId: value.serviceId } : { screen: 'service', path: value.path };

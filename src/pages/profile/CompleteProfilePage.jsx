@@ -167,10 +167,6 @@ function CompleteProfileForm({ data, save }) {
   );
 }
 
-/**
- * "استكمال البيانات" (/profile/complete, signed in): the content of the app design dqa_profile.html
- * in the website's account page style, plus the customer questions of the requirements PDF (p.24).
- */
 export default function CompleteProfilePage() {
   useSeoOverride({ title: 'استكمال البيانات', noindex: true });
   const { status, data, error, retry, save } = useProfile();

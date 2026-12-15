@@ -3,12 +3,6 @@ import { priceText } from './price-text.js';
 
 const INDICATIVE_PRICE_DISCLAIMER = 'سعر تقريبي للاسترشاد، وقد يختلف السعر النهائي حسب تفاصيل حالتك.';
 
-/**
- * "السعر الاسترشادي" as the backend returned it (amount, currency, period, label, note), read live
- * from "أسعارنا". Nothing is rendered without a real price: no placeholder, no zero, no fallback.
- *
- * @param {{ price?: { amount: number, currency: string, period?: string, label?: string, note?: string } | null, variant?: 'card' | 'panel', showLabel?: boolean }} props
- */
 export function IndicativePrice({ price, variant = 'card', showLabel = false }) {
   if (!price || !(Number(price.amount) > 0)) return null;
   const amount = Number(price.amount).toLocaleString('ar-EG');
@@ -30,12 +24,6 @@ export function IndicativePrice({ price, variant = 'card', showLabel = false }) 
 }
 
 
-/**
- * Price of one chosen questionnaire answer (backend-resolved from "أسعارنا"). Labelled "سعر هذا
- * الاختيار" so it is never mistaken for the service's overall "السعر الاسترشادي".
- *
- * @param {{ price?: { amount: number, currency: string, period?: string, label?: string } | null }} props
- */
 export function AnswerPrice({ price }) {
   if (!price || !(Number(price.amount) > 0)) return null;
   return (

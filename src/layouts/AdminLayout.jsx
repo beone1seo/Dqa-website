@@ -6,11 +6,6 @@ import { Icon } from '../design-system/Icon.jsx';
 import { ROUTES } from '../routes/routeConfig.js';
 import { AdminSidebar } from './AdminSidebar.jsx';
 
-/**
- * Admin Dashboard frame: persistent sidebar on the right with every Dashboard page (a drawer
- * below 1024px), top bar with the signed-in admin and "اتجه للموقع" (back to the public website,
- * still signed in). Same tokens and fonts as the public website.
- */
 export function AdminLayout({ title, subtitle, actions, children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();

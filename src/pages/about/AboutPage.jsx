@@ -121,10 +121,6 @@ function Spotlight({ section }) {
   );
 }
 
-/**
- * The published sections of من نحن, each drawn by its design component in the admin's order (also
- * the Dashboard preview). The first hero carries the page heading (h1) when `withPageHeading`.
- */
 export function AboutSections({ sections, withPageHeading = true }) {
   const firstHeroId = sections.find((section) => section.type === 'hero')?.id;
   return sections.map((section) => {
@@ -143,12 +139,6 @@ export function AboutSections({ sections, withPageHeading = true }) {
   });
 }
 
-/**
- * من نحن (design references dqa_web_about_us_desktop_responsive / dqa_about_us), and every page added
- * in the Dashboard with the "sections" layout. Every word comes from the Dashboard (GET /api/pages/:key): the page is the list of its published sections, each
- * drawn by its design component (hero, content card, features grid, spotlight band), in the order
- * the admin chose. Unknown section types are skipped.
- */
 export default function AboutPage({ pageKey = 'about' }) {
   const resource = useContentPage(pageKey);
   const page = resource.data;

@@ -13,14 +13,6 @@ import { ROUTES } from '../../routes/routeConfig.js';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
-/**
- * Notification inbox page (/notifications, signed in only), also the deep-link entry point:
- *  - ?open=<id>  (a clicked browser push): the notification is loaded, marked as read and its
- *    destination opened (replacing this entry, so Back does not bounce here). If it was deleted,
- *    belongs to another account or does not exist, an explanation is shown instead.
- *  - ?focus=<id> highlights one notification of the list.
- * Works after a refresh or when opened directly; signed-out visitors log in first and return here.
- */
 export default function NotificationsPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();

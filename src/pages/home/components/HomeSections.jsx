@@ -13,12 +13,6 @@ import { usesImage } from '../../services/service-visual.js';
 import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
 import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
 
-/**
- * Home page sections (references dqa_web_home_page.html / dqa_web_home_mobile.html). Each section
- * is a <section> with an id the header navigation scrolls to (tabIndex -1 so focus follows).
- * Services and the quick check are
- * live: their content comes from the backend (Admin Dashboard).
- */
 
 const NARROW_HIDDEN = 'home-hide-narrow';
 

@@ -15,11 +15,6 @@ const canonicalOf = (article) => {
   return value || `${window.location.origin}${article.path}`;
 };
 
-/**
- * One published article at /articles/<slug>. Its metadata comes from the article's own SEO settings
- * (Dashboard "المقالات"), with the same rules as the prerendered HTML the server returns for this
- * address, so crawlers and visitors see the same title, description, canonical URL and Open Graph.
- */
 export default function ArticlePage() {
   const { slug = '' } = useParams();
   const { data: article, error, retry } = useArticle(slug);

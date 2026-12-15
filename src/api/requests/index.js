@@ -3,15 +3,7 @@ import { api, apiClient } from '../client.js';
 
 const requestUrl = (id, rest = '') => `/review-requests/${encodeURIComponent(id)}${rest}`;
 
-/**
- * "طلباتي": the signed-in customer's own requests. The session decides whose records are read; no
- * user id is ever sent, and another customer's request answers 404 like a missing one.
- */
 export const requestsApi = {
-  /**
-   * Every request of the customer in one list: questionnaires, document reviews and contact messages.
-   * @param {{ type?: 'service' | 'documents' | 'contact', page?: number, limit?: number }} [params]
-   */
   list: (params) => api.get('/my-requests', { params }),
   /** One service / document review request with its answers, messages, documents, offers, files and timeline. */
   request: (id) => api.get(requestUrl(id)),

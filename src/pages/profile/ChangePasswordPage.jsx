@@ -16,12 +16,6 @@ import { Modal } from '../documents/DocumentsBits.jsx';
 
 const DONE_TITLE_ID = 'password-changed-title';
 
-/**
- * Change password (/profile/change-password, signed in). Design:
- * dqa_web_change_password_desktop_responsive.html. POST /api/auth/change-password checks the current
- * password, keeps this session and signs out the other devices. "هل نسيت كلمة المرور؟" opens the
- * Login page's own recovery flow (email code, then a new password).
- */
 export default function ChangePasswordPage() {
   useSeoOverride({ title: 'تغيير كلمة المرور', noindex: true });
   const navigate = useNavigate();

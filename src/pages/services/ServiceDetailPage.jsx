@@ -15,15 +15,6 @@ import { ServiceQuestionnaire } from './questionnaire/ServiceQuestionnaire.jsx';
 import { ServiceSeo } from './ServiceSeo.jsx';
 import { subServicesCount } from './service-counts.js';
 
-/**
- * Service details / sub-services page at any depth: /services/<slug>/<child-slug>/...
- * Layout from the references dqa_web_sub_services_mobile.html (below 768px) and
- * dqa_web_sub_services_desktop.html (768px and up): breadcrumb + back link, navy service banner,
- * sub-service cards, quick health check strip. Every service text, icon / image and the hierarchy
- * come from GET /api/services; a service with active
- * questions ("أسئلة الخدمات") runs them here for signed-in users only (guests are sent to Login,
- * which returns them to this page), and one without shows its details and booking action.
- */
 export default function ServiceDetailPage() {
   const params = useParams();
   const path = (params['*'] ?? '').split('/').filter(Boolean).map((part) => decodeURIComponent(part));
@@ -257,10 +248,6 @@ function ServiceDetail({ chain, path }) {
   );
 }
 
-/**
- * Sub-service card. Desktop: icon + chip row, title, description, a check-list of its first
- * sub-services, "start" footer. Mobile: icon beside the title and description, footer.
- */
 function SubServiceTile({ node, parentCategory, featured, to }) {
   const children = node.children ?? [];
   const chip = children.length

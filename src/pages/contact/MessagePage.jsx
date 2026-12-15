@@ -113,10 +113,6 @@ function Conversation({ id }) {
   );
 }
 
-/**
- * One conversation (/messages/<id>, signed in): the page a reply notification opens. The backend
- * only returns the signed-in customer's own conversations.
- */
 export default function MessagePage() {
   useSeoOverride({ title: 'محادثتك مع دقة', noindex: true });
   const { id } = useParams();

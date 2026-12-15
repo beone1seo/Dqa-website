@@ -1,7 +1,3 @@
-/**
- * Browser Web Push plumbing: support detection, service worker and PushManager subscription.
- * The permission prompt itself is only requested from a user gesture (see requestPermission).
- */
 
 /** @typedef {'supported' | 'unsupported' | 'insecure'} PushSupport */
 

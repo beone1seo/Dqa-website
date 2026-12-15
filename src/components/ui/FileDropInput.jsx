@@ -2,22 +2,6 @@ import { forwardRef, useId, useState } from 'react';
 
 import { Icon } from '../../design-system/Icon.jsx';
 
-/**
- * File chooser with a drop zone: click to pick or drag a file onto it. Controlled: `onSelect(file)`
- * receives the chosen File (connect it with React Hook Form `useController`). Shows the label,
- * error (red border) and disabled states of the input standard; keyboard focus gets the orange
- * focus border. The selected-file card is drawn by the caller.
- *
- * @param {object} props
- * @param {string} [props.label]
- * @param {string} props.title          Main text of the drop zone.
- * @param {string} [props.hint]         Second line (accepted types, size limit).
- * @param {string} [props.accept]
- * @param {string} [props.error]
- * @param {boolean} [props.disabled]
- * @param {(file: File) => void} props.onSelect
- * @param {() => void} [props.onBlur]
- */
 export const FileDropInput = forwardRef(function FileDropInput({ label, title, hint, accept, error, disabled = false, onSelect, onBlur, name }, ref) {
   const id = useId();
   const errorId = `${id}-error`;

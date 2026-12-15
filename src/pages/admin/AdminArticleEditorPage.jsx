@@ -25,12 +25,6 @@ const isSeoField = (key) => key === 'slug' || key.startsWith('seo.');
 
 const counter = (value, max, recommended) => `${value.length.toLocaleString('ar-EG')} / ${max.toLocaleString('ar-EG')}${recommended ? ` · المقترح ${recommended}` : ''}`;
 
-/**
- * Create / edit one article ("المقالات" in the Dashboard): title, H1, short description, cover and
- * the content elements on the first tab; the address (slug) and every SEO setting on the second.
- * Saving keeps the status (a new article is a draft); publishing needs a complete article, and the
- * API names what is missing. The preview shows the saved article exactly as the website shows it.
- */
 export default function AdminArticleEditorPage() {
   const { id = 'new' } = useParams();
   const isNew = id === 'new';

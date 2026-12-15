@@ -23,10 +23,6 @@ const hasControlChars = (value) =>
 /** The backend's limits (GET /documents/summary); null until known, then the backend alone checks. */
 const serverLimits = { maxFileBytes: null };
 
-/**
- * Validation of the form, the same rules as the backend (which validates again). The size limit
- * is the backend's (from GET /documents/summary); until it is known the backend alone checks it.
- */
 const schema = z.object({
   name: z
     .string()
@@ -51,11 +47,6 @@ const schema = z.object({
     }),
 });
 
-/**
- * Upload form of a customer document (design: dqa_web_add_document_desktop.html), used by the Add
- * Document page and inside a request. `onStart()` runs when an upload starts; `onSaved(document)`
- * may finish the job (e.g. attach it to the request): its error is shown on the form.
- */
 export function DocumentUploadForm({ className = '', submitLabel = 'حفظ المستند', onStart, onSaved, children, cancel }) {
   const [limitsText, setLimitsText] = useState('');
   /** The server refuses uploads right now (private storage not ready): said before a file is picked. */
@@ -141,10 +132,6 @@ export function DocumentUploadForm({ className = '', submitLabel = 'حفظ ال�
   );
 }
 
-/**
- * File field (React Hook Form `useController`): the shared FileDropInput to pick or drop a file,
- * then the chosen file's name and size with a remove button and the upload progress.
- */
 function FilePicker({ control, disabled, hint, progress }) {
   const {
     field: { ref, ...field },

@@ -20,11 +20,6 @@ const CLOSED = {
   expired: 'انتهت صلاحية هذه الدعوة. اطلب دعوة جديدة إذا كنت ما زلت تحتاج إليها.',
 };
 
-/**
- * An invitation to join the Dashboard administrators (/admin-invitation?invitation=<reference>,
- * opened from the inbox). Only the invited account can open it (others get "not found"); access is
- * granted only when this account presses "قبول", once.
- */
 export default function AdminInvitationPage() {
   useSeoOverride({ title: 'دعوة للانضمام إلى فريق الإدارة', noindex: true });
   const [params] = useSearchParams();

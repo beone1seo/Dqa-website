@@ -64,9 +64,6 @@
 .push-switch[aria-checked='true']:hover:not(:disabled) { background: var(--color-accent-strong); }
 .push-switch:active:not(:disabled) { filter: brightness(0.92); }
 
-/* ==========================================================================
-   Notification inbox: navbar bell + dropdown, notifications page, push switch
-   ========================================================================== */
 
 /* Home tokens, also available outside the Home page (site layout of the legal / inbox pages). */
 .site,

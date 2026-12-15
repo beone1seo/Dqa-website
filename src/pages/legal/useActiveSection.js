@@ -1,28 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * Reading line, below the sticky header (page) or the top of the scroll box (modal): a section is
- * being read once its top has passed it. Deeper than the scroll margin a selected section lands on
- * (legal.css), so a selection stays active when the user then scrolls.
- */
 const READING_LINE = { page: 120, box: 80 };
 /** Keys that scroll the page: they hand control back to scroll tracking after a click. */
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
 
-/**
- * The legal section being read, in a scroll container (the window, or the Register modal body).
- *
- *  - Scrolling (down or up, slow or fast): the active section is the last one whose top has
- *    passed the reading line (just under the sticky header). At the very bottom the last section
- *    is active even if it is short, at the very top the first one: the state can never stick.
- *  - Selecting (TOC item or section click): that section becomes active at once and is scrolled
- *    to; the programmatic smooth scroll does not override it, and the next scroll the user makes
- *    (wheel, touch, keyboard, scrollbar) resumes tracking.
- *  - Exactly one id is active at any time.
- *
- * @param {string[]} ids section element ids, in document order
- * @param {{ containerRef?: { current: HTMLElement | null }, headerSelector?: string }} [options]
- */
 export function useActiveSection(ids, { containerRef, headerSelector } = {}) {
   const [active, setActive] = useState(ids[0]);
   /** Set while a selection's programmatic scroll runs: scroll events are then ignored. */

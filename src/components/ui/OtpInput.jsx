@@ -2,14 +2,6 @@ import { useRef, useState } from 'react';
 
 import { toAsciiDigits } from '../../utils/digits.js';
 
-/**
- * One-time-code input drawn as `length` boxes. One real <input autocomplete="one-time-code">
- * handles typing, paste and browser / OS autofill. Codes read left-to-right. Controlled: the
- * parent owns `value` (digits only). Focused box: orange; error: red (styles/inputs.css).
- *
- * @param {{ value: string, onChange: (digits: string) => void, onComplete?: (digits: string) => void,
- *   length?: number, error?: boolean, disabled?: boolean, autoFocus?: boolean, label?: string }} props
- */
 export function OtpInput({
   value,
   onChange,

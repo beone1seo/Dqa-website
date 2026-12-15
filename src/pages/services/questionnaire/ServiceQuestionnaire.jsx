@@ -26,12 +26,6 @@ function startOf(flow, draft) {
   return { answers, index: Math.min(Math.max(0, Number(draft?.index) || 0), complete ? answers.length - 1 : answers.length), done: Boolean(draft?.done) && complete };
 }
 
-/**
- * Guided questions of a service (reference: dqa_web.html, screens 18-21): one question at a time,
- * the message of the chosen answer right under it, then the next question of that answer, until the
- * result and its booking button. Everything shown comes from the Dashboard through
- * GET /api/services/<id>/questionnaire.
- */
 export function ServiceQuestionnaire({ serviceId }) {
   const [state, setState] = useState({ status: 'loading', flow: null, error: null });
 
@@ -213,10 +207,6 @@ function Question({ question, number, progress, chosen, onChoose, onBack, onNext
   );
 }
 
-/**
- * "السعر الاسترشادي" for these answers, decided by the backend from the Dashboard's rules (the rules
- * never reach the website). No price, an error or a hidden price list item: nothing is shown.
- */
 function ResultPrice({ serviceId, answers }) {
   const key = JSON.stringify(answers);
   const [state, setState] = useState({ key: null, price: null });

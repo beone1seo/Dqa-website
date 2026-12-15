@@ -13,14 +13,6 @@ import { HomeLogo } from './HomeBits.jsx';
 /** "احجز استشارتك": the contact form with the consultation request selected. */
 const BOOK = contactPath({ topic: 'consultation' });
 
-/**
- * Sticky header of the Home page: logo, section navigation (desktop), session actions and, below
- * 1024px, a centred logo with the menu button on its left that opens a side drawer. Session
- * actions follow the real auth state:
- *  - signed out / guest: "تسجيل الدخول" (Login page; Register is reachable from it),
- *  - signed in: the account menu (reference م1: avatar + name; مستنداتي, الإشعارات, تسجيل الخروج).
- * Items with a `route` (the quick health check) open their page; the others scroll to a section.
- */
 export function HomeHeader({ home }) {
   const { signedIn, menuOpen, toggleMenu, closeMenu, goToSection, signOut } = home;
   const pageHref = usePageHref();

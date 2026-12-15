@@ -8,11 +8,6 @@ import { DESTINATIONS } from './health-check-destinations.js';
 
 const newOption = () => ({ key: crypto.randomUUID?.() ?? String(Math.random()), id: undefined, label: '', description: '', icon: 'folder_open', action: { type: 'service', serviceId: null, questionId: null } });
 
-/**
- * Add / edit a question and its answers. Each answer picks its destination visually: a service
- * or sub-service at any depth, another question (conditional flow), the emergency screen, or
- * nothing yet.
- */
 export function QuestionEditorDialog({ open, question, questions, services, onClose, onSaved }) {
   const [form, setForm] = useState(null);
   const [errors, setErrors] = useState({});

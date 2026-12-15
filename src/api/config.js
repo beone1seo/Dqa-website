@@ -1,10 +1,3 @@
-/**
- * API configuration. The base URL comes from VITE_API_URL (see .env.example).
- *
- * Vite exposes only VITE_* variables to the browser and inlines them at build time.
- * Never put secrets or database credentials in VITE_* variables: they end up in
- * the public JavaScript bundle.
- */
 
 function resolveBaseUrl() {
   const raw = import.meta.env.VITE_API_URL?.trim();

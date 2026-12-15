@@ -5,10 +5,6 @@ import { Button, Chip, Dialog, IconButton, Switch, TextInput } from './AdminUi.j
 import { formatDate } from './admin-format.js';
 import { moveItem, toPercent } from './calculator-admin-utils.js';
 
-/**
- * "إدارة الآلة الحاسبة" editors of the tax rules (saved as a draft, applied once published) and of
- * the reference content (applied directly). Every value is validated again by the backend.
- */
 
 /** "1.5" -> 0.015; NaN when not a number. */
 const fromPercent = (value) => {

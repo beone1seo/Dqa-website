@@ -4,14 +4,6 @@ import { adminApi } from '../../../api/admin/index.js';
 import { Button, Chip, Dialog, TextInput } from './AdminUi.jsx';
 import { normalizeSlug, SLUG_PATTERN } from './slug-utils.js';
 
-/**
- * The address field of a service or a page: the slug with the address it produces, and a live
- * availability check against the backend (format, words reserved for fixed routes, slugs already
- * used; an old address being taken over is flagged). The check is advisory: saving validates again.
- *
- * @param {{ kind: 'service' | 'page', value: string, onChange: (value: string) => void, exclude?: string,
- *   prefix: string, current?: string, label?: string, hint?: string, error?: string, required?: boolean }} props
- */
 export function SlugField({ kind, value, onChange, exclude, prefix, current, label = 'المعرّف في الرابط (slug)', hint, error, required = false }) {
   const [check, setCheck] = useState({ slug: '', state: 'idle', reason: null, replacesRedirect: false });
   const slug = normalizeSlug(value);
@@ -73,12 +65,6 @@ export function SlugField({ kind, value, onChange, exclude, prefix, current, lab
   );
 }
 
-/**
- * Confirmation before an existing address changes. The old address keeps working (it redirects to
- * the new one), but links shared outside the site and search results take time to update.
- *
- * @param {{ open: boolean, oldPath: string, newPath: string, onCancel: () => void, onConfirm: () => void, busy?: boolean }} props
- */
 export function SlugChangeDialog({ open, oldPath, newPath, onCancel, onConfirm, busy = false }) {
   return (
     <Dialog

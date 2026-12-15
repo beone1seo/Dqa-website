@@ -3,13 +3,6 @@ import { IconPicker, ImageField } from './AdminPickers.jsx';
 import { Button, Chip, IconButton, SelectInput, Switch, TextInput } from './AdminUi.jsx';
 import { BLOCK_LABELS, CTA_LABELS, LEGAL_SECTION, LIST_STYLE_LABELS, newBlock, newFeature, SECTION_LABELS, TONE_LABELS } from './content-page-model.js';
 
-/**
- * Editor of a managed content page ("إدارة الصفحات"): the page fields, then its sections, each
- * with the fields of its design component. Sections and blocks can be added, edited, reordered
- * and deleted; everything is plain text with the backend's limits, so the published page always
- * keeps the approved design. Field errors come from the backend (paths like
- * "content.sections.2.blocks.0.text") and are shown next to their field.
- */
 
 const move = (list, index, delta) => {
   const target = index + delta;
@@ -283,10 +276,6 @@ function SectionFields({ section, onChange, errorAt, config, legal }) {
 /** Count of errors under a section (to flag collapsed sections). */
 const errorsUnder = (errors, prefix) => Object.keys(errors).filter((key) => key === prefix || key.startsWith(`${prefix}.`)).length;
 
-/**
- * @param {{ page: object, content: object, onChange: (content: object) => void, errors: Record<string, string>,
- *   config: object, open: Set<string>, onToggle: (id: string) => void, onDeleteSection: (index: number) => void }} props
- */
 export function ContentPageEditor({ page, content, onChange, errors, config, open, onToggle, onDeleteSection, onAddSection }) {
   // Legal-layout design (numbered clauses): the legal documents and any page created with that layout.
   const legal = page.layout ? page.layout === 'legal' : page.legal;

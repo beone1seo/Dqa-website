@@ -1,10 +1,3 @@
-/*
- * Customer documents pages: My Documents and Add Document (designs dqa_web_my_documents_desktop,
- * dqa_web_add_document_desktop and the empty state م1). Colours map the design's palette to the
- * DQA tokens: navy #142B4F (--color-navy-700), orange #F28C28 (--color-orange-400), page grey
- * #F4F6F9 (--color-gray-50), navy tint #D6E3FF (--color-blue-100), orange tint #FFEDE8, accent
- * text #AC3400 (--color-orange-700).
- */
 .site-main:has(> .mydocs) { background: var(--color-gray-50); }
 
 .mydocs {
