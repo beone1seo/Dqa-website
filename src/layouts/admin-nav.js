@@ -20,6 +20,7 @@ export const ADMIN_NAV = [
   { to: ROUTES.adminPricing, page: 'pricing', label: 'إدارة الأسعار', icon: 'payments' },
   { to: ROUTES.adminCalculators, page: 'calculators', label: 'إدارة الآلة الحاسبة', icon: 'calculate' },
   { to: ROUTES.adminContact, page: 'contact', label: 'بيانات التواصل', icon: 'call' },
+  { to: ROUTES.adminAppIcon, page: 'app-icon', label: 'أيقونة التطبيق', icon: 'smartphone' },
   { to: ROUTES.adminSeo, page: 'seo', label: 'إدارة SEO', icon: 'travel_explore' },
   { to: ROUTES.adminAdmins, page: 'admins', label: 'إدارة المسؤولين والصلاحيات', icon: 'admin_panel_settings' },
   { to: ROUTES.adminLogs, page: 'logs', label: 'Logs', icon: 'history' },

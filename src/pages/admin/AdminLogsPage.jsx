@@ -23,6 +23,7 @@ const MODULE_LABELS = {
   pricing: 'الأسعار',
   calculators: 'الآلة الحاسبة',
   contact: 'بيانات التواصل',
+  'app-icon': 'أيقونة التطبيق',
   seo: 'SEO',
   logs: 'Logs',
 };

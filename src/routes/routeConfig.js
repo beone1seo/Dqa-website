@@ -66,6 +66,8 @@ export const ROUTES = Object.freeze({
   adminPricing: '/admin/pricing',
   /** "إدارة الآلة الحاسبة": pages, calculators, advisor rules and their approval, references. */
   adminCalculators: '/admin/calculators',
+  /** "أيقونة التطبيق": the app's seasonal launcher icon (default, Ramadan, Eid). */
+  adminAppIcon: '/admin/app-icon',
   /** Notification campaigns (compose, send, history). */
   adminNotifications: '/admin/notifications',
   /** "إدارة المسؤولين والصلاحيات": administrators, invitations, roles. */

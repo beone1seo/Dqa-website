@@ -205,6 +205,11 @@ export const adminApi = {
   deletePricingItem: (sectionId, itemId) => api.delete(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items/${encodeURIComponent(itemId)}`),
   reorderPricingItems: (sectionId, orderedIds) => api.put(`/admin/pricing/sections/${encodeURIComponent(sectionId)}/items/reorder`, { orderedIds }, json),
 
+  // "أيقونة التطبيق" (public: GET /api/app-icon): { selected, active, effective, icons, updatedAt, updatedBy }
+  appIcon: () => api.get('/admin/app-icon'),
+  /** @param {{ selected: 'default'|'ramadan'|'eid', active: boolean }} body */
+  saveAppIcon: (body) => api.put('/admin/app-icon', body, json),
+
   // "إدارة الآلة الحاسبة" (public: GET /api/calculators)
   calculators: () => api.get('/admin/calculators'),
   saveCalculatorSettings: (body) => api.put('/admin/calculators/settings', body, json),

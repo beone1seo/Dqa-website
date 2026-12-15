@@ -748,3 +748,22 @@
 /* ---------------------------------------------------------------- questionnaire: answer price */
 .adm-option__price { gap: 6px; }
 .adm-answer-price { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px dashed var(--adm-border); background: var(--adm-bg); }
+
+/* "أيقونة التطبيق": the seasonal launcher icon of the app. */
+.adm-appicon-status { display: flex; align-items: center; gap: 16px; }
+.adm-appicon-status img { flex-shrink: 0; border-radius: 50%; }
+.adm-appicon-status .adm-card__title { margin-bottom: 2px; }
+.adm-appicon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.adm-appicon-option {
+  position: relative; display: flex; font: inherit; color: inherit; flex-direction: column; align-items: center; gap: 8px; padding: 18px 14px; text-align: center;
+  border: 2px solid var(--adm-border); border-radius: 16px; background: #fff; cursor: pointer; transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.adm-appicon-option:hover { border-color: var(--color-orange-500, #f05a22); }
+.adm-appicon-option.is-selected { border-color: var(--adm-navy); box-shadow: 0 0 0 3px rgb(20 43 79 / 0.12); }
+.adm-appicon-option:disabled { cursor: default; }
+.adm-appicon-option:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.adm-appicon-option__radio { position: absolute; inset-inline-start: 12px; top: 12px; color: var(--adm-navy); }
+.adm-appicon-option img { border-radius: 50%; box-shadow: 0 6px 16px rgb(8 26 51 / 0.18); }
+.adm-appicon-option__label { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font: 700 15px/1.5 var(--font-arabic); color: var(--adm-navy); }
+.adm-appicon-note { display: flex; align-items: flex-start; gap: 6px; }
+.adm-appicon-note .material-symbols-outlined { flex-shrink: 0; margin-top: 2px; }

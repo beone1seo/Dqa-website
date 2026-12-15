@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/auth/auth-context.js';
 import { AdminDock } from '../layouts/AdminDock.jsx';
 import { SeoProvider } from '../features/seo/SeoManager.jsx';
+import AdminAppIconPage from '../pages/admin/AdminAppIconPage.jsx';
 import AdminContactPage from '../pages/admin/AdminContactPage.jsx';
 import AdminDocumentsPage from '../pages/admin/AdminDocumentsPage.jsx';
 import AdminHealthCheckPage from '../pages/admin/AdminHealthCheckPage.jsx';
@@ -128,6 +129,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.adminMessages} element={<AdminOnly page="messages"><AdminMessagesPage /></AdminOnly>} />
         <Route path={`${ROUTES.adminMessages}/:id`} element={<AdminOnly page="messages"><AdminMessageDetailPage /></AdminOnly>} />
         <Route path={ROUTES.adminContact} element={<AdminOnly page="contact"><AdminContactPage /></AdminOnly>} />
+        <Route path={ROUTES.adminAppIcon} element={<AdminOnly page="app-icon"><AdminAppIconPage /></AdminOnly>} />
         <Route path={ROUTES.adminSeo} element={<AdminOnly page="seo"><AdminSeoPage /></AdminOnly>} />
         <Route path={ROUTES.adminPages} element={<AdminOnly page="pages"><AdminPagesPage /></AdminOnly>} />
         <Route path={ROUTES.adminPricing} element={<AdminOnly page="pricing"><AdminPricingPage /></AdminOnly>} />
