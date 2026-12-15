@@ -22,6 +22,15 @@ import { ContentEditor, ErrorList, RulesEditor } from './components/CalculatorEd
  *      the workbook's conflicting outputs; review notes, original formulas and "restore".
  */
 
+/**
+ * Kinds the Dashboard no longer manages: "situation" is the workbook's quick health check question
+ * ("الفحص الصحي السريع لشركتك ... سؤال الوضع الحالي"), retired on 2026-12-15. The backend no longer
+ * lists it; this also keeps it out of the list with an older backend. The Home quick health check
+ * is a separate feature.
+ */
+const RETIRED_KINDS = new Set(['situation']);
+const withoutRetired = (data) => ({ ...data, pages: (data.pages ?? []).map((page) => ({ ...page, tools: page.tools.filter((tool) => !RETIRED_KINDS.has(tool.kind)) })) });
+
 const KIND_LABELS = {
   simplified_tax: 'حاسبة ضريبية',
   withholding_tax: 'حاسبة ضريبية',
@@ -349,7 +358,7 @@ export default function AdminCalculatorsPage() {
   const load = useCallback(() => {
     adminApi
       .calculators()
-      .then((data) => setState({ status: 'success', data, error: null }))
+      .then((data) => setState({ status: 'success', data: withoutRetired(data), error: null }))
       .catch((error) => setState((s) => ({ status: 'error', data: s.data, error })));
   }, []);
   useEffect(load, [load]);
