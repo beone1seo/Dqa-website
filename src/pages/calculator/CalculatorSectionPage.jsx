@@ -12,11 +12,11 @@ import { CalculatorTool } from './CalculatorTools.jsx';
 const PAGE_KEYS = ['tax', 'advisor', 'references'];
 
 /**
- * The financial advisor page: the situation question, then one advisor at a time, picked with the
- * chips (the workbook's "القسم / الخدمة المطلوبة" choice).
+ * The financial advisor page: one advisor at a time, picked with the chips (the workbook's
+ * "القسم / الخدمة المطلوبة" choice). The quick health check ("situation") is not shown
+ * (calculatorsApi); the chips wrap their long names on narrow screens.
  */
 function AdvisorPage({ tools }) {
-  const situation = tools.filter((tool) => tool.kind === 'situation');
   const advisors = tools.filter((tool) => tool.kind === 'advisor');
   const others = tools.filter((tool) => tool.kind !== 'situation' && tool.kind !== 'advisor');
   const [selected, setSelected] = useState(null);
@@ -24,9 +24,6 @@ function AdvisorPage({ tools }) {
 
   return (
     <>
-      {situation.map((tool) => (
-        <CalculatorTool key={tool.key} tool={tool} />
-      ))}
       {advisors.length > 1 ? (
         <div className="pricing-chips calc-chips" role="tablist" aria-label="اختر القسم المطلوب">
           {advisors.map((tool) => (

@@ -50,6 +50,12 @@
 /* Tools */
 .calc-tools { display: flex; flex-direction: column; gap: 20px; }
 .calc-chips { justify-content: flex-start; }
+/* The advisors' names are long: they wrap inside their chip, never wider than the screen. */
+.calc-chips .pricing-chip { max-width: 100%; white-space: normal; text-align: start; line-height: 20px; }
+@media (max-width: 639.98px) {
+  .calc-chips { flex-direction: column; align-items: stretch; }
+  .calc-chips .pricing-chip { border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+}
 .calc-card {
   display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 20px;
   background: #fff; border: 1px solid rgb(214 227 255 / 0.8); box-shadow: 0 1px 2px rgb(8 26 51 / 0.05);

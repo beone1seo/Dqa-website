@@ -51,9 +51,12 @@ export const ROUTES = Object.freeze({
   adminPages: '/admin/pages',
   /** "تواصل معانا": contact details and form (?service=<id> / ?topic=<subject> preselect the request). */
   contact: '/contact',
-  /** The customer's own conversations with DQA; one is /messages/<id>. */
+  /** One conversation of the customer with DQA is /messages/<id>; /messages redirects to "طلباتي" (?section=messages). */
   messages: '/messages',
-  /** "طلباتي": every request of the customer; one is /requests/<id> (?focus=documents opens its documents). */
+  /**
+   * "طلباتي": the customer's submitted requests and (?section=messages) conversations with DQA; one
+   * request is /requests/<id> (?focus=documents opens its documents).
+   */
   requests: '/requests',
   /** Contact form messages (inbox); one conversation is /admin/messages/<id>. */
   adminMessages: '/admin/messages',

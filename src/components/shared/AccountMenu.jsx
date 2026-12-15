@@ -89,13 +89,10 @@ export function AccountMenu({ onSignOut, className = '' }) {
             <Icon name="folder_open" size={18} />
             <span>مستنداتي</span>
           </NavLink>
-          <NavLink title="متابعة طلبات الخدمات والمراجعة" to={ROUTES.requests} role="menuitem" className={itemClass} onClick={close}>
+          {/* Requests and conversations with DQA live together in "طلباتي" (two sections). */}
+          <NavLink title="طلباتك ومحادثاتك مع فريق دقة" to={ROUTES.requests} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="assignment" size={18} />
             <span>طلباتي</span>
-          </NavLink>
-          <NavLink title="محادثاتك مع فريق دقة" to={ROUTES.messages} role="menuitem" className={itemClass} onClick={close}>
-            <Icon name="chat" size={18} />
-            <span>رسائلي مع دقة</span>
           </NavLink>
           <NavLink title="كل الإشعارات الواردة إليك" to={ROUTES.notifications} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="notifications" size={18} />

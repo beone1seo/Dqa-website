@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+
+import heroFallback from '../../assets/home/home-hero.jpg';
 
 import { Icon } from '../../design-system/Icon.jsx';
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
@@ -19,7 +22,11 @@ const CTA_LINKS = {
 
 function Hero({ section, headingLevel }) {
   const Heading = headingLevel;
-  const image = section.image?.url ? assetUrl(section.image.url) : '';
+  const configured = section.image?.url ? assetUrl(section.image.url) : '';
+  // The Dashboard image cannot be loaded (production's uploaded file answered 404 on 2026-12-15):
+  // a bundled picture keeps the hero's layout instead of a broken image.
+  const [failed, setFailed] = useState('');
+  const image = configured && configured !== failed ? configured : configured ? heroFallback : '';
   return (
     <section className={`about-hero${image ? '' : ' about-hero--text'}`} aria-labelledby={`about-${section.id}`}>
       <div className="about-hero__text">
@@ -36,7 +43,7 @@ function Hero({ section, headingLevel }) {
       </div>
       {image ? (
         <div className="about-hero__media">
-          <img src={image} alt={section.image.alt || section.title || 'صورة عن مكتب دقة'} decoding="async" />
+          <img src={image} alt={section.image.alt || section.title || 'صورة عن مكتب دقة'} decoding="async" onError={() => setFailed(configured)} />
         </div>
       ) : null}
     </section>

@@ -66,7 +66,7 @@ export function destinationPath(destination) {
   switch (destination?.screen) {
     // The customer's conversation with DQA, and the contact form (optionally for a service).
     case 'contact-message':
-      return recordId ? messagePath(recordId) : ROUTES.messages;
+      return recordId ? messagePath(recordId) : `${ROUTES.requests}?section=messages`;
     // The customer's request; `focus` = 'documents' goes straight to its document upload.
     case 'review-request':
       return recordId ? requestPath(recordId, destination.params.focus === 'documents' ? 'documents' : undefined) : ROUTES.requests;

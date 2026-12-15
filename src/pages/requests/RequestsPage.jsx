@@ -10,63 +10,128 @@ import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { messagePath, requestPath, ROUTES } from '../../routes/routeConfig.js';
 import { AccountTabs, ActionLink } from '../documents/DocumentsBits.jsx';
+import { ConversationList } from './ConversationList.jsx';
 import { StatusChip } from './RequestBits.jsx';
 
 const PAGE_SIZE = 15;
 
+/** Filters of "الطلبات المقدمة" (contact messages have their own section, "المحادثات والرسائل"). */
 const FILTERS = [
-  { value: '', count: 'all', label: 'الكل' },
+  { value: '', count: 'requests', label: 'الكل' },
   { value: 'service', count: 'service', label: 'طلبات الخدمات' },
   { value: 'documents', count: 'documents', label: 'مراجعة المستندات' },
-  { value: 'contact', count: 'contact', label: 'رسائل التواصل' },
+];
+const SECTIONS = [
+  { value: 'requests', icon: 'assignment', label: 'الطلبات المقدمة', title: 'طلبات الخدمات ومراجعة المستندات التي أرسلتها' },
+  { value: 'messages', icon: 'chat', label: 'المحادثات والرسائل', title: 'محادثاتك ورسائلك مع فريق دقة' },
 ];
 const ICONS = { questionnaire: 'assignment', documents: 'folder_shared', contact: 'chat' };
 
 /**
- * "طلباتي" (/requests, signed in): service requests, document reviews and contact messages of the
- * customer in one list, latest activity first (GET /api/my-requests). ?type= keeps the filter.
+ * "طلباتي" (/requests, signed in): everything the customer has with DQA, in two clearly separated
+ * sections (same as the mobile app):
+ *  - "الطلبات المقدمة": service requests and document reviews (GET /api/my-requests), ?type= filter;
+ *  - "المحادثات والرسائل" (?section=messages): the conversations with the team (what the page
+ *    "رسائلي مع دقة" was; /messages redirects here).
  */
 export default function RequestsPage() {
   useSeoOverride({ title: 'طلباتي', noindex: true });
   const [params, setParams] = useSearchParams();
+  const section = params.get('section') === 'messages' ? 'messages' : 'requests';
   const wanted = params.get('type') ?? '';
   const type = FILTERS.some((item) => item.value === wanted) ? wanted : '';
   const [counts, setCounts] = useState(null);
+  const sectionCount = { requests: counts?.requests, messages: counts?.contact };
   return (
     <SiteLayout>
       <div className="mydocs">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.services} icon="add" title="اختر خدمة لتقديم طلب جديد">
-              طلب خدمة جديد
-            </ActionLink>
+            section === 'messages' ? (
+              <ActionLink to={ROUTES.contact} icon="add" title="إرسال رسالة جديدة إلى فريق دقة">
+                رسالة جديدة
+              </ActionLink>
+            ) : (
+              <ActionLink to={ROUTES.services} icon="add" title="اختر خدمة لتقديم طلب جديد">
+                طلب خدمة جديد
+              </ActionLink>
+            )
           }
         />
         <header className="req-intro">
           <h1 className="mydocs-title">طلباتي</h1>
-          <p className="mydocs-muted">كل طلباتك ورسائلك مع مكتب دقة في مكان واحد: تابع الحالة، الردود، والمواعيد.</p>
+          <p className="mydocs-muted">طلباتك ومحادثاتك مع مكتب دقة في مكان واحد: تابع الحالة، الردود، والمواعيد.</p>
         </header>
-        <div className="mydocs-filters" role="group" aria-label="نوع الطلب">
-          {FILTERS.map((item) => (
+        <div className="req-sections" role="tablist" aria-label="أقسام طلباتي">
+          {SECTIONS.map((item) => (
             <button
-              key={item.value || 'all'}
+              key={item.value}
               type="button"
-              className={`mydocs-chip${type === item.value ? ' is-active' : ''}`}
-              aria-pressed={type === item.value}
-              onClick={() => setParams(item.value ? { type: item.value } : {}, { replace: true, preventScrollReset: true })}>
-              {item.label}
-              {counts ? ` (${counts[item.count]})` : ''}
+              role="tab"
+              title={item.title}
+              aria-selected={section === item.value}
+              className={`req-section${section === item.value ? ' is-active' : ''}`}
+              onClick={() => setParams(item.value === 'messages' ? { section: 'messages' } : {}, { replace: true, preventScrollReset: true })}>
+              <Icon name={item.icon} size={20} />
+              <span>{item.label}</span>
+              {sectionCount[item.value] != null ? <span className="req-section__count">{sectionCount[item.value]}</span> : null}
             </button>
           ))}
         </div>
-        <RequestList key={type} type={type} onCounts={setCounts} />
+        {/* Both sections read the counts, so each tab shows its number whichever is open. */}
+        {section === 'messages' ? (
+          <>
+            <CountsLoader onCounts={setCounts} />
+            <ConversationList />
+          </>
+        ) : (
+          <>
+            <div className="mydocs-filters" role="group" aria-label="نوع الطلب">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.value || 'all'}
+                  type="button"
+                  className={`mydocs-chip${type === item.value ? ' is-active' : ''}`}
+                  aria-pressed={type === item.value}
+                  onClick={() => setParams(item.value ? { type: item.value } : {}, { replace: true, preventScrollReset: true })}>
+                  {item.label}
+                  {counts ? ` (${counts[item.count]})` : ''}
+                </button>
+              ))}
+            </div>
+            <RequestList key={type} type={type} onCounts={setCounts} />
+          </>
+        )}
       </div>
     </SiteLayout>
   );
 }
 
+/** Counts of both sections ("الطلبات المقدمة" / "المحادثات والرسائل") while the conversations are shown. */
+function CountsLoader({ onCounts }) {
+  const latest = useInbox().items[0]?.id;
+  useEffect(() => {
+    let alive = true;
+    requestsApi
+      .list({ page: 1, limit: 1 })
+      .then((data) => alive && onCounts(withRequests(data.counts)))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [onCounts, latest]);
+  return null;
+}
+
+/** Backend counts plus `requests`: the submitted requests only (contact messages excluded). */
+const withRequests = (counts) => (counts ? { ...counts, requests: (counts.service ?? 0) + (counts.documents ?? 0) } : counts);
+
+/**
+ * "الطلبات المقدمة". "الكل" is read without a type (every kind) and the contact messages are left
+ * out here, so the list works with every backend version; "عرض المزيد" stays while pages remain.
+ */
 function RequestList({ type, onCounts }) {
-  const [state, setState] = useState({ status: 'loading', items: [], total: 0, page: 0, error: null });
+  const [state, setState] = useState({ status: 'loading', items: [], totalPages: 1, page: 0, error: null });
   // A new notification can mean a request changed: the first page is read again.
   const latest = useInbox().items[0]?.id;
 
@@ -76,11 +141,12 @@ function RequestList({ type, onCounts }) {
       return requestsApi
         .list({ ...(type && { type }), page, limit: PAGE_SIZE })
         .then((data) => {
-          onCounts(data.counts);
+          onCounts(withRequests(data.counts));
           setState((s) => {
             const previous = page === 1 ? [] : s.items;
             const known = new Set(previous.map((item) => item.id));
-            return { status: 'ready', items: [...previous, ...data.items.filter((item) => !known.has(item.id))], total: data.total, page, error: null };
+            const fresh = data.items.filter((item) => item.kind !== 'contact' && !known.has(item.id));
+            return { status: 'ready', items: [...previous, ...fresh], totalPages: data.totalPages ?? 1, page, error: null };
           });
         })
         .catch((error) => setState((s) => ({ ...s, status: 'error', error })));
@@ -93,7 +159,14 @@ function RequestList({ type, onCounts }) {
     return () => window.clearTimeout(timer);
   }, [load, latest]);
 
-  const { status, items, total, page, error } = state;
+  const { status, items, totalPages, page, error } = state;
+
+  // A page made only of contact messages: read the next one, so the list never looks empty too early.
+  useEffect(() => {
+    if (status !== 'ready' || items.length || page >= totalPages) return undefined;
+    const timer = window.setTimeout(() => void load(page + 1), 0);
+    return () => window.clearTimeout(timer);
+  }, [status, items.length, page, totalPages, load]);
 
   return (
     <>
@@ -121,7 +194,7 @@ function RequestList({ type, onCounts }) {
         </ul>
       ) : null}
 
-      {status === 'ready' && !items.length ? (
+      {status === 'ready' && !items.length && page >= totalPages ? (
         <section className="mydocs-card mydocs-empty">
           <span className="mydocs-empty__icon" aria-hidden="true">
             <Icon name="assignment" size={36} />
@@ -139,13 +212,13 @@ function RequestList({ type, onCounts }) {
           <Icon name="cloud_off" size={40} className="mydocs-state__icon" />
           <h2 className="mydocs-state__title">تعذر تحميل طلباتك</h2>
           <p className="mydocs-muted">{error?.message || 'تحقق من الاتصال بالإنترنت ثم أعد المحاولة.'}</p>
-          <button type="button" className="mydocs-btn mydocs-btn--primary" onClick={() => void load(page + 1)}>
+          <button type="button" className="mydocs-btn mydocs-btn--primary" onClick={() => void load(Math.max(1, page + 1))}>
             إعادة المحاولة
           </button>
         </section>
       ) : null}
 
-      {page > 0 && items.length < total && status !== 'error' ? (
+      {page > 0 && page < totalPages && items.length > 0 && status !== 'error' ? (
         <button type="button" className="mydocs-btn mydocs-btn--outline mydocs-more" onClick={() => void load(page + 1)} disabled={status === 'loading'}>
           {status === 'loading' ? 'جارٍ التحميل...' : 'عرض المزيد'}
         </button>

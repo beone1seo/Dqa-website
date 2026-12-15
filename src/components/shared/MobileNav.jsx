@@ -49,11 +49,8 @@ export function MobileNavMenu({ id, open, onNavigate, onSignOut, book, children 
               <NavLink title="مستنداتك المرفوعة إلى دقة" to={ROUTES.myDocuments} className={linkClass} onClick={onNavigate}>
                 مستنداتي
               </NavLink>
-              <NavLink title="طلبات الخدمات وحالتها" to={ROUTES.requests} className={linkClass} onClick={onNavigate}>
+              <NavLink title="طلباتك ومحادثاتك مع فريق دقة" to={ROUTES.requests} className={linkClass} onClick={onNavigate}>
                 طلباتي
-              </NavLink>
-              <NavLink title="رسائلك وردود فريق دقة" to={ROUTES.messages} className={linkClass} onClick={onNavigate}>
-                رسائلي مع دقة
               </NavLink>
               <NavLink title="إشعارات حسابك" to={ROUTES.notifications} className={linkClass} onClick={onNavigate}>
                 الإشعارات

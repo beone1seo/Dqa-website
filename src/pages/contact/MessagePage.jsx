@@ -118,15 +118,15 @@ function Conversation({ id }) {
  * only returns the signed-in customer's own conversations.
  */
 export default function MessagePage() {
-  useSeoOverride({ title: 'رسائلي مع دقة', noindex: true });
+  useSeoOverride({ title: 'محادثتك مع دقة', noindex: true });
   const { id } = useParams();
   return (
     <SiteLayout>
       <div className="mydocs">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.requests} icon="arrow_forward" variant="outline" title="الرجوع إلى كل طلباتك ورسائلك">
-              كل طلباتي
+            <ActionLink to={`${ROUTES.requests}?section=messages`} icon="arrow_forward" variant="outline" title="الرجوع إلى محادثاتك ورسائلك في طلباتي">
+              كل محادثاتي
             </ActionLink>
           }
         />

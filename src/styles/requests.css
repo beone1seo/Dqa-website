@@ -1,5 +1,21 @@
 /* "طلباتي": the customer's requests, one request with everything in it, and appointments. */
 .req-intro { display: flex; flex-direction: column; gap: 6px; }
+/* The two sections of "طلباتي": submitted requests / conversations and messages. */
+.req-sections {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 6px;
+  border-radius: 16px; border: 1px solid var(--mydocs-border, rgb(214 227 255 / 0.8)); background: #fff;
+}
+.req-section {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 12px;
+  border: 0; border-radius: 12px; background: transparent; color: #142b4f; font: 600 14px/22px var(--font-arabic);
+  cursor: pointer; text-align: center; transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.req-section:hover { background: #f4f6fa; }
+.req-section.is-active { background: #142b4f; color: #fff; font-weight: 700; }
+.req-section:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.req-section__count { min-width: 24px; padding: 0 8px; border-radius: 999px; background: #d6e3ff; color: #142b4f; font: 700 12px/20px var(--font-latin, var(--font-arabic)); }
+.req-section.is-active .req-section__count { background: rgb(255 255 255 / 0.16); color: #fff; }
+@media (max-width: 479.98px) { .req-section { font-size: 13px; gap: 6px; padding-inline: 8px; } .req-section .material-symbols-outlined { display: none; } }
 .req-action {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: #fff7ee; border: 1px solid #f28c28;
   color: #ac3400; font: 700 12px/18px var(--font-arabic);
