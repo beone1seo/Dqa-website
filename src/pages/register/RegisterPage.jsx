@@ -53,8 +53,8 @@ export default function RegisterPage() {
         <Checkbox {...field('legalConsent')}>
           {terms && privacy ? (
             <>
-              أوافق على <Link {...legalLink('terms', { presentation: 'modal' })}>{terms.title}</Link> و
-              <Link {...legalLink('privacy', { presentation: 'modal' })}>{privacy.title}</Link>
+              أوافق على <Link title={`قراءة ${terms.title} قبل الموافقة`} {...legalLink('terms', { presentation: 'modal' })}>{terms.title}</Link> و
+              <Link title={`قراءة ${privacy.title} قبل الموافقة`} {...legalLink('privacy', { presentation: 'modal' })}>{privacy.title}</Link>
             </>
           ) : (
             'أوافق على المستندات القانونية'

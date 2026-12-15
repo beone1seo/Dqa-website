@@ -55,7 +55,7 @@ export function runsToHtml(runs) {
     .map((run) => {
       let html = escapeHtml(run.t).replace(/\n/g, '<br>');
       if (run.b) html = `<strong>${html}</strong>`;
-      if (run.l) html = `<a href="${escapeHtml(run.l)}">${html}</a>`;
+      if (run.l) html = `<a href="${escapeHtml(run.l)}" title="${escapeHtml(`رابط إلى: ${run.l}`)}">${html}</a>`;
       return html;
     })
     .join('');

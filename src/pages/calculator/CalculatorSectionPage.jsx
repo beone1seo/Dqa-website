@@ -77,9 +77,9 @@ function SectionContent({ pageKey }) {
     <SiteLayout>
       <div className="calc-page">
         <nav className="pricing-crumbs" aria-label="مسار التنقل">
-          <Link to={ROUTES.home}>الرئيسية</Link>
+          <Link title="الصفحة الرئيسية لموقع دقة" to={ROUTES.home}>الرئيسية</Link>
           <Icon name="chevron_left" size={14} />
-          <Link to={ROUTES.calculator}>{settings?.title || 'الآلة الحاسبة'}</Link>
+          <Link title="الصفحة الرئيسية للآلة الحاسبة" to={ROUTES.calculator}>{settings?.title || 'الآلة الحاسبة'}</Link>
           <Icon name="chevron_left" size={14} />
           <span aria-current="page">{page?.title ?? ''}</span>
         </nav>
@@ -108,11 +108,11 @@ function SectionContent({ pageKey }) {
         ) : null}
 
         <div className="calc-actions">
-          <Link to={ROUTES.calculator} className="site-button site-button--soft">
+          <Link title="عرض كل حاسبات دقة" to={ROUTES.calculator} className="site-button site-button--soft">
             <Icon name="arrow_forward" size={18} />
             كل الحاسبات
           </Link>
-          <Link to={contactPath({ topic: 'consultation' })} className="site-button site-button--primary">
+          <Link title="طلب استشارة من مكتب دقة حول هذه الحسابات" to={contactPath({ topic: 'consultation' })} className="site-button site-button--primary">
             <Icon name="headset_mic" size={18} />
             تواصل مع مكتب دقة
           </Link>
@@ -127,7 +127,7 @@ function NotFoundBody() {
     <div className="svc-state">
       <Icon name="folder_open" size={28} />
       <p className="svc-state__title">هذه الصفحة غير متاحة حالياً</p>
-      <Link to={ROUTES.calculator} className="site-button site-button--primary">
+      <Link title="الرجوع إلى صفحة الآلة الحاسبة" to={ROUTES.calculator} className="site-button site-button--primary">
         العودة للآلة الحاسبة
       </Link>
     </div>

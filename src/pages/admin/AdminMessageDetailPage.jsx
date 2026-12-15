@@ -210,7 +210,7 @@ export default function AdminMessageDetailPage() {
       subtitle={message ? (message.service?.title ?? message.topicLabel) : 'تفاصيل الرسالة'}
       actions={
         <>
-          <Link to={ROUTES.adminMessages} className="adm-btn adm-btn--ghost">
+          <Link title="الرجوع إلى صندوق رسائل التواصل" to={ROUTES.adminMessages} className="adm-btn adm-btn--ghost">
             <Icon name="arrow_back" size={18} />
             كل الرسائل
           </Link>
@@ -232,7 +232,7 @@ export default function AdminMessageDetailPage() {
           title="الرسالة غير موجودة"
           text="ربما تم حذفها."
           action={
-            <Link to={ROUTES.adminMessages} className="adm-btn adm-btn--secondary">
+            <Link title="العودة إلى قائمة رسائل التواصل" to={ROUTES.adminMessages} className="adm-btn adm-btn--secondary">
               العودة لكل الرسائل
             </Link>
           }
@@ -276,13 +276,13 @@ export default function AdminMessageDetailPage() {
               <dl className="adm-details">
                 <Detail label="الاسم">{customer.name}</Detail>
                 <Detail label="رقم الموبايل">
-                  <a className="adm-link" href={`tel:${customer.phone}`} dir="ltr">
+                  <a title={`الاتصال بالعميل على ${displayPhone(customer.phone)}`} className="adm-link" href={`tel:${customer.phone}`} dir="ltr">
                     {displayPhone(customer.phone)}
                   </a>
                 </Detail>
                 <Detail label="البريد الإلكتروني">
                   {customer.email ? (
-                    <a className="adm-link" href={`mailto:${customer.email}`} dir="ltr">
+                    <a title={`مراسلة العميل على ${customer.email}`} className="adm-link" href={`mailto:${customer.email}`} dir="ltr">
                       {customer.email}
                     </a>
                   ) : (

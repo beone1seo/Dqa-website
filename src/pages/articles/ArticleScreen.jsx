@@ -17,10 +17,10 @@ export function ArticleScreen({ article, banner = null }) {
           <nav className="breadcrumb" aria-label="مسار التنقل">
             <ol>
               <li>
-                <Link to={ROUTES.home}>الرئيسية</Link>
+                <Link title="الصفحة الرئيسية لموقع دقة" to={ROUTES.home}>الرئيسية</Link>
               </li>
               <li>
-                <Link to={ROUTES.articles}>المقالات</Link>
+                <Link title="كل مقالات دقة" to={ROUTES.articles}>المقالات</Link>
               </li>
               <li aria-current="page">{article.title}</li>
             </ol>
@@ -30,7 +30,7 @@ export function ArticleScreen({ article, banner = null }) {
       <div className="art-container art-container--narrow">
         <ArticleView article={article} />
         <div className="art-article__footer">
-          <Link to={ROUTES.articles} className="site-button site-button--primary">
+          <Link title="الرجوع إلى قائمة المقالات" to={ROUTES.articles} className="site-button site-button--primary">
             كل المقالات
           </Link>
         </div>

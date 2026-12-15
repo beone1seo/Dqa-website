@@ -34,11 +34,11 @@ export function HeroSection({ goToSection }) {
           <h1 id="home-hero-title" className="home-hero__title">{HERO.title}</h1>
           <p className="home-hero__text">{HERO.text}</p>
           <div className="home-hero__actions">
-            <a href={`#${SECTION_IDS.services}`} className="home-btn home-btn--accent home-btn--lg" onClick={goToSection(SECTION_IDS.services)}>
+            <a title="عرض خدمات دقة في هذه الصفحة" href={`#${SECTION_IDS.services}`} className="home-btn home-btn--accent home-btn--lg" onClick={goToSection(SECTION_IDS.services)}>
               {HERO.primary}
               <ArrowIcon />
             </a>
-            <Link to={ROUTES.healthCheck} className="home-btn home-btn--light home-btn--lg">
+            <Link title="ابدأ الفحص السريع لوضع شركتك" to={ROUTES.healthCheck} className="home-btn home-btn--light home-btn--lg">
               <Icon name="fact_check" size={20} className="home-text-orange" />
               {HERO.secondary}
             </Link>
@@ -95,7 +95,7 @@ export function ServicesSection() {
     body = (
       <div className="home-grid home-grid--3">
         {services.map((service, index) => (
-          <Link key={service.slug} to={servicePath([service.slug])} className="home-card home-card--link home-service">
+          <Link title={`تفاصيل خدمة ${service.title}`} key={service.slug} to={servicePath([service.slug])} className="home-card home-card--link home-service">
             <span className="home-card__body">
               {usesImage(service) ? (
                 <span className="home-service__image" aria-hidden="true">
@@ -126,7 +126,7 @@ export function ServicesSection() {
           title={<span id="home-services-title">{SERVICES.title}</span>}
           text={<Copy long={SERVICES.text} short={SERVICES.textShort} />}
           action={
-            <Link to={ROUTES.services} className="home-more">
+            <Link title="دليل الخدمات الكامل" to={ROUTES.services} className="home-more">
               <Copy long={SERVICES.more} short={SERVICES.moreShort} />
               <ArrowIcon size={18} />
             </Link>
@@ -150,7 +150,7 @@ export function HealthCheckSection() {
             </span>
             <h2 id="home-check-title" className="home-check__title">{HEALTH_CHECK.title}</h2>
             <p className="home-check__text">{HEALTH_CHECK.text}</p>
-            <Link to={ROUTES.healthCheck} className="home-btn home-btn--accent home-btn--lg home-check__action">
+            <Link title="ابدأ الفحص الصحي السريع لشركتك الآن" to={ROUTES.healthCheck} className="home-btn home-btn--accent home-btn--lg home-check__action">
               {HEALTH_CHECK.action}
               <ArrowIcon />
             </Link>
@@ -172,7 +172,7 @@ export function WhySection({ goToSection }) {
           title={<span id="home-why-title">{WHY.title}</span>}
           text={<Copy long={WHY.text} short={WHY.textShort} />}
           action={
-            <a href={`#${SECTION_IDS.about}`} className="home-more home-only-narrow-flex" onClick={goToSection(SECTION_IDS.about)}>
+            <a title="الانتقال إلى قسم من نحن" href={`#${SECTION_IDS.about}`} className="home-more home-only-narrow-flex" onClick={goToSection(SECTION_IDS.about)}>
               {WHY.more}
               <ArrowIcon size={18} />
             </a>
@@ -234,7 +234,7 @@ export function AboutSection() {
             <span className="home-card__eyebrow">{ABOUT.eyebrow}</span>
             <h2 id="home-about-title" className="home-heading__title">{ABOUT.title}</h2>
             <p className="home-about__text">{ABOUT.text}</p>
-            <Link to={pageHref('about')} className="home-btn home-btn--navy">
+            <Link title="تعرّف على مكتب دقة وفريقه" to={pageHref('about')} className="home-btn home-btn--navy">
               {ABOUT.action}
               <ArrowIcon size={18} />
             </Link>
@@ -261,7 +261,7 @@ export function PricingSection() {
           title={<span id="home-pricing-title">{PRICING.title}</span>}
           text={<Copy long={PRICING.text} short={PRICING.textShort} />}
           action={
-            <Link to={ROUTES.pricing} className="home-btn home-btn--accent home-pricing__more">
+            <Link title="كل باقات وأسعار دقة" to={ROUTES.pricing} className="home-btn home-btn--accent home-pricing__more">
               <Copy long={PRICING.more} short={PRICING.moreShort} />
               <ArrowIcon size={18} />
             </Link>
@@ -302,11 +302,11 @@ export function ContactSection() {
           <h2 id="home-contact-title" className="home-cta__title">{CONTACT_CTA.title}</h2>
           <p className="home-cta__text">{CONTACT_CTA.text}</p>
           <div className="home-cta__actions">
-            <Link to={contactPath({ topic: 'consultation' })} className="home-btn home-btn--accent home-btn--lg">
+            <Link title="حجز استشارة مع مكتب دقة" to={contactPath({ topic: 'consultation' })} className="home-btn home-btn--accent home-btn--lg">
               {CONTACT_CTA.primary}
               <Icon name="calendar_month" size={20} />
             </Link>
-            <Link to={ROUTES.contact} className="home-btn home-btn--glass home-btn--lg">
+            <Link title="طرق التواصل مع فريق دقة" to={ROUTES.contact} className="home-btn home-btn--glass home-btn--lg">
               {CONTACT_CTA.secondary}
               <Icon name="headset_mic" size={20} />
             </Link>

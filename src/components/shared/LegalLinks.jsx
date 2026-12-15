@@ -27,7 +27,7 @@ export function LegalLinks({ presentation = 'page', replace = false, className =
               ·
             </span>
           )}
-          <NavLink {...linkProps(doc.key, { presentation, replace })} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
+          <NavLink title={`قراءة ${doc.title} الخاصة بموقع دقة`} {...linkProps(doc.key, { presentation, replace })} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
             {doc.title}
           </NavLink>
         </span>

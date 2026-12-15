@@ -34,7 +34,7 @@ export function NotificationList({ focusId = null, onNavigate, headingId, compac
         </span>
         <p className="ntf-empty__title">سجّل الدخول لعرض إشعاراتك</p>
         <p className="ntf-empty__text">إشعارات حسابك وتنبيهات الأمان بتظهر هنا بعد تسجيل الدخول.</p>
-        <Link to={ROUTES.login} state={{ from: ROUTES.notifications }} className="home-btn home-btn--accent ntf-empty__action" onClick={onNavigate}>
+        <Link title="سجّل الدخول لعرض إشعاراتك" to={ROUTES.login} state={{ from: ROUTES.notifications }} className="home-btn home-btn--accent ntf-empty__action" onClick={onNavigate}>
           تسجيل الدخول
         </Link>
       </div>

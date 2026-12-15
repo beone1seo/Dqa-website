@@ -34,7 +34,7 @@ function SubServiceTile({ node, path }) {
         <ul className="svd-sub__nested" aria-label={`الخدمات الفرعية لـ${node.title}`}>
           {node.children.map((child) => (
             <li key={child.slug}>
-              <Link to={servicePath([...path, child.slug])}>{child.listTitle || child.title}</Link>
+              <Link title={`خدمة ${child.title}`} to={servicePath([...path, child.slug])}>{child.listTitle || child.title}</Link>
             </li>
           ))}
         </ul>
@@ -70,7 +70,7 @@ function ServiceAccordion({ service, open, onToggle }) {
         <div id={panelId} className="svd-item__panel">
           <div className="svd-item__panel-head">
             {service.children.length ? <p className="svd-item__heading">{service.subServicesHeading || `الخدمات الفرعية لـ${service.title}:`}</p> : null}
-            <Link className="svd-item__open" to={servicePath(path)}>
+            <Link title={`كل الخدمات الفرعية لخدمة ${service.title}`} className="svd-item__open" to={servicePath(path)}>
               {`عرض دليل ${service.title} الكامل`}
               <Icon name="arrow_back" size={16} />
             </Link>
@@ -142,7 +142,7 @@ export default function ServicesPage() {
         <header className="svd-hero">
           <div className="svd-container svd-hero__inner">
             <nav className="svd-crumbs" aria-label="مسار التنقل">
-              <Link to={ROUTES.home}>الرئيسية</Link>
+              <Link title="العودة إلى الصفحة الرئيسية من دليل الخدمات" to={ROUTES.home}>الرئيسية</Link>
               <span aria-hidden="true">›</span>
               <span aria-current="page">جميع الخدمات والخدمات الفرعية</span>
             </nav>
@@ -180,7 +180,7 @@ export default function ServicesPage() {
                   ))}
                 </div>
               ) : null}
-              <Link to={ROUTES.healthCheck} className="svd-check">
+              <Link title="الفحص السريع يرشح لك الخدمة المناسبة" to={ROUTES.healthCheck} className="svd-check">
                 <Icon name="fact_check" size={18} />
                 <span>مش متأكد؟ ابدأ الفحص السريع</span>
               </Link>

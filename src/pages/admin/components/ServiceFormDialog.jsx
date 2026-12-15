@@ -111,7 +111,7 @@ function VisualPreview({ form }) {
       <span className="adm-preview__label">معاينة البطاقة</span>
       <div className="adm-svc-preview__card">
         {image ? (
-          <img className="adm-svc-preview__image" src={image} alt="" />
+          <img className="adm-svc-preview__image" src={image} alt="معاينة صورة بطاقة الخدمة" />
         ) : (
           <span className="adm-svc-preview__icon">
             <Icon name={form.icon || 'folder_open'} size={26} />
@@ -143,7 +143,7 @@ function SeoPreview({ form, slugPath }) {
         <span className="adm-seo-preview__desc">{description}</span>
       </div>
       <span className="adm-preview__label">صورة المشاركة (Open Graph)</span>
-      <div className="adm-seo-preview__og">{og ? <img src={og} alt="" /> : <span className="adm-muted">بدون صورة</span>}</div>
+      <div className="adm-seo-preview__og">{og ? <img src={og} alt="معاينة صورة مشاركة الخدمة (Open Graph)" /> : <span className="adm-muted">بدون صورة</span>}</div>
     </div>
   );
 }

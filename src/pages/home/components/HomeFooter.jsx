@@ -18,7 +18,7 @@ export function HomeFooter({ home }) {
   const menuPages = (usePagesList().data ?? []).filter((page) => page.showInMenu && !page.system);
   const legalDocs = ['privacy', 'terms'].map((key) => legal?.documents?.find((doc) => doc.key === key)).filter(Boolean);
   const sectionLink = (id, label) => (
-    <a key={label} href={`#${id}`} onClick={goToSection(id)}>
+    <a title={`الانتقال إلى قسم ${label} في الصفحة الرئيسية`} key={label} href={`#${id}`} onClick={goToSection(id)}>
       {label}
     </a>
   );
@@ -35,7 +35,7 @@ export function HomeFooter({ home }) {
           <h3 id="home-footer-quick">{FOOTER.quickLinks}</h3>
           {NAV_ITEMS.filter((item) => item.id !== SECTION_IDS.top && item.id !== SECTION_IDS.contact).map((item) =>
             item.route || item.pageKey ? (
-              <Link key={item.label} to={item.route ?? pageHref(item.pageKey)}>
+              <Link title={`صفحة ${item.label}`} key={item.label} to={item.route ?? pageHref(item.pageKey)}>
                 {item.label}
               </Link>
             ) : (
@@ -43,7 +43,7 @@ export function HomeFooter({ home }) {
             ),
           )}
           {menuPages.map((page) => (
-            <Link key={page.key} to={page.path}>
+            <Link title={`صفحة ${page.title}`} key={page.key} to={page.path}>
               {page.title}
             </Link>
           ))}
@@ -51,18 +51,18 @@ export function HomeFooter({ home }) {
         <nav className="home-footer__col home-hide-narrow" aria-labelledby="home-footer-services">
           <h3 id="home-footer-services">{FOOTER.services}</h3>
           {(services ?? []).slice(0, 4).map((service) => (
-            <Link key={service.slug} to={servicePath([service.slug])}>
+            <Link title={`خدمة ${service.title} من دقة`} key={service.slug} to={servicePath([service.slug])}>
               {service.title}
             </Link>
           ))}
-          <Link to={ROUTES.services}>جميع الخدمات</Link>
+          <Link title="دليل كل خدمات دقة" to={ROUTES.services}>جميع الخدمات</Link>
         </nav>
         <nav className="home-footer__col" aria-labelledby="home-footer-contact">
           <h3 id="home-footer-contact">{FOOTER.contact}</h3>
-          <Link to={ROUTES.contact}>تواصل معنا</Link>
-          <Link to={contactPath({ topic: 'consultation' })}>احجز استشارتك</Link>
+          <Link title="أرقام وعناوين التواصل مع مكتب دقة" to={ROUTES.contact}>تواصل معنا</Link>
+          <Link title="طلب موعد استشارة مع مكتب دقة" to={contactPath({ topic: 'consultation' })}>احجز استشارتك</Link>
           {legalDocs.map((doc) => (
-            <Link key={doc.key} to={doc.path}>
+            <Link title={`قراءة ${doc.title}`} key={doc.key} to={doc.path}>
               {doc.title}
             </Link>
           ))}
@@ -72,7 +72,7 @@ export function HomeFooter({ home }) {
         <div className="home-container home-footer__bottom-bar">
           <p>© {new Date().getFullYear()} {FOOTER.rights}</p>
           {!signedIn && (
-            <Link to={ROUTES.login} className="home-footer__login">
+            <Link title="الدخول إلى حسابك في دقة" to={ROUTES.login} className="home-footer__login">
               {FOOTER.login}
             </Link>
           )}

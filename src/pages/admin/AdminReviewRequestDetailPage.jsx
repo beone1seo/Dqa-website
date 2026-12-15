@@ -145,7 +145,7 @@ export default function AdminReviewRequestDetailPage() {
       subtitle={request ? request.statusLabel : 'تفاصيل الطلب'}
       actions={
         <>
-          <Link to={ROUTES.adminReviewRequests} className="adm-btn adm-btn--ghost">
+          <Link title="الرجوع إلى قائمة طلبات العملاء" to={ROUTES.adminReviewRequests} className="adm-btn adm-btn--ghost">
             <Icon name="arrow_back" size={18} />
             كل الطلبات
           </Link>
@@ -168,7 +168,7 @@ export default function AdminReviewRequestDetailPage() {
             title="الطلب غير موجود"
             text={state.error.message}
             action={
-              <Link to={ROUTES.adminReviewRequests} className="adm-btn adm-btn--secondary">
+              <Link title="العودة إلى كل طلبات العملاء" to={ROUTES.adminReviewRequests} className="adm-btn adm-btn--secondary">
                 العودة لكل الطلبات
               </Link>
             }

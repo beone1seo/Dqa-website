@@ -72,7 +72,7 @@ export default function AdminOverviewPage() {
             <section className="adm-card">
               <div className="adm-card__head">
                 <h2 className="adm-card__title">التسجيلات خلال آخر 14 يوماً</h2>
-                <Link to={ROUTES.adminUsers} className="adm-link">
+                <Link title="إدارة المستخدمين المسجلين" to={ROUTES.adminUsers} className="adm-link">
                   المستخدمون
                 </Link>
               </div>
@@ -90,7 +90,7 @@ export default function AdminOverviewPage() {
             <section className="adm-card">
               <div className="adm-card__head">
                 <h2 className="adm-card__title">تنبيهات إعداد الفحص السريع</h2>
-                <Link to={ROUTES.adminHealthCheck} className="adm-link">
+                <Link title="إدارة أسئلة الفحص السريع ونتائجه" to={ROUTES.adminHealthCheck} className="adm-link">
                   إدارة الفحص
                 </Link>
               </div>
@@ -112,15 +112,15 @@ export default function AdminOverviewPage() {
           </div>
 
           <section className="adm-quick" aria-label="اختصارات">
-            <Link to={ROUTES.adminServices} className="adm-quick__item">
+            <Link title="فتح إدارة الخدمات لإضافة خدمة أو تعديلها" to={ROUTES.adminServices} className="adm-quick__item">
               <Icon name="add_circle" size={22} />
               إضافة أو تعديل خدمة
             </Link>
-            <Link to={ROUTES.adminHealthCheck} className="adm-quick__item">
+            <Link title="فتح محرر مسار الفحص السريع" to={ROUTES.adminHealthCheck} className="adm-quick__item">
               <Icon name="alt_route" size={22} />
               تعديل مسار الفحص السريع
             </Link>
-            <Link to={ROUTES.adminUsers} className="adm-quick__item">
+            <Link title="البحث في المستخدمين بالاسم أو البريد أو الهاتف" to={ROUTES.adminUsers} className="adm-quick__item">
               <Icon name="manage_search" size={22} />
               البحث عن مستخدم
             </Link>

@@ -27,7 +27,7 @@ export function LegalToc({ documentId, sections, heading, withArrows, active, on
           const current = id === active;
           return (
             <li key={id}>
-              <a href={`#${id}`} className={`legal-toc__link${current ? ' is-active' : ''}`} aria-current={current ? 'location' : undefined} onClick={(event) => goTo(event, id)}>
+              <a title={`الانتقال إلى البند ${index + 1}: ${section.title}`} href={`#${id}`} className={`legal-toc__link${current ? ' is-active' : ''}`} aria-current={current ? 'location' : undefined} onClick={(event) => goTo(event, id)}>
                 <span>
                   {index + 1}. {section.title}
                 </span>

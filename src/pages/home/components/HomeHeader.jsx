@@ -32,11 +32,11 @@ export function HomeHeader({ home }) {
 
   const navLink = (item, className, isActive) =>
     routeOf(item) ? (
-      <Link key={item.id} to={routeOf(item)} className={`${className}${routeOf(item) === pathname ? ' is-active' : ''}`} onClick={closeMenu}>
+      <Link title={`الانتقال إلى صفحة ${item.label}`} key={item.id} to={routeOf(item)} className={`${className}${routeOf(item) === pathname ? ' is-active' : ''}`} onClick={closeMenu}>
         {item.label}
       </Link>
     ) : (
-      <a
+      <a title={`الانتقال إلى قسم ${item.label}`}
         key={item.id}
         href={`#${item.id}`}
         className={`${className}${isActive ? ' is-active' : ''}`}
@@ -49,7 +49,7 @@ export function HomeHeader({ home }) {
   return (
     <header className="home-header" ref={headerRef}>
       <div className="home-container home-header__bar">
-        <a href={`#${SECTION_IDS.top}`} className="home-header__brand" onClick={goToSection(SECTION_IDS.top)} aria-label="دقة - أعلى الصفحة">
+        <a title="أعلى الصفحة الرئيسية لدقة" href={`#${SECTION_IDS.top}`} className="home-header__brand" onClick={goToSection(SECTION_IDS.top)} aria-label="دقة - أعلى الصفحة">
           <HomeLogo />
           <span className="home-header__tagline">
             <span className="home-only-wide">دقة للحلول المالية والمراجعة</span>
@@ -67,12 +67,12 @@ export function HomeHeader({ home }) {
             <AccountMenu onSignOut={signOut} />
           ) : (
             <span className="home-header__session">
-              <Link to={ROUTES.login} className="home-btn home-btn--outline">
+              <Link title="سجّل الدخول إلى حسابك" to={ROUTES.login} className="home-btn home-btn--outline">
                 تسجيل الدخول
               </Link>
             </span>
           )}
-          <Link to={BOOK} className="home-btn home-btn--accent home-header__book">
+          <Link title="احجز استشارة مع خبراء دقة" to={BOOK} className="home-btn home-btn--accent home-header__book">
             احجز استشارتك
           </Link>
         </div>
@@ -87,7 +87,7 @@ export function HomeHeader({ home }) {
         onNavigate={closeMenu}
         onSignOut={signOut}
         book={
-          <Link to={BOOK} className="mobile-nav__book" onClick={closeMenu}>
+          <Link title="احجز استشارة من القائمة" to={BOOK} className="mobile-nav__book" onClick={closeMenu}>
             احجز استشارتك
           </Link>
         }>

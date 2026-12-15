@@ -81,28 +81,28 @@ export function AccountMenu({ onSignOut, className = '' }) {
               </span>
             ) : null}
           </div>
-          <NavLink to={ROUTES.profile} role="menuitem" className={itemClass} onClick={close}>
+          <NavLink title="عرض بيانات حسابك وتعديلها" to={ROUTES.profile} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="person" size={18} />
             <span>الملف الشخصي</span>
           </NavLink>
-          <NavLink to={ROUTES.myDocuments} role="menuitem" className={itemClass} onClick={close}>
+          <NavLink title="المستندات التي رفعتها إلى دقة" to={ROUTES.myDocuments} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="folder_open" size={18} />
             <span>مستنداتي</span>
           </NavLink>
-          <NavLink to={ROUTES.requests} role="menuitem" className={itemClass} onClick={close}>
+          <NavLink title="متابعة طلبات الخدمات والمراجعة" to={ROUTES.requests} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="assignment" size={18} />
             <span>طلباتي</span>
           </NavLink>
-          <NavLink to={ROUTES.messages} role="menuitem" className={itemClass} onClick={close}>
+          <NavLink title="محادثاتك مع فريق دقة" to={ROUTES.messages} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="chat" size={18} />
             <span>رسائلي مع دقة</span>
           </NavLink>
-          <NavLink to={ROUTES.notifications} role="menuitem" className={itemClass} onClick={close}>
+          <NavLink title="كل الإشعارات الواردة إليك" to={ROUTES.notifications} role="menuitem" className={itemClass} onClick={close}>
             <Icon name="notifications" size={18} />
             <span>الإشعارات</span>
           </NavLink>
           {user?.role === 'admin' ? (
-            <NavLink to={ROUTES.admin} role="menuitem" className={itemClass} onClick={close}>
+            <NavLink title="فتح لوحة تحكم المسؤولين" to={ROUTES.admin} role="menuitem" className={itemClass} onClick={close}>
               <Icon name="dashboard" size={18} />
               <span>لوحة التحكم</span>
             </NavLink>

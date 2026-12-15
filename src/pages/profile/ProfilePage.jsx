@@ -59,7 +59,7 @@ function InfoRow({ icon, label, value, ltr = false }) {
 
 function SettingLink({ to, icon, tone, title, text }) {
   return (
-    <Link to={to} className="profile-setting">
+    <Link title={text} to={to} className="profile-setting">
       <span className={`profile-setting__icon profile-setting__icon--${tone}`} aria-hidden="true">
         <Icon name={icon} size={20} />
       </span>
@@ -82,7 +82,7 @@ function LegalRows() {
     .map((key) => data?.documents?.find((doc) => doc.key === key))
     .filter(Boolean)
     .map((doc) => (
-      <Link key={doc.key} {...linkProps(doc.key)} className="profile-legal">
+      <Link title={`قراءة ${doc.title}`} key={doc.key} {...linkProps(doc.key)} className="profile-legal">
         <Icon name={LEGAL_ICONS[doc.key]} size={20} />
         <span>{doc.title}</span>
         <Icon name="chevron_left" size={20} className="profile-chevron" />
@@ -114,7 +114,7 @@ function CompletionPrompt({ resource }) {
   }
   if (data.completion.complete) return null;
   return (
-    <Link to={ROUTES.completeProfile} className="mydocs-card profile-prompt profile-prompt--link">
+    <Link title="استكمال بيانات منشأتك" to={ROUTES.completeProfile} className="mydocs-card profile-prompt profile-prompt--link">
       <span className="profile-setting__icon profile-setting__icon--orange" aria-hidden="true">
         <Icon name="person_add" size={24} />
       </span>
@@ -212,7 +212,7 @@ export default function ProfilePage() {
               <section className="mydocs-card">
                 <div className="profile-title-row">
                   <h2 className="profile-title">بيانات المنشأة</h2>
-                  <Link to={ROUTES.completeProfile} className="mydocs-link" aria-label="تعديل بيانات المنشأة">
+                  <Link title="تعديل بيانات المنشأة" to={ROUTES.completeProfile} className="mydocs-link" aria-label="تعديل بيانات المنشأة">
                     تعديل
                   </Link>
                 </div>

@@ -39,7 +39,7 @@ export default function RequestPage() {
       <div className="mydocs">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.requests} icon="arrow_forward" variant="outline">
+            <ActionLink to={ROUTES.requests} icon="arrow_forward" variant="outline" title="الرجوع إلى قائمة طلباتك">
               كل الطلبات
             </ActionLink>
           }
@@ -420,7 +420,7 @@ function RequestError({ error, onRetry }) {
       <h1 className="mydocs-state__title">{missing ? 'الطلب غير موجود' : 'تعذر تحميل الطلب'}</h1>
       <p className="mydocs-muted">{missing ? 'ربما يخص حساباً آخر أو أن الرابط غير صحيح.' : error?.message}</p>
       {missing ? (
-        <ActionLink to={ROUTES.requests}>كل طلباتي</ActionLink>
+        <ActionLink to={ROUTES.requests} title="عرض كل طلباتك لدى مكتب دقة">كل طلباتي</ActionLink>
       ) : (
         <button type="button" className="mydocs-btn mydocs-btn--primary" onClick={onRetry}>
           إعادة المحاولة

@@ -36,7 +36,7 @@ function Hero({ section, headingLevel }) {
       </div>
       {image ? (
         <div className="about-hero__media">
-          <img src={image} alt={section.image.alt ?? ''} decoding="async" />
+          <img src={image} alt={section.image.alt || section.title || 'صورة عن مكتب دقة'} decoding="async" />
         </div>
       ) : null}
     </section>
@@ -104,7 +104,7 @@ function Spotlight({ section }) {
         </div>
       </div>
       {to ? (
-        <Link to={to} className="about-spotlight__cta">
+        <Link title={section.cta.label} to={to} className="about-spotlight__cta">
           <span>{section.cta.label}</span>
           <Icon name="arrow_back" size={18} />
         </Link>
@@ -157,7 +157,7 @@ export default function AboutPage({ pageKey = 'about' }) {
       <div className="about-page">
         <div className="about-page__inner">
           <nav className="about-breadcrumb" aria-label="مسار التنقل">
-            <Link to={ROUTES.home}>الرئيسية</Link>
+            <Link title="العودة إلى الصفحة الرئيسية" to={ROUTES.home}>الرئيسية</Link>
             <Icon name="chevron_left" size={14} />
             <span aria-current="page">{page?.title ?? ''}</span>
           </nav>

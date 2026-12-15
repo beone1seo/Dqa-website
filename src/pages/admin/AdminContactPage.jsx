@@ -268,7 +268,7 @@ export default function AdminContactPage() {
       title="بيانات التواصل"
       subtitle="أرقام الهاتف وواتساب والبريد والعنوان وروابط السوشيال ميديا على الموقع والتطبيق"
       actions={
-        <a className="adm-btn adm-btn--secondary" href={ROUTES.contact} target="_blank" rel="noopener noreferrer">
+        <a title="فتح صفحة تواصل معنا على الموقع في نافذة جديدة" className="adm-btn adm-btn--secondary" href={ROUTES.contact} target="_blank" rel="noopener noreferrer">
           عرض الصفحة
         </a>
       }>

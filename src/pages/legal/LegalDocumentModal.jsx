@@ -92,7 +92,7 @@ export default function LegalDocumentModal({ documentId }) {
 
         <footer className="legal-modal__footer">
           {other ? (
-            <Link {...legalLink(otherId, { presentation: 'modal' })} className="site-button site-button--soft">
+            <Link title={`قراءة ${other.title} في نفس النافذة`} {...legalLink(otherId, { presentation: 'modal' })} className="site-button site-button--soft">
               <span>{`قراءة ${other.title}`}</span>
               <Icon name="arrow_forward" size={18} />
             </Link>

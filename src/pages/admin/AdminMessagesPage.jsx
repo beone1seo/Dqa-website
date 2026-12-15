@@ -135,7 +135,7 @@ export default function AdminMessagesPage() {
       subtitle="الرسائل المرسلة من نموذج «تواصل معانا» على الموقع والتطبيق"
       actions={
         <>
-          <Link to={ROUTES.adminContact} className="adm-btn adm-btn--secondary">
+          <Link title="تعديل أرقام وعناوين التواصل الظاهرة في الموقع" to={ROUTES.adminContact} className="adm-btn adm-btn--secondary">
             <Icon name="call" size={18} />
             بيانات التواصل
           </Link>
@@ -226,7 +226,7 @@ export default function AdminMessagesPage() {
                   {data.items.map((item) => (
                     <tr key={item.id} onClick={() => navigate(adminMessagePath(item.id))}>
                       <td>
-                        <Link to={adminMessagePath(item.id)} className="adm-link adm-table__ltr" dir="ltr" onClick={(event) => event.stopPropagation()}>
+                        <Link title={`فتح الرسالة رقم ${item.number}`} to={adminMessagePath(item.id)} className="adm-link adm-table__ltr" dir="ltr" onClick={(event) => event.stopPropagation()}>
                           {item.number}
                         </Link>
                       </td>

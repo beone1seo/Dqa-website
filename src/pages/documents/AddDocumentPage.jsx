@@ -31,11 +31,11 @@ export default function AddDocumentPage() {
   return (
     <SiteLayout>
       <div className="mydocs">
-        <AccountTabs end={<ActionLink to={ROUTES.myDocuments} icon="arrow_forward" variant="outline">رجوع إلى مستنداتي</ActionLink>} />
+        <AccountTabs end={<ActionLink to={ROUTES.myDocuments} icon="arrow_forward" variant="outline" title="الرجوع إلى قائمة مستنداتك دون رفع">رجوع إلى مستنداتي</ActionLink>} />
 
         <section className="mydocs-card mydocs-head">
           <nav aria-label="مسار التنقل" className="mydocs-crumbs">
-            <Link to={ROUTES.myDocuments}>مستنداتي</Link>
+            <Link title="الرجوع إلى قائمة مستنداتي" to={ROUTES.myDocuments}>مستنداتي</Link>
             <Icon name="chevron_left" size={16} />
             <span aria-current="page">إضافة مستند جديد</span>
           </nav>
@@ -49,7 +49,7 @@ export default function AddDocumentPage() {
             onStart={() => setSaved(null)}
             onSaved={onSaved}
             cancel={(submitting) => (
-              <Link to={ROUTES.myDocuments} className="mydocs-btn mydocs-btn--outline mydocs-btn--lg" aria-disabled={submitting || undefined} onClick={(event) => submitting && event.preventDefault()}>
+              <Link title="إلغاء رفع المستند والرجوع إلى مستنداتي" to={ROUTES.myDocuments} className="mydocs-btn mydocs-btn--outline mydocs-btn--lg" aria-disabled={submitting || undefined} onClick={(event) => submitting && event.preventDefault()}>
                 إلغاء
               </Link>
             )}>
@@ -60,7 +60,7 @@ export default function AddDocumentPage() {
                   <p>تم حفظ المستند بنجاح</p>
                 </div>
                 <p className="mydocs-success-box__text">{`تمت إضافة "${saved}" إلى قائمة مستنداتك بنجاح ويمكنك الوصول إليه في أي وقت.`}</p>
-                <ActionLink to={ROUTES.myDocuments} icon="arrow_back">العودة إلى مستنداتي</ActionLink>
+                <ActionLink to={ROUTES.myDocuments} icon="arrow_back" title="عرض المستند الذي رفعته في مستنداتي">العودة إلى مستنداتي</ActionLink>
               </div>
             ) : null}
           </DocumentUploadForm>

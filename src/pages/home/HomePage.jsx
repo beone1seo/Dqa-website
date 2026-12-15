@@ -27,7 +27,7 @@ export default function HomePage() {
 
   return (
     <div className="home-page" dir="rtl" lang="ar">
-      <a className="skip-link" href={`#${SECTION_IDS.top}`}>
+      <a title="الانتقال مباشرة إلى محتوى الصفحة الرئيسية" className="skip-link" href={`#${SECTION_IDS.top}`}>
         تخطي إلى المحتوى
       </a>
       <HomeHeader home={home} />

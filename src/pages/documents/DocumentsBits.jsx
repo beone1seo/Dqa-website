@@ -12,19 +12,19 @@ export function AccountTabs({ end }) {
   return (
     <div className="mydocs-tabs">
       <nav aria-label="أقسام الحساب" className="mydocs-tabs__nav">
-        <NavLink to={ROUTES.profile} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
+        <NavLink title="بيانات حسابك الشخصية" to={ROUTES.profile} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
           <Icon name="person" size={18} className="mydocs-tab__icon" />
           <span>الملف الشخصي</span>
         </NavLink>
-        <NavLink to={ROUTES.myDocuments} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
+        <NavLink title="المستندات المحفوظة في حسابك" to={ROUTES.myDocuments} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
           <Icon name="folder_open" size={18} className="mydocs-tab__icon" />
           <span>مستنداتي</span>
         </NavLink>
-        <NavLink to={ROUTES.requests} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
+        <NavLink title="طلباتك لدى مكتب دقة" to={ROUTES.requests} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
           <Icon name="assignment" size={18} className="mydocs-tab__icon" />
           <span>طلباتي</span>
         </NavLink>
-        <NavLink to={ROUTES.notifications} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
+        <NavLink title="آخر الإشعارات على حسابك" to={ROUTES.notifications} className={({ isActive }) => `mydocs-tab${isActive ? ' is-active' : ''}`}>
           <Icon name="notifications" size={18} className="mydocs-tab__icon" />
           <span>الإشعارات</span>
         </NavLink>

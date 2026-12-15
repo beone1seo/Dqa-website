@@ -43,7 +43,7 @@ export default function MessagesPage() {
       <div className="mydocs">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.contact} icon="add">
+            <ActionLink to={ROUTES.contact} icon="add" title="إرسال رسالة جديدة إلى فريق دقة">
               رسالة جديدة
             </ActionLink>
           }
@@ -68,7 +68,7 @@ export default function MessagesPage() {
           <ul className="msg-list">
             {items.map((item) => (
               <li key={item.id}>
-                <Link to={messagePath(item.id)} className="msg-item">
+                <Link title={`فتح المحادثة رقم ${item.number}`} to={messagePath(item.id)} className="msg-item">
                   <span className="msg-item__icon" aria-hidden="true">
                     <Icon name={item.lastAuthor === 'team' ? 'support_agent' : 'chat'} size={22} />
                   </span>
@@ -102,7 +102,7 @@ export default function MessagesPage() {
             </span>
             <h2 className="mydocs-empty__title">لا توجد رسائل بعد</h2>
             <p className="mydocs-muted">ابعت استفسارك لفريق دقة وهتلاقي الرد هنا وفي إشعاراتك.</p>
-            <ActionLink to={ROUTES.contact} icon="edit_note">
+            <ActionLink to={ROUTES.contact} icon="edit_note" title="ابدأ أول محادثة مع فريق دقة">
               تواصل معانا
             </ActionLink>
           </section>

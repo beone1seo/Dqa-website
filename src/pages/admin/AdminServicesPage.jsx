@@ -142,7 +142,7 @@ export default function AdminServicesPage() {
                   {kids.length ? <Icon name={open ? 'expand_more' : 'chevron_right'} size={20} /> : <span className="adm-node__dot" aria-hidden="true" />}
                 </button>
                 {service.visualType === 'image' && service.imageUrl ? (
-                  <img className="adm-node__thumb" src={assetUrl(service.imageUrl)} alt="" />
+                  <img className="adm-node__thumb" src={assetUrl(service.imageUrl)} alt={`صورة خدمة «${service.title}»`} />
                 ) : (
                   <span className="adm-node__icon" aria-hidden="true">
                     <Icon name={service.icon} size={20} />

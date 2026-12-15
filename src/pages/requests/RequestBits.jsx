@@ -30,7 +30,7 @@ export function AppointmentCard({ appointment, title = 'موعدك مع مكتب
         </div>
       </dl>
       {appointment.mapUrl ? (
-        <a className="mydocs-btn mydocs-btn--outline" href={appointment.mapUrl} target="_blank" rel="noopener noreferrer">
+        <a title="فتح موقع الموعد على الخريطة في نافذة جديدة" className="mydocs-btn mydocs-btn--outline" href={appointment.mapUrl} target="_blank" rel="noopener noreferrer">
           <Icon name="map" size={18} />
           <span>عرض الموقع على الخريطة</span>
         </a>
@@ -62,7 +62,7 @@ export function ThreadMessage({ message, children }) {
         </p>
       ) : null}
       {destination && !destination.appOnly ? (
-        <Link to={destinationPath(destination)} className="mydocs-btn mydocs-btn--primary msg-bubble__action">
+        <Link title={`الانتقال إلى ${destination.label}`} to={destinationPath(destination)} className="mydocs-btn mydocs-btn--primary msg-bubble__action">
           <span>{destination.label}</span>
           <Icon name="arrow_back" size={18} />
         </Link>

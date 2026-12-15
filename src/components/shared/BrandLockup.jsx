@@ -5,7 +5,7 @@ export function BrandLockup() {
   return (
     <div className="brand-lockup">
       <span className="brand-lockup__mark">
-        <img src={logo} alt="" width={26} height={26} />
+        <img src={logo} alt="شعار دقة للحلول المالية والمراجعة" width={26} height={26} />
       </span>
       <span className="brand-lockup__text">
         <span className="brand-lockup__name">

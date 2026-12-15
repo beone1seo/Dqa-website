@@ -37,10 +37,10 @@ export default function AdminArticlePreviewPage() {
       <span>
         معاينة المقال {article ? (article.status === 'published' ? '(منشور)' : '(مسودة، غير ظاهر على الموقع)') : ''}
       </span>
-      <Link to={adminArticlePath(id)} className="site-button site-button--primary">
+      <Link title="الرجوع إلى تحرير هذا المقال" to={adminArticlePath(id)} className="site-button site-button--primary">
         العودة إلى التحرير
       </Link>
-      <Link to={ROUTES.adminArticles} className="site-button">
+      <Link title="قائمة المقالات في لوحة التحكم" to={ROUTES.adminArticles} className="site-button">
         كل المقالات
       </Link>
     </div>

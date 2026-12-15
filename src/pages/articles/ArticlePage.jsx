@@ -66,7 +66,7 @@ export default function ArticlePage() {
             title="المقال غير موجود"
             text="ربما تم تغيير رابط المقال أو إلغاء نشره."
             action={
-              <Link to={ROUTES.articles} className="site-button site-button--primary">
+              <Link title="تصفح كل مقالات دقة" to={ROUTES.articles} className="site-button site-button--primary">
                 كل المقالات
               </Link>
             }

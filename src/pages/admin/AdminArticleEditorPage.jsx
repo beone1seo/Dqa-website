@@ -195,7 +195,7 @@ export default function AdminArticleEditorPage() {
           load.error?.status === 404 || load.error?.status === 422 ? (
             <div className="adm-card adm-stack">
               <p>هذا المقال غير موجود، ربما تم حذفه.</p>
-              <Link to={ROUTES.adminArticles}>العودة إلى المقالات</Link>
+              <Link title="قائمة كل المقالات في لوحة التحكم" to={ROUTES.adminArticles}>العودة إلى المقالات</Link>
             </div>
           ) : (
             <ErrorState error={load.error} onRetry={() => setRetry((value) => value + 1)} />
@@ -215,7 +215,7 @@ export default function AdminArticleEditorPage() {
           {article?.publishedAt ? <span className="adm-muted">تاريخ النشر: {formatDate(article.publishedAt, true)}</span> : null}
           {article ? <span className="adm-muted">آخر حفظ: {formatDate(article.updatedAt, true)}</span> : null}
           {published && article.path ? (
-            <a href={article.path} target="_blank" rel="noreferrer" className="adm-link">
+            <a title="فتح المقال المنشور على الموقع في نافذة جديدة" href={article.path} target="_blank" rel="noreferrer" className="adm-link">
               <Icon name="open_in_new" size={16} /> عرض على الموقع
             </a>
           ) : null}

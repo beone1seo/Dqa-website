@@ -524,7 +524,7 @@ export default function AdminPagesPage() {
                     </span>
                   </div>
                   <div className="adm-row adm-row--wrap">
-                    <a className="adm-btn adm-btn--ghost" href={page.path} target="_blank" rel="noopener noreferrer">
+                    <a title={`فتح صفحة «${page.label}» المنشورة في نافذة جديدة`} className="adm-btn adm-btn--ghost" href={page.path} target="_blank" rel="noopener noreferrer">
                       <Icon name="open_in_new" size={18} />
                       الصفحة المنشورة
                     </a>

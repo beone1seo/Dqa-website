@@ -139,7 +139,7 @@ function SeoPreviews({ form, page }) {
       <div className="adm-social-preview" aria-label="معاينة المشاركة على وسائل التواصل">
         <span className="adm-preview__label">المشاركة على فيسبوك / واتساب (Open Graph)</span>
         <div className="adm-social-card">
-          <div className="adm-social-card__image">{ogImage ? <img src={ogImage} alt="" /> : <Icon name="image" size={28} />}</div>
+          <div className="adm-social-card__image">{ogImage ? <img src={ogImage} alt="معاينة صورة المشاركة على فيسبوك وواتساب" /> : <Icon name="image" size={28} />}</div>
           <div className="adm-social-card__copy">
             <span className="adm-social-card__host" dir="ltr">
               {host}
@@ -153,7 +153,7 @@ function SeoPreviews({ form, page }) {
       <div className="adm-social-preview" aria-label="معاينة بطاقة X (تويتر)">
         <span className="adm-preview__label">بطاقة X / تويتر ({large ? 'صورة كبيرة' : 'ملخص'})</span>
         <div className={`adm-social-card${large ? '' : ' adm-social-card--row'}`}>
-          <div className="adm-social-card__image">{twitterImage ? <img src={twitterImage} alt="" /> : <Icon name="image" size={24} />}</div>
+          <div className="adm-social-card__image">{twitterImage ? <img src={twitterImage} alt="معاينة صورة بطاقة X (تويتر)" /> : <Icon name="image" size={24} />}</div>
           <div className="adm-social-card__copy">
             <span className="adm-social-card__title">{form.twitterTitle || ogTitle}</span>
             <span className="adm-social-card__desc">{form.twitterDescription || ogDescription}</span>

@@ -88,7 +88,7 @@ export default function MyDocumentsPage() {
   return (
     <SiteLayout>
       <div className="mydocs" id="my-documents">
-        <AccountTabs end={<ActionLink to={ROUTES.addDocument} icon="add_circle">إضافة مستند جديد</ActionLink>} />
+        <AccountTabs end={<ActionLink to={ROUTES.addDocument} icon="add_circle" title="رفع مستند جديد إلى حسابك">إضافة مستند جديد</ActionLink>} />
 
         {noDocumentsAtAll ? (
           <EmptyLibrary />
@@ -236,7 +236,7 @@ function EmptyLibrary() {
         </span>
         <h1 className="mydocs-empty__title">لسه مفيش مستندات</h1>
         <p className="mydocs-muted">ابدأ بإضافة مستنداتك (مثل البطاقة الضريبية، السجل التجاري، وعقد التأسيس) علشان تقدر ترجع لها بسهولة في أي وقت.</p>
-        <ActionLink to={ROUTES.addDocument} icon="add_circle">إضافة أول مستند</ActionLink>
+        <ActionLink to={ROUTES.addDocument} icon="add_circle" title="رفع أول مستند إلى حسابك في دقة">إضافة أول مستند</ActionLink>
       </section>
     </>
   );

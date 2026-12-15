@@ -68,19 +68,19 @@ export function SiteLayout({ children, actions }) {
   const menuPages = (pagesList ?? []).filter((page) => page.showInMenu && !page.system);
   const navClass = (base) => ({ isActive }) => `${base}${isActive ? ' is-active' : ''}`;
   const navItem = (item, base, onClick) => (
-    <NavLink key={item.label} to={item.to ?? pageHref(item.pageKey)} end={item.end} className={navClass(base)} onClick={onClick}>
+    <NavLink title={`الانتقال إلى صفحة ${item.label}`} key={item.label} to={item.to ?? pageHref(item.pageKey)} end={item.end} className={navClass(base)} onClick={onClick}>
       {item.label}
     </NavLink>
   );
 
   return (
     <div className="site" dir="rtl" lang="ar">
-      <a className="skip-link" href="#site-main">
+      <a title="الانتقال مباشرة إلى محتوى الصفحة" className="skip-link" href="#site-main">
         تخطي إلى المحتوى
       </a>
       <header className="site-header" ref={headerRef}>
         <div className="site-header__bar">
-          <Link to={ROUTES.home} className="site-header__brand" aria-label="دقة - الصفحة الرئيسية">
+          <Link title="الصفحة الرئيسية لدقة للحلول المالية والمراجعة" to={ROUTES.home} className="site-header__brand" aria-label="دقة - الصفحة الرئيسية">
             <HomeLogo />
             <span className="site-header__tagline">دقة للحلول المالية والمراجعة</span>
           </Link>
@@ -93,11 +93,11 @@ export function SiteLayout({ children, actions }) {
             {signedIn ? (
               <AccountMenu onSignOut={signOut} />
             ) : (
-              <Link to={ROUTES.login} className="site-header__login">
+              <Link title="تسجيل الدخول أو إنشاء حساب في دقة" to={ROUTES.login} className="site-header__login">
                 تسجيل الدخول
               </Link>
             )}
-            <Link to={BOOK} className="site-header__book">
+            <Link title="احجز استشارة مالية أو ضريبية مع مكتب دقة" to={BOOK} className="site-header__book">
               احجز استشارتك
             </Link>
           </div>
@@ -115,7 +115,7 @@ export function SiteLayout({ children, actions }) {
           onNavigate={closeMenu}
           onSignOut={signOut}
           book={
-            <Link to={BOOK} className="mobile-nav__book" onClick={closeMenu}>
+            <Link title="حجز استشارة مع فريق دقة" to={BOOK} className="mobile-nav__book" onClick={closeMenu}>
               احجز استشارتك
             </Link>
           }>
@@ -140,7 +140,7 @@ export function SiteLayout({ children, actions }) {
                       ·
                     </span>
                   )}
-                  <NavLink to={page.path} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
+                  <NavLink title={`صفحة ${page.title}`} to={page.path} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
                     {page.title}
                   </NavLink>
                 </span>

@@ -22,7 +22,7 @@ export function AdminSidebar({ id, open, onSignOut, onNavigate }) {
       </div>
       <nav className="adm-nav" aria-label="صفحات لوحة التحكم">
         {items.map((item) => (
-          <NavLink
+          <NavLink title={`لوحة التحكم: ${item.label}`}
             key={item.to}
             to={item.to}
             end={item.end}
@@ -34,7 +34,7 @@ export function AdminSidebar({ id, open, onSignOut, onNavigate }) {
         ))}
       </nav>
       <div className="adm-sidebar__foot">
-        <Link to={ROUTES.home} className="adm-nav__link adm-nav__link--site" onClick={onNavigate}>
+        <Link title="الخروج من لوحة التحكم إلى موقع دقة" to={ROUTES.home} className="adm-nav__link adm-nav__link--site" onClick={onNavigate}>
           <Icon name="language" size={20} />
           اتجه للموقع
         </Link>

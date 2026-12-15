@@ -50,7 +50,7 @@ function ArticleBlock({ block }) {
   if (block.type === 'image') {
     return (
       <figure className="art-content__figure">
-        <img src={assetUrl(block.url)} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" />
+        <img src={assetUrl(block.url)} alt={block.alt || block.caption || 'صورة توضيحية من المقال'} width={block.width} height={block.height} loading="lazy" decoding="async" />
         {block.caption ? <figcaption>{block.caption}</figcaption> : null}
       </figure>
     );
@@ -69,10 +69,10 @@ function Run({ run }) {
   if (!run.href) return text;
   if (run.external) {
     return (
-      <a href={run.href} target="_blank" rel="noopener noreferrer">
+      <a title={`${run.text} (موقع خارجي، يفتح في نافذة جديدة)`} href={run.href} target="_blank" rel="noopener noreferrer">
         {text}
       </a>
     );
   }
-  return <Link to={run.href}>{text}</Link>;
+  return <Link title={`الانتقال إلى: ${run.text}`} to={run.href}>{text}</Link>;
 }

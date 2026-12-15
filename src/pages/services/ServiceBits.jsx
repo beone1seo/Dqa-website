@@ -38,7 +38,7 @@ export function ServiceHero({ badge, badgeIcon, title, subtitle, text, imageUrl 
       </div>
       {image ? (
         <div className="svc-hero__image">
-          <img src={image} alt="" />
+          <img src={image} alt={`صورة توضيحية: ${title}`} />
         </div>
       ) : null}
     </section>
@@ -99,7 +99,7 @@ export function ServiceNotFound() {
       title="الخدمة غير موجودة"
       text="ربما تم تغيير الرابط أو إيقاف الخدمة. اختر الخدمة من القائمة."
       action={
-        <Link to="/services" className="site-button site-button--primary">
+        <Link title="الرجوع إلى دليل كل الخدمات" to="/services" className="site-button site-button--primary">
           جميع الخدمات
         </Link>
       }

@@ -78,7 +78,7 @@ export default function HealthCheckPage() {
         title="الفحص السريع غير متاح حالياً"
         text="يمكنك تصفح الخدمات مباشرة أو التواصل مع مكتب دقة."
         action={
-          <Link to={ROUTES.services} className="site-button site-button--primary">
+          <Link title="تصفح كل خدمات دقة بدلاً من الفحص" to={ROUTES.services} className="site-button site-button--primary">
             جميع الخدمات
           </Link>
         }
@@ -143,7 +143,7 @@ export default function HealthCheckPage() {
         <section className="hq-top">
           <div className="hq-container hq-top__inner">
             <nav className="hq-crumbs" aria-label="مسار التنقل">
-              <Link to={ROUTES.home}>الرئيسية</Link>
+              <Link title="العودة إلى الصفحة الرئيسية من الفحص السريع" to={ROUTES.home}>الرئيسية</Link>
               <Icon name="chevron_left" size={14} className="hq-crumbs__sep" />
               <span aria-current="page">{pageTitle}</span>
             </nav>
@@ -161,7 +161,7 @@ export default function HealthCheckPage() {
                 {flow?.heroText ? <p className="hq-banner__text">{flow.heroText}</p> : null}
               </div>
               <div className="hq-banner__art">
-                <img src={healthCheckImage} alt="" width={960} height={536} />
+                <img src={healthCheckImage} alt="رسم توضيحي لفحص الوضع المالي والضريبي لشركتك" width={960} height={536} />
               </div>
             </div>
 
@@ -241,18 +241,18 @@ function EmergencyPanel({ emergency: e }) {
       {e.text ? <p className="hq-emergency__text">{e.text}</p> : null}
       <div className="hq-emergency__actions">
         {href ? (
-          <a className="hq-emergency__cta" href={href} {...(e.action.type !== 'phone' && { target: '_blank', rel: 'noopener noreferrer' })}>
+          <a title={`${label}: تواصل عاجل مع مكتب دقة`} className="hq-emergency__cta" href={href} {...(e.action.type !== 'phone' && { target: '_blank', rel: 'noopener noreferrer' })}>
             <Icon name="call" size={20} />
             {label}
           </a>
         ) : (
-          <Link className="hq-emergency__cta" to={e.action.type === 'service' ? servicePath(e.action.path) : ROUTES.contact}>
+          <Link title={`${label}: المساعدة العاجلة من دقة`} className="hq-emergency__cta" to={e.action.type === 'service' ? servicePath(e.action.path) : ROUTES.contact}>
             <Icon name="call" size={20} />
             {label}
           </Link>
         )}
         {e.action.type !== 'contact' ? (
-          <Link className="hq-emergency__secondary" to={ROUTES.contact}>
+          <Link title="إرسال رسالة إلى مكتب دقة بخصوص نتيجة الفحص" className="hq-emergency__secondary" to={ROUTES.contact}>
             <Icon name="support_agent" size={18} />
             تواصل مع مكتب دقة
           </Link>

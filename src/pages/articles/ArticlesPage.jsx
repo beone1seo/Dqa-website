@@ -43,7 +43,7 @@ export default function ArticlesPage() {
           <nav className="breadcrumb" aria-label="مسار التنقل">
             <ol>
               <li>
-                <Link to={ROUTES.home}>الرئيسية</Link>
+                <Link title="العودة إلى الصفحة الرئيسية من المقالات" to={ROUTES.home}>الرئيسية</Link>
               </li>
               <li aria-current="page">المقالات</li>
             </ol>
@@ -74,7 +74,7 @@ export default function ArticlesPage() {
               text={page > 1 ? null : 'تابعنا قريباً لقراءة أحدث المقالات.'}
               action={
                 page > 1 ? (
-                  <Link to={ROUTES.articles} className="site-button site-button--primary">
+                  <Link title="الصفحة الأولى من المقالات" to={ROUTES.articles} className="site-button site-button--primary">
                     الصفحة الأولى
                   </Link>
                 ) : null
@@ -93,12 +93,12 @@ export default function ArticlesPage() {
 
 function ArticleCard({ article }) {
   return (
-    <Link to={article.path} className="art-card">
+    <Link title={`قراءة مقال «${article.title}»`} to={article.path} className="art-card">
       {article.cover ? (
         <img
           className="art-card__image"
           src={assetUrl(article.cover.thumbUrl)}
-          alt={article.cover.alt || ''}
+          alt={article.cover.alt || `صورة غلاف مقال «${article.title}»`}
           width={640}
           height={Math.round((640 * article.cover.height) / article.cover.width)}
           loading="lazy"
@@ -129,7 +129,7 @@ function Pagination({ page, pages }) {
   return (
     <nav className="art-pagination" aria-label="صفحات المقالات">
       {page > 1 ? (
-        <Link to={pageHref(page - 1)} className="art-pagination__step" rel="prev">
+        <Link title={`صفحة المقالات رقم ${(page - 1).toLocaleString('ar-EG')} (السابقة)`} to={pageHref(page - 1)} className="art-pagination__step" rel="prev">
           <Icon name="arrow_forward" size={18} />
           السابق
         </Link>
@@ -137,13 +137,13 @@ function Pagination({ page, pages }) {
       {numbers.map((n, index) => (
         <span key={n} className="art-pagination__group">
           {index > 0 && n - numbers[index - 1] > 1 ? <span className="art-pagination__gap">…</span> : null}
-          <Link to={pageHref(n)} className={`art-pagination__page${n === page ? ' is-current' : ''}`} aria-current={n === page ? 'page' : undefined}>
+          <Link title={`صفحة المقالات رقم ${n.toLocaleString('ar-EG')}`} to={pageHref(n)} className={`art-pagination__page${n === page ? ' is-current' : ''}`} aria-current={n === page ? 'page' : undefined}>
             {n.toLocaleString('ar-EG')}
           </Link>
         </span>
       ))}
       {page < pages ? (
-        <Link to={pageHref(page + 1)} className="art-pagination__step" rel="next">
+        <Link title={`صفحة المقالات رقم ${(page + 1).toLocaleString('ar-EG')} (التالية)`} to={pageHref(page + 1)} className="art-pagination__step" rel="next">
           التالي
           <Icon name="arrow_back" size={18} />
         </Link>

@@ -115,15 +115,15 @@ function ServiceDetail({ chain, path }) {
         <div className="sd-container sd-top__inner">
           <div className="sd-top__bar">
             <nav className="sd-crumbs" aria-label="مسار التنقل">
-              <Link to={ROUTES.home}>الرئيسية</Link>
+              <Link title="الصفحة الرئيسية لموقع دقة" to={ROUTES.home}>الرئيسية</Link>
               <span className="sd-crumbs__desktop">
                 <Icon name="chevron_left" size={14} className="sd-crumbs__sep" />
-                <Link to={ROUTES.services}>جميع الخدمات</Link>
+                <Link title="دليل كل خدمات دقة" to={ROUTES.services}>جميع الخدمات</Link>
               </span>
               {chain.slice(0, -1).map((item, index) => (
                 <span key={item.slug} className="sd-crumbs__desktop">
                   <Icon name="chevron_left" size={14} className="sd-crumbs__sep" />
-                  <Link to={servicePath(path.slice(0, index + 1))}>{item.title}</Link>
+                  <Link title={`خدمة ${item.title}`} to={servicePath(path.slice(0, index + 1))}>{item.title}</Link>
                 </span>
               ))}
               <Icon name="chevron_left" size={14} className="sd-crumbs__sep" />
@@ -133,7 +133,7 @@ function ServiceDetail({ chain, path }) {
               </span>
             </nav>
 
-            <Link to={parentTo} className="sd-back">
+            <Link title={isRoot ? 'العودة إلى الصفحة الرئيسية' : 'الرجوع إلى الخدمة الأعلى'} to={parentTo} className="sd-back">
               <Icon name="arrow_forward" size={16} className="sd-back__icon" />
               <span className={isRoot ? 'sd-crumbs__desktop' : ''}>{isRoot ? 'العودة للرئيسية' : 'رجوع'}</span>
               {isRoot ? <span className="sd-crumbs__mobile">رجوع</span> : null}
@@ -159,10 +159,10 @@ function ServiceDetail({ chain, path }) {
               <div className="sd-banner__side">
                 {heroImage ? (
                   <div className="sd-banner__image">
-                    <img src={heroImage} alt="" />
+                    <img src={heroImage} alt={`صورة توضيحية لخدمة «${node.title}»`} />
                   </div>
                 ) : null}
-                <Link to={contactPath({ serviceId: node.id })} className="sd-banner__cta">
+                <Link title={`${bookingLabel}: ${node.title}`} to={contactPath({ serviceId: node.id })} className="sd-banner__cta">
                   <Icon name="support_agent" size={18} />
                   <span>{bookingLabel}</span>
                 </Link>
@@ -182,7 +182,7 @@ function ServiceDetail({ chain, path }) {
                 </h2>
                 <p className="sd-subs__hint">اضغط على أي خدمة فرعية لبدء الإجراءات أو معرفة المستندات المطلوبة.</p>
               </div>
-              <Link to={ROUTES.services} className="sd-subs__all">
+              <Link title="تصفح دليل كل خدمات دقة" to={ROUTES.services} className="sd-subs__all">
                 <span className="sd-crumbs__desktop">تصفح جميع الخدمات</span>
                 <span className="sd-crumbs__mobile">جميع الخدمات</span>
                 <Icon name="arrow_back" size={18} className="sd-subs__all-icon" />
@@ -220,7 +220,7 @@ function ServiceDetail({ chain, path }) {
               <Icon name="info" size={20} />
               <p>تواصل مع مكتب دقة وسيساعدك أحد مستشارينا في تحديد المطلوب لهذه الخدمة.</p>
             </div>
-            <Link to={contactPath({ serviceId: node.id })} className="svc-cta sd-leaf__cta">
+            <Link title={`طلب خدمة «${node.title}» من مكتب دقة`} to={contactPath({ serviceId: node.id })} className="svc-cta sd-leaf__cta">
               <Icon name="headset_mic" size={20} />
               {bookingLabel}
             </Link>
@@ -242,11 +242,11 @@ function ServiceDetail({ chain, path }) {
               </div>
             </div>
             <div className="sd-help__actions">
-              <Link to={ROUTES.healthCheck} className="sd-btn sd-btn--accent">
+              <Link title="ابدأ الفحص السريع لمعرفة الخدمة المناسبة لك" to={ROUTES.healthCheck} className="sd-btn sd-btn--accent">
                 <span>ابدأ الفحص السريع</span>
                 <Icon name="arrow_back" size={18} className="sd-btn__icon" />
               </Link>
-              <Link to={contactPath({ serviceId: node.id })} className="sd-btn sd-btn--outline">
+              <Link title={`احجز استشارة حول «${node.title}»`} to={contactPath({ serviceId: node.id })} className="sd-btn sd-btn--outline">
                 احجز استشارتك
               </Link>
             </div>
@@ -270,7 +270,7 @@ function SubServiceTile({ node, parentCategory, featured, to }) {
       : '';
   const preview = children.slice(0, 3);
   return (
-    <Link to={to} className={`sd-card${featured ? ' sd-card--featured' : ''}`}>
+    <Link title={`تفاصيل خدمة ${node.title}`} to={to} className={`sd-card${featured ? ' sd-card--featured' : ''}`}>
       <div className="sd-card__body">
         <div className="sd-card__head">
           <span className={`sd-card__icon${usesImage(node) ? ' sd-card__icon--image' : ''}`} aria-hidden="true">

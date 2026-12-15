@@ -17,7 +17,7 @@ export function Copy({ long, short }) {
 export function HomeLogo({ tone = 'dark', size = 36 }) {
   return (
     <span className={`home-logo home-logo--${tone}`} dir="ltr">
-      <img src={tone === 'light' ? markWhite : markNavy} alt="" width={size} height={size} />
+      <img src={tone === 'light' ? markWhite : markNavy} alt="رمز دقة" width={size} height={size} />
       <span className="home-logo__word">DQA</span>
     </span>
   );

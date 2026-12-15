@@ -333,7 +333,7 @@ function Created({ request, onAgain }) {
         رقم الطلب: <bdi dir="ltr">{request.number}</bdi> — تقدر تتابع حالته وردود الفريق من «طلباتي».
       </p>
       <div className="qst-nav qst-nav--result">
-        <Link to={requestPath(request.id)} className="qst-btn qst-btn--primary">
+        <Link title={`متابعة الطلب رقم ${request.number}`} to={requestPath(request.id)} className="qst-btn qst-btn--primary">
           <Icon name="assignment" size={20} />
           عرض الطلب
         </Link>
@@ -350,7 +350,7 @@ function Unavailable({ serviceId }) {
     <div className="qst-card">
       <p className="qst-hint">أسئلة هذه الخدمة غير متاحة حالياً، يمكنك التواصل معنا مباشرة.</p>
       <div className="qst-nav qst-nav--result">
-        <Link to={contactPath({ serviceId })} className="qst-btn qst-btn--primary">
+        <Link title="التواصل مع مكتب دقة بخصوص هذه الخدمة" to={contactPath({ serviceId })} className="qst-btn qst-btn--primary">
           <Icon name="headset_mic" size={20} />
           تواصل مع مكتب دقة
         </Link>

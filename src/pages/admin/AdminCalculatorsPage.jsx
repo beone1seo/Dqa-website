@@ -407,7 +407,7 @@ export default function AdminCalculatorsPage() {
       title="إدارة الآلة الحاسبة"
       subtitle="الحاسبات الضريبية والمستشار المالي والمراجع في الموقع والتطبيق"
       actions={
-        <a className="adm-btn adm-btn--ghost" href={ROUTES.calculator} target="_blank" rel="noopener noreferrer">
+        <a title="فتح صفحة الآلة الحاسبة على الموقع في نافذة جديدة" className="adm-btn adm-btn--ghost" href={ROUTES.calculator} target="_blank" rel="noopener noreferrer">
           <Icon name="open_in_new" size={18} />
           صفحة الآلة الحاسبة
         </a>
@@ -443,7 +443,7 @@ export default function AdminCalculatorsPage() {
                       <span className="adm-row adm-row--wrap">
                         {page.isVisible ? <Chip tone="success">ظاهرة</Chip> : <Chip tone="muted">مخفية</Chip>}
                         <Chip tone="muted">{`${page.tools.length.toLocaleString('ar-EG')} عنصر`}</Chip>
-                        <a className="adm-link" href={calculatorPagePath(page.key)} target="_blank" rel="noopener noreferrer">
+                        <a title={`فتح صفحة «${page.title}» على الموقع في نافذة جديدة`} className="adm-link" href={calculatorPagePath(page.key)} target="_blank" rel="noopener noreferrer">
                           عرض الصفحة
                         </a>
                       </span>

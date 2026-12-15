@@ -63,7 +63,7 @@ export default function LegalDocumentPage({ documentId }) {
             <nav className="breadcrumb" aria-label="مسار التنقل">
               <ol>
                 <li>
-                  <Link to={ROUTES.home}>الرئيسية</Link>
+                  <Link title={`العودة إلى الصفحة الرئيسية من ${doc.title}`} to={ROUTES.home}>الرئيسية</Link>
                 </li>
                 <li aria-current="page">{doc.title}</li>
               </ol>
@@ -106,7 +106,7 @@ export default function LegalDocumentPage({ documentId }) {
                 {other.title}
               </h2>
               {other.summary ? <p className="legal-related__text">{other.summary}</p> : null}
-              <Link {...legalLink(otherId)} className="site-button site-button--soft legal-related__action">
+              <Link title={`قراءة ${other.title}`} {...legalLink(otherId)} className="site-button site-button--soft legal-related__action">
                 <span>{`قراءة ${other.title}`}</span>
                 <Icon name="arrow_forward" size={18} />
               </Link>

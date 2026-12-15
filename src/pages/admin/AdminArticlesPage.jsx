@@ -138,14 +138,14 @@ export default function AdminArticlesPage() {
                       <td>
                         <div className="adm-article-row">
                           {article.coverUrl ? (
-                            <img className="adm-article-row__thumb" src={assetUrl(article.coverUrl)} alt="" width={72} height={45} loading="lazy" />
+                            <img className="adm-article-row__thumb" src={assetUrl(article.coverUrl)} alt={`صورة غلاف مقال «${article.title}»`} width={72} height={45} loading="lazy" />
                           ) : (
                             <span className="adm-article-row__thumb adm-article-row__thumb--empty" aria-hidden="true">
                               <Icon name="image" size={20} />
                             </span>
                           )}
                           <span className="adm-stack--tight">
-                            <Link to={adminArticlePath(article.id)} className="adm-article-row__title">
+                            <Link title={`تحرير مقال «${article.title}»`} to={adminArticlePath(article.id)} className="adm-article-row__title">
                               {article.title}
                             </Link>
                             {article.path ? (

@@ -68,7 +68,7 @@ function ChannelValues({ items, external = false }) {
   return items.map((item) => (
     <p key={item.id} className="contact-method__value">
       {item.label ? <span>{item.label}: </span> : null}
-      <a href={item.href} {...(external && { target: '_blank', rel: 'noopener noreferrer' })}>
+      <a title={`${item.label ?? 'تواصل'}: ${item.value}`} href={item.href} {...(external && { target: '_blank', rel: 'noopener noreferrer' })}>
         <bdi dir="ltr">{item.value}</bdi>
       </a>
     </p>
@@ -85,7 +85,7 @@ function ContactMethods({ info, onVisit }) {
           tone="orange"
           title="الاتصال الهاتفي"
           action={
-            <a className="contact-method__action" href={phones[0].href}>
+            <a title={`الاتصال بمكتب دقة على ${phones[0].value}`} className="contact-method__action" href={phones[0].href}>
               اتصل الآن
             </a>
           }>
@@ -98,7 +98,7 @@ function ContactMethods({ info, onVisit }) {
           tone="green"
           title="WhatsApp"
           action={
-            <a className="contact-method__action contact-method__action--green" href={whatsapp[0].href} target="_blank" rel="noopener noreferrer">
+            <a title="بدء محادثة واتساب مع مكتب دقة في نافذة جديدة" className="contact-method__action contact-method__action--green" href={whatsapp[0].href} target="_blank" rel="noopener noreferrer">
               محادثة فورية
             </a>
           }>
@@ -111,7 +111,7 @@ function ContactMethods({ info, onVisit }) {
           tone="navy"
           title="البريد الإلكتروني"
           action={
-            <a className="contact-method__action" href={emails[0].href}>
+            <a title={`مراسلة مكتب دقة على ${emails[0].value}`} className="contact-method__action" href={emails[0].href}>
               إرسال بريد
             </a>
           }>
@@ -130,7 +130,7 @@ function ContactMethods({ info, onVisit }) {
           }>
           <p className="contact-method__value">
             {address.mapUrl ? (
-              <a href={address.mapUrl} target="_blank" rel="noopener noreferrer">
+              <a title="عرض عنوان مكتب دقة على الخريطة في نافذة جديدة" href={address.mapUrl} target="_blank" rel="noopener noreferrer">
                 {address.text}
               </a>
             ) : (
@@ -245,13 +245,13 @@ function ContactSuccess({ message, onAgain }) {
           {message.id ? (
             <>
               {' — '}
-              <Link to={messagePath(message.id)}>متابعة المحادثة</Link>
+              <Link title="فتح محادثتك مع فريق دقة" to={messagePath(message.id)}>متابعة المحادثة</Link>
             </>
           ) : null}
         </p>
       </div>
       <div className="contact-success__actions">
-        <Link to={ROUTES.home} className="contact-success__btn contact-success__btn--primary">
+        <Link title="الرجوع إلى الصفحة الرئيسية بعد إرسال رسالتك" to={ROUTES.home} className="contact-success__btn contact-success__btn--primary">
           العودة للرئيسية
         </Link>
         <button type="button" className="contact-success__btn" onClick={onAgain}>

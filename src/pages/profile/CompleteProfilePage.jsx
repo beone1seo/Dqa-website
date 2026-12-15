@@ -154,7 +154,7 @@ function CompleteProfileForm({ data, save }) {
         </div>
         <FormAlert message={formError} />
         <div className="mydocs-form__actions">
-          <Link to={ROUTES.profile} className="mydocs-btn mydocs-btn--outline mydocs-btn--lg">
+          <Link title="إلغاء التعديل والرجوع إلى الملف الشخصي" to={ROUTES.profile} className="mydocs-btn mydocs-btn--outline mydocs-btn--lg">
             إلغاء
           </Link>
           <button type="submit" className="mydocs-btn mydocs-btn--primary mydocs-btn--lg" disabled={submitting} aria-busy={submitting || undefined}>
@@ -180,7 +180,7 @@ export default function CompleteProfilePage() {
       <div className="mydocs profile">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.profile} icon="arrow_forward" variant="outline">
+            <ActionLink to={ROUTES.profile} icon="arrow_forward" variant="outline" title="العودة إلى ملفك الشخصي دون حفظ">
               العودة لحسابي
             </ActionLink>
           }

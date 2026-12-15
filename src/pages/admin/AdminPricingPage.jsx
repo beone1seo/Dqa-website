@@ -466,7 +466,7 @@ export default function AdminPricingPage() {
       subtitle="أقسام وأسعار صفحة «أسعارنا» على الموقع والتطبيق"
       actions={
         <>
-          <a className="adm-btn adm-btn--ghost" href={ROUTES.pricing} target="_blank" rel="noopener noreferrer">
+          <a title="فتح صفحة أسعارنا على الموقع في نافذة جديدة" className="adm-btn adm-btn--ghost" href={ROUTES.pricing} target="_blank" rel="noopener noreferrer">
             <Icon name="open_in_new" size={18} />
             صفحة الأسعار
           </a>

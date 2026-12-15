@@ -148,7 +148,7 @@ export default function PricingPage() {
     <SiteLayout>
       <div className="pricing-page">
         <nav className="pricing-crumbs" aria-label="مسار التنقل">
-          <Link to={ROUTES.home}>الرئيسية</Link>
+          <Link title="العودة إلى الصفحة الرئيسية من صفحة الأسعار" to={ROUTES.home}>الرئيسية</Link>
           <Icon name="chevron_left" size={14} />
           <span aria-current="page">أسعارنا</span>
         </nav>
@@ -189,7 +189,7 @@ export default function PricingPage() {
               {settings.ctaText ? <p className="pricing-cta__text">{settings.ctaText}</p> : null}
             </div>
             {settings.ctaLabel ? (
-              <Link to={CONTACT} className="pricing-cta__action">
+              <Link title={`${settings.ctaLabel}: تواصل مع مكتب دقة لعرض سعر`} to={CONTACT} className="pricing-cta__action">
                 <span>{settings.ctaLabel}</span>
                 <Icon name="arrow_back" size={18} />
               </Link>

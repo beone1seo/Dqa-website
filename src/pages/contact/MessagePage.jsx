@@ -125,7 +125,7 @@ export default function MessagePage() {
       <div className="mydocs">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.requests} icon="arrow_forward" variant="outline">
+            <ActionLink to={ROUTES.requests} icon="arrow_forward" variant="outline" title="الرجوع إلى كل طلباتك ورسائلك">
               كل طلباتي
             </ActionLink>
           }

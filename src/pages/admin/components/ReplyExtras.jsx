@@ -134,7 +134,7 @@ export function MessageExtras({ message }) {
             {appointment.mapUrl ? (
               <>
                 {' '}
-                <a className="adm-link" href={appointment.mapUrl} target="_blank" rel="noopener noreferrer">
+                <a title="فتح موقع الموعد على خرائط Google في نافذة جديدة" className="adm-link" href={appointment.mapUrl} target="_blank" rel="noopener noreferrer">
                   الموقع على الخريطة
                 </a>
               </>

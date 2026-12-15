@@ -24,7 +24,7 @@ export default function CalculatorHomePage() {
     content = (
       <div className="calc-hub">
         {pages.map((page) => (
-          <Link key={page.key} to={calculatorPagePath(page.key)} className="calc-hub__card">
+          <Link title={`فتح ${page.title}`} key={page.key} to={calculatorPagePath(page.key)} className="calc-hub__card">
             <span className="calc-hub__icon" aria-hidden="true">
               <Icon name={page.icon} size={28} />
             </span>
@@ -49,7 +49,7 @@ export default function CalculatorHomePage() {
     <SiteLayout>
       <div className="calc-page">
         <nav className="pricing-crumbs" aria-label="مسار التنقل">
-          <Link to={ROUTES.home}>الرئيسية</Link>
+          <Link title="العودة إلى الصفحة الرئيسية من الآلة الحاسبة" to={ROUTES.home}>الرئيسية</Link>
           <Icon name="chevron_left" size={14} />
           <span aria-current="page">{settings?.title || 'الآلة الحاسبة'}</span>
         </nav>
@@ -76,7 +76,7 @@ export default function CalculatorHomePage() {
             </h2>
             <p className="pricing-cta__text">تواصل مع فريق دقة لمراجعة النتائج وتحديد الإجراء المناسب.</p>
           </div>
-          <Link to={contactPath({ topic: 'consultation' })} className="pricing-cta__action">
+          <Link title="احجز استشارة لمراجعة نتائج حساباتك" to={contactPath({ topic: 'consultation' })} className="pricing-cta__action">
             <span>احجز استشارتك</span>
             <Icon name="arrow_back" size={18} />
           </Link>

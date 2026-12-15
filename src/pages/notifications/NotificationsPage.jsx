@@ -54,7 +54,7 @@ export default function NotificationsPage() {
   return (
     <SiteLayout
       actions={
-        <Link to={ROUTES.home} className="site-button site-button--primary">
+        <Link title="العودة إلى الصفحة الرئيسية من الإشعارات" to={ROUTES.home} className="site-button site-button--primary">
           <Icon name="arrow_back" size={18} />
           <span>الرئيسية</span>
         </Link>

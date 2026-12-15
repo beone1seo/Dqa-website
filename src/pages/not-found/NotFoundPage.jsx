@@ -66,11 +66,11 @@ export default function NotFoundPage() {
               قلبنا الميزانية وفتّشنا كل الملفات، بس الصفحة دي قررت تاخد إجازة ومش لاقيينها. ارجع للصفحة الرئيسية أو استكشف خدماتنا مباشرة.
             </p>
             <div className="nf__actions">
-              <Link to={ROUTES.home} className="nf__btn nf__btn--primary">
+              <Link title="الرجوع إلى الصفحة الرئيسية لدقة" to={ROUTES.home} className="nf__btn nf__btn--primary">
                 <Icon name="home" size={20} />
                 <span>العودة للصفحة الرئيسية</span>
               </Link>
-              <Link to={ROUTES.contact} className="nf__btn nf__btn--soft">
+              <Link title="أخبرنا بما كنت تبحث عنه" to={ROUTES.contact} className="nf__btn nf__btn--soft">
                 تواصل معنا
               </Link>
             </div>
@@ -78,7 +78,7 @@ export default function NotFoundPage() {
               <span className="nf__links-title">روابط قد تهمك:</span>
               <div className="nf__links-list">
                 {QUICK_LINKS.map((link) => (
-                  <Link key={link.to} to={link.to}>
+                  <Link title={`الانتقال إلى ${link.label}`} key={link.to} to={link.to}>
                     <span>{link.label}</span>
                     <Icon name="arrow_back" size={16} />
                   </Link>

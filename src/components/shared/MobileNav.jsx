@@ -43,23 +43,23 @@ export function MobileNavMenu({ id, open, onNavigate, onSignOut, book, children 
           {signedIn ? (
             <>
               <span className="mobile-nav__caption">{fullName ? `حسابي — ${fullName}` : 'حسابي'}</span>
-              <NavLink to={ROUTES.profile} className={linkClass} onClick={onNavigate}>
+              <NavLink title="الملف الشخصي وإعدادات الحساب" to={ROUTES.profile} className={linkClass} onClick={onNavigate}>
                 الملف الشخصي
               </NavLink>
-              <NavLink to={ROUTES.myDocuments} className={linkClass} onClick={onNavigate}>
+              <NavLink title="مستنداتك المرفوعة إلى دقة" to={ROUTES.myDocuments} className={linkClass} onClick={onNavigate}>
                 مستنداتي
               </NavLink>
-              <NavLink to={ROUTES.requests} className={linkClass} onClick={onNavigate}>
+              <NavLink title="طلبات الخدمات وحالتها" to={ROUTES.requests} className={linkClass} onClick={onNavigate}>
                 طلباتي
               </NavLink>
-              <NavLink to={ROUTES.messages} className={linkClass} onClick={onNavigate}>
+              <NavLink title="رسائلك وردود فريق دقة" to={ROUTES.messages} className={linkClass} onClick={onNavigate}>
                 رسائلي مع دقة
               </NavLink>
-              <NavLink to={ROUTES.notifications} className={linkClass} onClick={onNavigate}>
+              <NavLink title="إشعارات حسابك" to={ROUTES.notifications} className={linkClass} onClick={onNavigate}>
                 الإشعارات
               </NavLink>
               {user?.role === 'admin' ? (
-                <NavLink to={ROUTES.admin} className={linkClass} onClick={onNavigate}>
+                <NavLink title="لوحة التحكم الخاصة بالمسؤولين" to={ROUTES.admin} className={linkClass} onClick={onNavigate}>
                   لوحة التحكم
                 </NavLink>
               ) : null}
@@ -69,7 +69,7 @@ export function MobileNavMenu({ id, open, onNavigate, onSignOut, book, children 
               </button>
             </>
           ) : (
-            <Link to={ROUTES.login} className="mobile-nav__link" onClick={onNavigate}>
+            <Link title="تسجيل الدخول إلى حسابك في دقة" to={ROUTES.login} className="mobile-nav__link" onClick={onNavigate}>
               <Icon name="login" size={18} />
               تسجيل الدخول
             </Link>

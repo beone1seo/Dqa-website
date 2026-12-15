@@ -69,7 +69,7 @@ function Block({ block, variant, paragraphClass }) {
     case 'image':
       return block.url ? (
         <figure className="cp-figure">
-          <img src={assetUrl(block.url)} alt={block.alt ?? ''} loading="lazy" decoding="async" />
+          <img src={assetUrl(block.url)} alt={block.alt || block.caption || 'صورة توضيحية من محتوى الصفحة'} loading="lazy" decoding="async" />
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       ) : null;

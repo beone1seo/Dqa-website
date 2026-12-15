@@ -37,7 +37,7 @@ export function AdminLayout({ title, subtitle, actions, children }) {
 
   return (
     <div className="adm" dir="rtl" lang="ar">
-      <a className="skip-link" href="#adm-main">
+      <a title="الانتقال مباشرة إلى محتوى لوحة التحكم" className="skip-link" href="#adm-main">
         تخطي إلى المحتوى
       </a>
       <AdminSidebar id="adm-sidebar" open={menuOpen} onSignOut={signOut} />
@@ -53,7 +53,7 @@ export function AdminLayout({ title, subtitle, actions, children }) {
               <h1 className="adm-topbar__title">{title}</h1>
               {subtitle ? <p className="adm-topbar__subtitle">{subtitle}</p> : null}
             </div>
-            <Link to={ROUTES.home} className="adm-btn adm-btn--secondary adm-topbar__site">
+            <Link title="فتح موقع دقة العام" to={ROUTES.home} className="adm-btn adm-btn--secondary adm-topbar__site">
               <Icon name="language" size={18} />
               <span className="adm-topbar__site-label">اتجه للموقع</span>
             </Link>

@@ -37,7 +37,7 @@ export default function RequestsPage() {
       <div className="mydocs">
         <AccountTabs
           end={
-            <ActionLink to={ROUTES.services} icon="add">
+            <ActionLink to={ROUTES.services} icon="add" title="اختر خدمة لتقديم طلب جديد">
               طلب خدمة جديد
             </ActionLink>
           }
@@ -128,7 +128,7 @@ function RequestList({ type, onCounts }) {
           </span>
           <h2 className="mydocs-empty__title">{type ? 'لا توجد طلبات من هذا النوع' : 'لا توجد طلبات بعد'}</h2>
           <p className="mydocs-muted">اختر الخدمة المناسبة وجاوب على أسئلتها، وهتلاقي طلبك هنا بحالته وردود فريق دقة عليه.</p>
-          <ActionLink to={ROUTES.services} icon="arrow_back">
+          <ActionLink to={ROUTES.services} icon="arrow_back" title="تصفح خدمات دقة لتقديم أول طلب">
             تصفح الخدمات
           </ActionLink>
         </section>
@@ -156,7 +156,7 @@ function RequestList({ type, onCounts }) {
 
 function RequestCard({ item }) {
   return (
-    <Link to={item.kind === 'contact' ? messagePath(item.id) : requestPath(item.id)} className="msg-item">
+    <Link title={`فتح ${item.kind === 'contact' ? 'المحادثة' : 'الطلب'} رقم ${item.number}`} to={item.kind === 'contact' ? messagePath(item.id) : requestPath(item.id)} className="msg-item">
       <span className="msg-item__icon" aria-hidden="true">
         <Icon name={ICONS[item.source] ?? 'assignment'} size={22} />
       </span>

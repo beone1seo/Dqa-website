@@ -108,7 +108,7 @@ export function NotificationBell({ className = '' }) {
               </div>
               <div className="ntf-panel__head-actions">
                 {inbox.available && (
-                  <Link to={ROUTES.notifications} className="ntf-link" onClick={() => setOpen(false)}>
+                  <Link title="فتح صفحة كل الإشعارات" to={ROUTES.notifications} className="ntf-link" onClick={() => setOpen(false)}>
                     عرض الكل
                   </Link>
                 )}

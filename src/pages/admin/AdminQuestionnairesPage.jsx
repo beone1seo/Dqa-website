@@ -50,7 +50,7 @@ export default function AdminQuestionnairesPage() {
       subtitle={serviceId ? 'الأسئلة والإجابات والرسائل الفورية ومسار كل إجابة' : 'اختر خدمة أو خدمة فرعية لإدارة أسئلتها'}
       actions={
         serviceId ? (
-          <Link to={ROUTES.adminQuestionnaires} className="adm-btn adm-btn--ghost">
+          <Link title="الرجوع إلى قائمة الخدمات وأسئلتها" to={ROUTES.adminQuestionnaires} className="adm-btn adm-btn--ghost">
             <Icon name="arrow_back" size={18} />
             كل الخدمات
           </Link>
@@ -82,7 +82,7 @@ function ServiceList({ services }) {
         <ul className="adm-card adm-card--flush adm-flowlist">
           {shown.map((service) => (
             <li key={service.id}>
-              <Link to={`${ROUTES.adminQuestionnaires}?service=${service.id}`} className={`adm-node${service.isActive ? '' : ' is-inactive'}`} style={{ paddingInlineStart: 16 + (query ? 0 : service.depth * 28) }}>
+              <Link title={`أسئلة خدمة «${service.title}»`} to={`${ROUTES.adminQuestionnaires}?service=${service.id}`} className={`adm-node${service.isActive ? '' : ' is-inactive'}`} style={{ paddingInlineStart: 16 + (query ? 0 : service.depth * 28) }}>
                 <span className="adm-node__icon" aria-hidden="true">
                   <Icon name={service.icon || 'folder_open'} size={20} />
                 </span>
@@ -207,7 +207,7 @@ function FlowManager({ serviceId, services, icons, toast }) {
         </div>
         <div className="adm-row adm-row--wrap">
           {flow.service.path && flow.service.isActive ? (
-            <a className="adm-btn adm-btn--ghost" href={`${ROUTES.services}/${flow.service.path}`} target="_blank" rel="noopener noreferrer">
+            <a title={`معاينة أسئلة «${flow.service.title}» على الموقع في نافذة جديدة`} className="adm-btn adm-btn--ghost" href={`${ROUTES.services}/${flow.service.path}`} target="_blank" rel="noopener noreferrer">
               <Icon name="open_in_new" size={18} />
               معاينة
             </a>

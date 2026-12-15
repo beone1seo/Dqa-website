@@ -36,7 +36,7 @@ export function ArticleImagePicker({ label, value, onChange, error, hint = 'PNG 
     <div className="adm-article-image">
       {value ? (
         <figure className="adm-article-image__preview">
-          <img src={assetUrl(value.url)} alt="" width={value.width} height={value.height} loading="lazy" />
+          <img src={assetUrl(value.url)} alt={`معاينة ${label}`} width={value.width} height={value.height} loading="lazy" />
           <figcaption className="adm-muted">
             {label} · {value.width}×{value.height}
           </figcaption>

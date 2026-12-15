@@ -101,7 +101,7 @@ export function AuthLayout({ hero, title, subtitle, children, footer, wide = fal
         <header className="auth-panel__header">
           <BrandLockup />
           {backTo && (
-            <Link className="auth-back-link" to={backTo.to} replace={backTo.replace}>
+            <Link title={`${backTo.label} (الصفحة السابقة)`} className="auth-back-link" to={backTo.to} replace={backTo.replace}>
               <span>{backTo.label}</span>
               <Icon name="arrow_forward" size={16} />
             </Link>

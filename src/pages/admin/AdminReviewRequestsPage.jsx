@@ -282,7 +282,7 @@ export default function AdminReviewRequestsPage() {
                     {data.items.map((item) => (
                       <tr key={item.id} onClick={() => navigate(adminReviewRequestPath(item.id))}>
                         <td>
-                          <Link to={adminReviewRequestPath(item.id)} className="adm-link adm-table__ltr" dir="ltr" onClick={(event) => event.stopPropagation()}>
+                          <Link title={`فتح الطلب رقم ${item.number}`} to={adminReviewRequestPath(item.id)} className="adm-link adm-table__ltr" dir="ltr" onClick={(event) => event.stopPropagation()}>
                             {item.number}
                           </Link>
                         </td>
