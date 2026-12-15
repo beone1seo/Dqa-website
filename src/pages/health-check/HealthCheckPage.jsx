@@ -6,7 +6,7 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { useHealthCheckFlow } from '../../features/catalog/catalog-store.js';
 import { emergencyHref, servicePath } from '../../features/catalog/catalog-utils.js';
 import { progressOf } from '../../features/catalog/health-check-flow.js';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';

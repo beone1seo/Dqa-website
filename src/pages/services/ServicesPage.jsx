@@ -8,14 +8,15 @@ import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { filterServices, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
-import { CatalogEmpty, CatalogError, CatalogLoading, ServiceVisual, usesImage } from './ServiceBits.jsx';
-import { subServicesCount } from './ServiceDetailPage.jsx';
+import { CatalogEmpty, CatalogError, CatalogLoading, ServiceVisual } from './ServiceBits.jsx';
+import { usesImage } from './service-visual.js';
+import { subServicesCount } from './service-counts.js';
 
 /** One sub-service card; its own sub-services (any deeper level) are listed as links. */
 function SubServiceTile({ node, path }) {
   return (
     <li className="svd-sub">
-      <Link to={servicePath(path)} className="svd-sub__main">
+      <Link title={`تفاصيل خدمة ${node.title}`} to={servicePath(path)} className="svd-sub__main">
         <span className="svd-sub__head">
           <span className={`svd-sub__icon${usesImage(node) ? ' svd-sub__icon--image' : ''}`} aria-hidden="true">
             <ServiceVisual node={node} size={20} />

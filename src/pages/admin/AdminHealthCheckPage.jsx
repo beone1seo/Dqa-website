@@ -4,9 +4,11 @@ import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { invalidateCatalog } from '../../features/catalog/catalog-store.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, LoadingState, useToast } from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, LoadingState } from './components/AdminUi.jsx';
+import { useToast } from './components/use-toast.jsx';
 import { FlowMap, HealthCheckSettingsForm } from './components/HealthCheckParts.jsx';
-import { DESTINATIONS, QuestionEditorDialog } from './components/QuestionEditorDialog.jsx';
+import { QuestionEditorDialog } from './components/QuestionEditorDialog.jsx';
+import { DESTINATIONS } from './components/health-check-destinations.js';
 
 const TABS = [
   { id: 'questions', label: 'الأسئلة والإجابات', icon: 'list' },

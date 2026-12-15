@@ -5,19 +5,19 @@ import { formatPrice, usePriceOptions } from './indicative-price-utils.js';
  * Picker of one price list item, grouped by section. The price itself is never typed here: the
  * amount, currency and description always come from "إدارة الأسعار".
  */
-export function PricePicker({ label = 'السعر من قائمة الأسعار', value, onChange, error, options, status, hint }) {
+export function PricePicker({ label = 'السعر من قائمة الأسعار', value, onChange, error, options, status, hint, emptyLabel = 'اختر سعراً…', onlyAvailable = false }) {
   const sections = [...new Set(options.map((option) => option.section))];
   const selected = options.find((option) => option.id === value) ?? null;
   return (
     <div className="adm-stack adm-stack--tight">
       <SelectInput label={label} value={value ?? ''} error={error} hint={hint} onChange={(event) => onChange(event.target.value || null)} disabled={status === 'loading'}>
-        <option value="">{status === 'loading' ? 'جارٍ تحميل الأسعار…' : 'اختر سعراً…'}</option>
+        <option value="">{status === 'loading' ? 'جارٍ تحميل الأسعار…' : emptyLabel}</option>
         {sections.map((section) => (
           <optgroup key={section} label={section}>
             {options
               .filter((option) => option.section === section)
               .map((option) => (
-                <option key={option.id} value={option.id}>
+                <option key={option.id} value={option.id} disabled={onlyAvailable && !option.available && option.id !== value}>
                   {option.label} — {formatPrice(option)}
                   {option.available ? '' : ' (غير ظاهر للعملاء)'}
                 </option>

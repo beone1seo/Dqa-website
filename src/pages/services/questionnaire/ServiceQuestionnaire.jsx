@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { catalogApi } from '../../../api/catalog/index.js';
-import { IndicativePrice } from '../../../components/shared/IndicativePrice.jsx';
+import { AnswerPrice, IndicativePrice } from '../../../components/shared/IndicativePrice.jsx';
+import { priceText } from '../../../components/shared/price-text.js';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/shared/Skeleton.jsx';
 import { useAuth } from '../../../context/auth/auth-context.js';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { invalidateCatalog } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
 import { clearDraft, readDraft, saveDraft } from '../../../features/questionnaire/draft.js';
-import { answered, longestPath, messagesOf, nextQuestionId, questionOf, validPath } from '../../../features/questionnaire/flow.js';
+import { answerPrice, answered, longestPath, messagesOf, nextQuestionId, pricedAnswers, questionOf, validPath } from '../../../features/questionnaire/flow.js';
 import { MessageBlocks } from '../../../features/questionnaire/MessageBlocks.jsx';
 import { contactPath, requestPath } from '../../../routes/routeConfig.js';
 import { CatalogError } from '../ServiceBits.jsx';
@@ -184,6 +185,7 @@ function Question({ question, number, progress, chosen, onChoose, onBack, onNext
               <span className="qst-option__copy">
                 <span className="qst-option__label">{option.label}</span>
                 {option.description ? <span className="qst-option__text">{option.description}</span> : null}
+                {selected ? <AnswerPrice price={answerPrice(option)} /> : null}
               </span>
               <Icon name={selected ? 'check_circle' : 'radio_button_unchecked'} size={24} className="qst-option__mark" />
             </button>
@@ -231,6 +233,35 @@ function ResultPrice({ serviceId, answers }) {
   return state.key === key ? <IndicativePrice price={state.price} variant="panel" showLabel /> : null;
 }
 
+/** Prices of the chosen answers (one line each, never a total); nothing when no answer has a price. */
+function AnswerPrices({ flow, answers }) {
+  const items = pricedAnswers(flow, answers);
+  if (!items.length) return null;
+  return (
+    <section className="qst-answer-prices" aria-labelledby="qst-answer-prices-title">
+      <h3 id="qst-answer-prices-title" className="qst-answer-prices__title">
+        <Icon name="sell" size={18} />
+        أسعار اختياراتك
+      </h3>
+      <ul>
+        {items.map(({ question, option, price }) => (
+          <li key={question.id}>
+            <span className="qst-answer-prices__answer">
+              <span className="qst-answer-prices__question">{question.text}</span>
+              {option.label}
+            </span>
+            <span className="qst-answer-prices__value">
+              <strong>{priceText(price)}</strong>
+              {price.label ? <span>{price.label}</span> : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="qst-answer-prices__note">سعر كل اختيار مرتبط بالإجابة نفسها، وليس السعر الإجمالي للخدمة. قد يختلف السعر النهائي حسب تفاصيل حالتك.</p>
+    </section>
+  );
+}
+
 function Result({ flow, answers, onBack, onBook }) {
   const messages = answers.length ? messagesOf(flow, answers) : flow.intro;
   return (
@@ -249,6 +280,7 @@ function Result({ flow, answers, onBack, onBook }) {
       </div>
 
       {flow.hasIndicativePrice && answers.length ? <ResultPrice serviceId={flow.service.id} answers={answers} /> : null}
+      <AnswerPrices flow={flow} answers={answers} />
 
       {answers.length ? (
         <details className="qst-answers">
@@ -261,7 +293,10 @@ function Result({ flow, answers, onBack, onBook }) {
             {answered(flow, answers).map(({ question, option }) => (
               <div key={question.id}>
                 <dt>{question.text}</dt>
-                <dd>{option.label}</dd>
+                <dd>
+                  {option.label}
+                  {answerPrice(option) ? <span className="qst-answers__price">{priceText(answerPrice(option))}</span> : null}
+                </dd>
               </div>
             ))}
           </dl>

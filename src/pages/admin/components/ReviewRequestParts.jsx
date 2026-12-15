@@ -5,7 +5,8 @@ import { Icon } from '../../../design-system/Icon.jsx';
 import { EVENT_ICONS, FILE_KINDS, MESSAGE_KINDS, ROLE_LABELS, chooseFile, describeEvent, formatBytes, money, n, offerTone, statusLabel } from '../reviewRequestLabels.js';
 import { MessageExtras, ReplyExtrasFields } from './ReplyExtras.jsx';
 import { useReplyExtras } from './useReplyExtras.js';
-import { Button, Chip, Dialog, EmptyState, IconButton, SelectInput, Switch, TextInput, formatDate } from './AdminUi.jsx';
+import { Button, Chip, Dialog, EmptyState, IconButton, SelectInput, Switch, TextInput } from './AdminUi.jsx';
+import { formatDate } from './admin-format.js';
 
 /**
  * Building blocks of the admin review request page (pages/admin/AdminReviewRequestDetailPage.jsx).

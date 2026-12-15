@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { NotificationBell } from '../../../components/notifications/NotificationBell.jsx';
 import { AccountMenu } from '../../../components/shared/AccountMenu.jsx';
-import { MobileNavButton, MobileNavMenu, useMobileNavDismiss } from '../../../components/shared/MobileNav.jsx';
+import { MobileNavButton, MobileNavMenu } from '../../../components/shared/MobileNav.jsx';
+import { useMobileNavDismiss } from '../../../components/shared/use-mobile-nav-dismiss.js';
 import { usePageHref } from '../../../features/content-pages/content-pages-store.js';
 import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
 import { NAV_ITEMS, SECTION_IDS } from '../homeContent.js';

@@ -7,7 +7,8 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { adminMessagePath, ROUTES } from '../../routes/routeConfig.js';
 import { ServicePicker } from './components/AdminPickers.jsx';
-import { Button, Chip, EmptyState, ErrorState, SelectInput, StatsSkeleton, TableSkeleton, TextInput, formatDate } from './components/AdminUi.jsx';
+import { Button, Chip, EmptyState, ErrorState, SelectInput, StatsSkeleton, TableSkeleton, TextInput } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
 import { CONTACT_STATUSES, contactStatusTone } from './contactLabels.js';
 import { displayPhone, n } from './reviewRequestLabels.js';
 

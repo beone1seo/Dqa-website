@@ -4,7 +4,9 @@ import { adminApi } from '../../../api/admin/index.js';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { FLOW_ACTIONS } from '../flowActions.js';
 import { IconPicker, ServicePicker } from './AdminPickers.jsx';
-import { Button, Dialog, IconButton, SelectInput, Switch, TextInput } from './AdminUi.jsx';
+import { Button, Chip, Dialog, IconButton, SelectInput, Switch, TextInput } from './AdminUi.jsx';
+import { PricePicker } from './IndicativePriceField.jsx';
+import { formatPrice, usePriceOptions } from './indicative-price-utils.js';
 
 /**
  * Editing the questions of a service ("أسئلة الخدمات"): the question dialog, the instant messages of
@@ -59,8 +61,9 @@ const optionToForm = (option) => ({
   isActive: option.isActive,
   blocks: blocksToForm(option.blocks),
   action: { ...option.action },
+  priceItemId: option.priceItemId ?? null,
 });
-const newOption = () => ({ key: newKey(), label: '', description: '', icon: 'check_circle', isActive: true, blocks: [], action: { type: 'finish', questionId: null, serviceId: null } });
+const newOption = () => ({ key: newKey(), label: '', description: '', icon: 'check_circle', isActive: true, blocks: [], action: { type: 'finish', questionId: null, serviceId: null }, priceItemId: null });
 
 const actionToApi = ({ type, questionId, serviceId }) => {
   if (type === 'question') return { type, questionId };
@@ -128,6 +131,7 @@ export function FlowQuestionDialog({ serviceId, question, questions, services, i
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const prices = usePriceOptions();
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const setOption = (index, patch) => setForm((f) => ({ ...f, options: f.options.map((option, i) => (i === index ? { ...option, ...patch } : option)) }));
@@ -158,13 +162,15 @@ export function FlowQuestionDialog({ serviceId, question, questions, services, i
       hint: form.hint,
       stage: form.stage,
       isActive: form.isActive,
-      options: form.options.map(({ id, label, description, icon, isActive, blocks, action }) => ({
+      options: form.options.map(({ id, label, description, icon, isActive, blocks, action, priceItemId }) => ({
         ...(id && { id }),
         label,
         description,
         icon,
         isActive,
         blocks: blocksToApi(blocks),
+        // A reference to an "أسعارنا" item only (null = no price); the amount stays in the price list.
+        priceItemId: priceItemId ?? null,
         action: actionToApi(action),
       })),
     };
@@ -238,6 +244,7 @@ export function FlowQuestionDialog({ serviceId, question, questions, services, i
               serviceId={serviceId}
               icons={icons}
               errors={errors}
+              prices={prices}
             />
           ))}
         </div>
@@ -246,9 +253,23 @@ export function FlowQuestionDialog({ serviceId, question, questions, services, i
   );
 }
 
-function OptionEditor({ option, index, count, open, onToggle, onChange, onMove, onRemove, questions, services, serviceId, icons, errors }) {
+/** The linked price of an answer as a chip (name and amount), or why it shows nothing. */
+function AnswerPriceChip({ priceItemId, prices }) {
+  if (!priceItemId || prices.status !== 'success') return null;
+  const item = prices.options.find((option) => option.id === priceItemId);
+  if (!item) return <Chip tone="danger" icon="error">السعر المرتبط محذوف</Chip>;
+  return (
+    <Chip tone={item.available ? 'orange' : 'muted'} icon="sell" title={item.section}>
+      {item.label} — {formatPrice(item)}
+      {item.available ? '' : ' (غير ظاهر)'}
+    </Chip>
+  );
+}
+
+function OptionEditor({ option, index, count, open, onToggle, onChange, onMove, onRemove, questions, services, serviceId, icons, errors, prices }) {
   const { action } = option;
   const prefix = `options.${index}`;
+  const priceError = errors[`${prefix}.priceItemId`];
   const setAction = (patch) => onChange({ action: { ...action, ...patch } });
   return (
     <fieldset className={`adm-option${option.isActive ? '' : ' adm-option--none'}`}>
@@ -292,9 +313,21 @@ function OptionEditor({ option, index, count, open, onToggle, onChange, onMove, 
         <ServicePicker label="الخدمة" services={services} value={action.serviceId} onChange={(id) => setAction({ serviceId: id })} excludeIds={new Set([serviceId])} error={errors[`${prefix}.action.serviceId`]} />
       ) : null}
 
+      {option.priceItemId ? (
+        <div className="adm-row adm-row--wrap adm-option__price">
+          <span className="adm-field__hint">سعر الإجابة:</span>
+          <AnswerPriceChip priceItemId={option.priceItemId} prices={prices} />
+        </div>
+      ) : null}
+      {priceError && !open ? (
+        <p className="adm-field__error" role="alert">
+          {priceError}
+        </p>
+      ) : null}
+
       <button type="button" className="adm-option__more" aria-expanded={open} onClick={onToggle}>
         <Icon name={open ? 'expand_less' : 'expand_more'} size={20} />
-        {option.blocks.length ? `الرسائل الفورية (${option.blocks.length.toLocaleString('ar-EG')}) والوصف والأيقونة` : 'إضافة رسالة فورية أو وصف أو أيقونة'}
+        {option.blocks.length ? `الرسائل الفورية (${option.blocks.length.toLocaleString('ar-EG')}) والسعر والوصف والأيقونة` : 'إضافة رسالة فورية أو سعر أو وصف أو أيقونة'}
       </button>
       {open ? (
         <>
@@ -303,6 +336,26 @@ function OptionEditor({ option, index, count, open, onToggle, onChange, onMove, 
             <IconPicker value={option.icon} onChange={(icon) => onChange({ icon })} icons={icons} error={errors[`${prefix}.icon`]} />
           </div>
           <BlocksEditor title="الرسائل الفورية" hint="تظهر للعميل فور اختيار هذه الإجابة، وفي صفحة النتيجة." blocks={option.blocks} onChange={(blocks) => onChange({ blocks })} errors={errors} prefix={`${prefix}.blocks`} />
+          <div className="adm-answer-price">
+            <PricePicker
+              label="سعر هذه الإجابة (اختياري)"
+              hint="يُختار من «أسعارنا» فقط، ويظهر للعميل بجانب الإجابة بعد اختيارها. يتحدث تلقائياً عند تعديل السعر في «إدارة الأسعار»."
+              emptyLabel="بدون سعر"
+              onlyAvailable
+              value={option.priceItemId}
+              onChange={(priceItemId) => onChange({ priceItemId })}
+              error={priceError}
+              options={prices.options}
+              status={prices.status}
+            />
+            {option.priceItemId ? (
+              <div>
+                <Button variant="ghost" icon="link_off" onClick={() => onChange({ priceItemId: null })}>
+                  إزالة السعر
+                </Button>
+              </div>
+            ) : null}
+          </div>
         </>
       ) : null}
     </fieldset>

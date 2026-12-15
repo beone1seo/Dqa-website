@@ -8,9 +8,10 @@ import { FormAlert } from '../../components/shared/AuthBits.jsx';
 import { SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { TextArea } from '../../components/ui/index.js';
 import { useInbox } from '../../context/inbox/inbox-context.js';
+import { priceText } from '../../components/shared/price-text.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { MessageBlocks } from '../../features/questionnaire/MessageBlocks.jsx';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
@@ -227,6 +228,15 @@ function RequestDetail({ detail, onUpdate, onError }) {
                     <Icon name="check_circle" size={18} />
                     {item.answer}
                   </p>
+                  {item.price ? (
+                    <p className="req-answers__price">
+                      <Icon name="sell" size={16} />
+                      <span>
+                        سعر الاختيار عند الطلب: <strong>{priceText(item.price)}</strong>
+                        {item.price.label ? <span className="req-answers__price-label">{item.price.label}</span> : null}
+                      </span>
+                    </p>
+                  ) : null}
                   {item.blocks.length ? (
                     <details className="req-answers__more">
                       <summary>تفاصيل هذه الإجابة</summary>

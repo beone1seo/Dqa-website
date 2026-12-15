@@ -7,7 +7,9 @@ import { useAdminAccess } from '../../features/admin-access/admin-access-store.j
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { adminArticlePath, adminArticlePreviewPath, ROUTES } from '../../routes/routeConfig.js';
-import { Button, Chip, Dialog, EmptyState, ErrorState, TableSkeleton, TextInput, formatDate, useToast } from './components/AdminUi.jsx';
+import { Button, Chip, Dialog, EmptyState, ErrorState, TableSkeleton, TextInput } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 const STATUS_FILTERS = [
   ['', 'الكل'],

@@ -4,13 +4,7 @@ import { adminApi } from '../../../api/admin/index.js';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { IconPicker, ServicePicker } from './AdminPickers.jsx';
 import { Button, Dialog, IconButton, SelectInput, Switch, TextInput } from './AdminUi.jsx';
-
-export const DESTINATIONS = [
-  { type: 'service', label: 'فتح خدمة', icon: 'account_tree' },
-  { type: 'question', label: 'سؤال آخر', icon: 'alt_route' },
-  { type: 'emergency', label: 'شاشة الطوارئ', icon: 'support_agent' },
-  { type: 'none', label: 'بدون وجهة', icon: 'block' },
-];
+import { DESTINATIONS } from './health-check-destinations.js';
 
 const newOption = () => ({ key: crypto.randomUUID?.() ?? String(Math.random()), id: undefined, label: '', description: '', icon: 'folder_open', action: { type: 'service', serviceId: null, questionId: null } });
 

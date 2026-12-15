@@ -251,6 +251,8 @@ export const adminApi = {
   activateAdmin: (id) => api.post(`/admin/access/admins/${encodeURIComponent(id)}/activate`, {}, json),
   removeAdmin: (id) => api.delete(`/admin/access/admins/${encodeURIComponent(id)}`),
   lookupAccount: (email) => api.post('/admin/access/lookup', { email }, json),
+  /** Registered accounts whose email contains `query` anywhere (server-side, at most 20). */
+  searchAccounts: (query) => api.post('/admin/access/search', { query }, json),
   invitations: (status = 'pending') => api.get('/admin/access/invitations', { params: { status } }),
   invite: (body) => api.post('/admin/access/invitations', body, json),
   revokeInvitation: (id) => api.post(`/admin/access/invitations/${encodeURIComponent(id)}/revoke`, {}, json),

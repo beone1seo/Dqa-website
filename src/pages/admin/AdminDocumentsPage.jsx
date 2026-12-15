@@ -1,10 +1,13 @@
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { AdminInput, AdminSelect } from '../../components/ui/AdminFields.jsx';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, Chip, Dialog, EmptyState, ErrorState, SelectInput, StatsSkeleton, TableSkeleton, formatDate, useToast } from './components/AdminUi.jsx';
+import { Button, Chip, Dialog, EmptyState, ErrorState, SelectInput, StatsSkeleton, TableSkeleton } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 const CATEGORIES = [
   { value: '', label: 'الكل' },
@@ -53,13 +56,13 @@ function Pagination({ data, limit, onPage, onLimit }) {
         {onLimit ? (
           <label className="adm-pagination__size">
             <span>لكل صفحة</span>
-            <select className="adm-input adm-input--sm adm-select" value={limit} onChange={(event) => onLimit(Number(event.target.value))}>
+            <AdminSelect size="sm" value={limit} onChange={(event) => onLimit(Number(event.target.value))}>
               {[10, 20, 50, 100].map((size) => (
                 <option key={size} value={size}>
                   {size}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
         ) : null}
         <Button variant="ghost" icon="chevron_left" onClick={() => onPage(Math.max(1, data.page - 1))} disabled={data.page <= 1}>
@@ -380,8 +383,7 @@ export default function AdminDocumentsPage() {
         <div className="adm-toolbar">
           <div className="adm-search">
             <Icon name="search" size={20} />
-            <input
-              className="adm-input"
+            <AdminInput
               type="search"
               placeholder="ابحث بالاسم أو البريد أو رقم الموبايل…"
               value={search}

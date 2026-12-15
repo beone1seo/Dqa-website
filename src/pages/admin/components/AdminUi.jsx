@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/shared/Skeleton.jsx';
+import { AdminInput, AdminSelect, AdminSwitchInput, AdminTextArea } from '../../../components/ui/AdminFields.jsx';
 import { Icon } from '../../../design-system/Icon.jsx';
 
 /**
@@ -12,12 +13,20 @@ import { Icon } from '../../../design-system/Icon.jsx';
 export function Dialog({ open, title, description, onClose, children, footer, size = 'md', busy = false }) {
   const titleId = useId();
   const panelRef = useRef(null);
+  // The latest onClose / busy, read by the listeners below. Callers usually pass a new onClose on
+  // every render (an inline arrow); the open effect must not depend on it, or each keystroke in a
+  // field would re-run it: focus jumped back to the dialog's first control (the X button), so the
+  // next characters were lost and Space/Enter closed the dialog, clearing what was typed.
+  const latest = useRef({ onClose, busy });
+  useEffect(() => {
+    latest.current = { onClose, busy };
+  });
 
   useEffect(() => {
     if (!open) return undefined;
     const previous = document.activeElement;
     const onKey = (event) => {
-      if (event.key === 'Escape' && !busy) onClose();
+      if (event.key === 'Escape' && !latest.current.busy) latest.current.onClose();
       if (event.key === 'Tab' && panelRef.current) {
         const focusable = panelRef.current.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
         if (focusable.length === 0) return;
@@ -35,14 +44,23 @@ export function Dialog({ open, title, description, onClose, children, footer, si
     document.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const focusTimer = window.setTimeout(() => panelRef.current?.querySelector('[data-autofocus], input, textarea, select, button')?.focus(), 0);
+    // Initial focus, once per opening: the marked field, else the first field of the body, else the
+    // first control (the close button comes first in the markup, so it is only the last resort).
+    const focusTimer = window.setTimeout(() => {
+      const panel = panelRef.current;
+      const target =
+        panel?.querySelector('[data-autofocus]') ??
+        panel?.querySelector('.adm-dialog__body input:not([disabled]), .adm-dialog__body textarea:not([disabled]), .adm-dialog__body select:not([disabled])') ??
+        panel?.querySelector('input, textarea, select, button');
+      target?.focus();
+    }, 0);
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = overflow;
       window.clearTimeout(focusTimer);
       previous?.focus?.();
     };
-  }, [open, onClose, busy]);
+  }, [open]);
 
   if (!open) return null;
   return createPortal(
@@ -93,9 +111,9 @@ export function TextInput({ label, hint, error, required, id, multiline = false,
   return (
     <Field label={label} hint={hint} error={error} htmlFor={inputId} required={required}>
       {multiline ? (
-        <textarea id={inputId} className="adm-input adm-input--area" rows={rows} aria-invalid={Boolean(error)} {...props} />
+        <AdminTextArea id={inputId} rows={rows} invalid={Boolean(error)} {...props} />
       ) : (
-        <input id={inputId} className="adm-input" aria-invalid={Boolean(error)} {...props} />
+        <AdminInput id={inputId} invalid={Boolean(error)} {...props} />
       )}
     </Field>
   );
@@ -106,9 +124,9 @@ export function SelectInput({ label, hint, error, id, children, ...props }) {
   const inputId = id ?? autoId;
   return (
     <Field label={label} hint={hint} error={error} htmlFor={inputId}>
-      <select id={inputId} className="adm-input adm-select" aria-invalid={Boolean(error)} {...props}>
+      <AdminSelect id={inputId} invalid={Boolean(error)} {...props}>
         {children}
-      </select>
+      </AdminSelect>
     </Field>
   );
 }
@@ -117,7 +135,7 @@ export function Switch({ checked, onChange, label, description, disabled = false
   const id = useId();
   return (
     <label className={`adm-switch${disabled ? ' is-disabled' : ''}`} htmlFor={id}>
-      <input id={id} type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+      <AdminSwitchInput id={id} checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
       <span className="adm-switch__track" aria-hidden="true">
         <span className="adm-switch__thumb" />
       </span>
@@ -295,45 +313,3 @@ export function EmptyState({ icon = 'folder_open', title, text, action }) {
   );
 }
 
-/** Toast messages: `const toast = useToast(); toast.success('...')` and render `{toast.element}`. */
-export function useToast() {
-  const [message, setMessage] = useState(null);
-  const timer = useRef(null);
-  const show = useCallback((text, tone) => {
-    window.clearTimeout(timer.current);
-    setMessage({ text, tone, key: Date.now() });
-    timer.current = window.setTimeout(() => setMessage(null), tone === 'error' ? 6000 : 3500);
-  }, []);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const success = useCallback((text) => show(text, 'success'), [show]);
-  const error = useCallback((text) => show(text, 'error'), [show]);
-  const element = (
-    <div className="adm-toast-region" role="status" aria-live="polite">
-      {message ? (
-        <div key={message.key} className={`adm-toast adm-toast--${message.tone}`}>
-          <Icon name={message.tone === 'error' ? 'error' : 'check_circle'} size={20} />
-          {message.text}
-        </div>
-      ) : null}
-    </div>
-  );
-  return { success, error, element };
-}
-
-/** Readable Arabic date (and time). */
-export function formatDate(value, withTime = false) {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('ar-EG', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    ...(withTime && { hour: '2-digit', minute: '2-digit' }),
-  }).format(date);
-}
-
-/** Field errors of an ApiClientError, flattened to the form's field names. */
-export function apiFieldErrors(error) {
-  return error?.fieldErrors ?? {};
-}

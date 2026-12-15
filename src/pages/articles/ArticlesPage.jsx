@@ -5,7 +5,7 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/S
 import { Icon } from '../../design-system/Icon.jsx';
 import { formatArticleDate, useArticleList } from '../../features/articles/article-data.js';
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { useSeoSettings } from '../../features/seo/seo-store.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';

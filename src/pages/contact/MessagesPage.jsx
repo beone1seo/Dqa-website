@@ -5,7 +5,7 @@ import { contactApi } from '../../api/contact/index.js';
 import { fullTime, relativeTime } from '../../components/notifications/notificationFormat.js';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { Icon } from '../../design-system/Icon.jsx';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { messagePath, ROUTES } from '../../routes/routeConfig.js';
 import { AccountTabs, ActionLink } from '../documents/DocumentsBits.jsx';

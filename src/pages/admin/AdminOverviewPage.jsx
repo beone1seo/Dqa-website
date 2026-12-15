@@ -25,16 +25,20 @@ function Stat({ icon, label, value, note, tone = 'navy' }) {
 /** Overview: users, services and health-check figures, recent registrations, configuration warnings. */
 export default function AdminOverviewPage() {
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
-  const load = useCallback(() => {
-    setState((s) => ({ ...s, status: 'loading', error: null }));
+  const fetchOverview = useCallback(() => {
     adminApi
       .overview()
       .then((data) => setState({ status: 'success', data, error: null }))
       .catch((error) => setState({ status: 'error', data: null, error }));
   }, []);
+  /** Reload (button, retry): loading state first, then the same request. */
+  const load = useCallback(() => {
+    setState((s) => ({ ...s, status: 'loading', error: null }));
+    fetchOverview();
+  }, [fetchOverview]);
   useEffect(() => {
-    load();
-  }, [load]);
+    fetchOverview();
+  }, [fetchOverview]);
 
   const data = state.data;
   const max = Math.max(1, ...(data?.users.dailyRegistrations ?? []).map((d) => d.count));

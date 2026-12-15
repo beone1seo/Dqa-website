@@ -6,20 +6,9 @@ import { formatPrice, invalidatePricing } from '../../features/pricing/pricing-s
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { IconPicker } from './components/AdminPickers.jsx';
-import {
-  apiFieldErrors,
-  Button,
-  CardsSkeleton,
-  Chip,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  IconButton,
-  SelectInput,
-  Switch,
-  TextInput,
-  useToast,
-} from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, SelectInput, Switch, TextInput } from './components/AdminUi.jsx';
+import { apiFieldErrors } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 /**
  * "إدارة الأسعار": the price list of "أسعارنا" on the website (/pricing) and in the mobile app, both

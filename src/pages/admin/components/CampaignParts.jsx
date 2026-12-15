@@ -1,26 +1,13 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
+import { AdminInput, AdminSelect } from '../../../components/ui/AdminFields.jsx';
 import { adminApi } from '../../../api/admin/index.js';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { usePagesList } from '../../../features/content-pages/content-pages-store.js';
 import { Chip, Field } from './AdminUi.jsx';
+import { DESTINATION_OPTIONS, EMPTY_DESTINATION, serviceOf, STATUS } from './campaign-utils.js';
 
 /** Building blocks of "إدارة الإشعارات": labels, destination picker, recipient search, counters. */
-
-export const PLATFORM_OPTIONS = [
-  { value: 'both', label: 'الموقع والتطبيق', icon: 'devices' },
-  { value: 'mobile', label: 'التطبيق فقط', icon: 'smartphone' },
-  { value: 'web', label: 'الموقع فقط', icon: 'computer' },
-];
-export const platformLabel = (value) => PLATFORM_OPTIONS.find((o) => o.value === value)?.label ?? value;
-
-export const STATUS = {
-  draft: { label: 'مسودة', tone: 'muted', icon: 'edit_note' },
-  queued: { label: 'في انتظار الإرسال', tone: 'navy', icon: 'schedule' },
-  sending: { label: 'جارٍ الإرسال', tone: 'orange', icon: 'send' },
-  sent: { label: 'اكتمل الإرسال', tone: 'success', icon: 'check_circle' },
-  failed: { label: 'متوقف (خطأ)', tone: 'danger', icon: 'error' },
-};
 
 export function StatusChip({ status }) {
   const s = STATUS[status] ?? STATUS.draft;
@@ -31,86 +18,6 @@ export function StatusChip({ status }) {
   );
 }
 
-export const DESTINATION_OPTIONS = [
-  { value: '', label: 'بدون (يفتح الإشعار في صندوق الإشعارات)' },
-  { value: 'home', label: 'الصفحة الرئيسية' },
-  { value: 'services', label: 'جميع الخدمات' },
-  { value: 'service', label: 'خدمة محددة' },
-  { value: 'page', label: 'صفحة محتوى' },
-  { value: 'health-check', label: 'الفحص السريع' },
-  { value: 'terms', label: 'الشروط والأحكام' },
-  { value: 'privacy', label: 'سياسة الخصوصية' },
-  { value: 'link', label: 'رابط خارجي (https)' },
-];
-
-export const EMPTY_DESTINATION = { screen: '', serviceId: '', path: '', pageKey: '', url: '' };
-
-/**
- * Form value -> API value (null = none). A service is sent by its stable id (its address is
- * resolved when the notification is sent and opened, so a later slug change never breaks it); the
- * slug path is sent only for an older campaign whose service could not be matched.
- */
-export function toApiDestination(value) {
-  if (!value?.screen) return null;
-  if (value.screen === 'service') return value.serviceId ? { screen: 'service', serviceId: value.serviceId } : { screen: 'service', path: value.path };
-  if (value.screen === 'page') return { screen: 'page', pageKey: value.pageKey };
-  if (value.screen === 'link') return { screen: 'link', url: value.url.trim() };
-  return { screen: value.screen };
-}
-
-/** API value -> form value. */
-export const fromApiDestination = (value) =>
-  value
-    ? { screen: value.screen, serviceId: value.serviceId ?? '', path: value.path ?? '', pageKey: value.pageKey ?? '', url: value.url ?? '' }
-    : { ...EMPTY_DESTINATION };
-
-/** Titles of the published content pages by key (page destinations). */
-export function usePageTitles() {
-  const { data } = usePagesList();
-  return useMemo(() => new Map((data ?? []).map((page) => [page.key, page.title])), [data]);
-}
-
-export function isSafeHttpsUrl(value) {
-  if (!value || value.length > 500 || /[\s"'<>\\]/.test(value)) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password && Boolean(url.hostname);
-  } catch {
-    return false;
-  }
-}
-
-/** "company-formation/new-company" for every service, from the admin flat list. */
-export function useServiceSlugPaths(services) {
-  return useMemo(() => {
-    const byId = new Map((services ?? []).map((s) => [s.id, s]));
-    return (services ?? []).map((service) => {
-      const slugs = [];
-      const titles = [];
-      let node = service;
-      let guard = 0;
-      while (node && guard++ < 50) {
-        slugs.unshift(node.slug);
-        titles.unshift(node.title);
-        node = node.parentId ? byId.get(node.parentId) : null;
-      }
-      return { id: service.id, path: slugs.join('/'), label: titles.join(' › '), depth: service.depth, isActive: service.isActive };
-    });
-  }, [services]);
-}
-
-/** Service of a destination: by its id, else (older campaigns) by its slug path. */
-const serviceOf = (value, servicePaths) =>
-  (value.serviceId && servicePaths?.find((s) => s.id === value.serviceId)) || (value.path && servicePaths?.find((s) => s.path === value.path)) || null;
-
-export function describeDestination(value, servicePaths, pageTitles) {
-  if (!value) return 'صندوق الإشعارات';
-  if (value.screen === 'service') return serviceOf(value, servicePaths)?.label ?? `خدمة: ${value.path || value.serviceId}`;
-  if (value.screen === 'page') return `صفحة: ${pageTitles?.get(value.pageKey) ?? value.pageKey}`;
-  if (value.screen === 'link') return value.url;
-  return DESTINATION_OPTIONS.find((o) => o.value === value.screen)?.label ?? value.screen;
-}
-
 export function DestinationPicker({ label, hint, value, onChange, servicePaths, error }) {
   const id = useId();
   const { data: pages } = usePagesList();
@@ -118,19 +25,18 @@ export function DestinationPicker({ label, hint, value, onChange, servicePaths, 
   return (
     <div className="adm-stack adm-stack--sm">
       <Field label={label} hint={hint} error={error && !['service', 'page', 'link'].includes(value.screen) ? error : null} htmlFor={id}>
-        <select id={id} className="adm-input adm-select" value={value.screen} onChange={(e) => onChange({ ...EMPTY_DESTINATION, screen: e.target.value })}>
+        <AdminSelect id={id} value={value.screen} onChange={(e) => onChange({ ...EMPTY_DESTINATION, screen: e.target.value })}>
           {DESTINATION_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
           ))}
-        </select>
+        </AdminSelect>
       </Field>
       {value.screen === 'service' ? (
         <Field label="الخدمة" error={error} htmlFor={`${id}-svc`}>
-          <select
+          <AdminSelect
             id={`${id}-svc`}
-            className="adm-input adm-select"
             value={selectedServiceId}
             onChange={(e) => onChange({ ...value, serviceId: e.target.value, path: servicePaths.find((s) => s.id === e.target.value)?.path ?? '' })}
             aria-invalid={Boolean(error)}>
@@ -142,12 +48,12 @@ export function DestinationPicker({ label, hint, value, onChange, servicePaths, 
                 {`${'   '.repeat(s.depth)}${s.depth ? '↳ ' : ''}${s.label.split(' › ').pop()}${s.isActive ? '' : ' (غير مفعّلة)'}`}
               </option>
             ))}
-          </select>
+          </AdminSelect>
         </Field>
       ) : null}
       {value.screen === 'page' ? (
         <Field label="الصفحة" hint="الصفحات المنشورة. يفتح الإشعار الصفحة على رابطها الحالي حتى لو تغيّر لاحقاً." error={error} htmlFor={`${id}-page`}>
-          <select id={`${id}-page`} className="adm-input adm-select" value={value.pageKey} onChange={(e) => onChange({ ...value, pageKey: e.target.value })} aria-invalid={Boolean(error)}>
+          <AdminSelect id={`${id}-page`} value={value.pageKey} onChange={(e) => onChange({ ...value, pageKey: e.target.value })} aria-invalid={Boolean(error)}>
             <option value="" disabled>
               اختر صفحة…
             </option>
@@ -156,14 +62,13 @@ export function DestinationPicker({ label, hint, value, onChange, servicePaths, 
                 {page.title}
               </option>
             ))}
-          </select>
+          </AdminSelect>
         </Field>
       ) : null}
       {value.screen === 'link' ? (
         <Field label="الرابط" error={error} htmlFor={`${id}-url`}>
-          <input
+          <AdminInput
             id={`${id}-url`}
-            className="adm-input"
             dir="ltr"
             placeholder="https://…"
             value={value.url}
@@ -194,17 +99,17 @@ export function LengthCounter({ value, max, recommended }) {
  */
 export function UserPicker({ value, onChange, error }) {
   const [query, setQuery] = useState('');
-  const [state, setState] = useState({ status: 'idle', items: [], error: null });
+  const [results, setState] = useState({ status: 'idle', items: [], error: null });
   const [open, setOpen] = useState(false);
   const listId = useId();
   const boxRef = useRef(null);
 
+  // Fewer than 2 characters: nothing is searched and nothing is listed.
+  const tooShort = query.trim().length < 2;
+  const state = tooShort ? { status: 'idle', items: [], error: null } : results;
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) {
-      setState({ status: 'idle', items: [], error: null });
-      return undefined;
-    }
+    if (q.length < 2) return undefined;
     let active = true;
     const timer = window.setTimeout(() => {
       setState((s) => ({ ...s, status: 'loading' }));
@@ -252,8 +157,7 @@ export function UserPicker({ value, onChange, error }) {
       <div className="adm-combobox" ref={boxRef}>
         <div className="adm-search">
           <Icon name="person_search" size={20} />
-          <input
-            className="adm-input"
+          <AdminInput
             type="search"
             role="combobox"
             aria-expanded={open && query.trim().length >= 2}

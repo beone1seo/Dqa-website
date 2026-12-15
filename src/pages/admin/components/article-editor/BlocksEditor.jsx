@@ -66,7 +66,7 @@ export function BlocksEditor({ blocks, onChange, errors, linkTargets, readOnly =
                 maxLength={LIMITS.heading}
                 onChange={(event) => update(index, { text: event.target.value })}
                 error={error}
-                className="adm-input adm-block__heading"
+                className="adm-block__heading"
                 readOnly={readOnly}
               />
             ) : null}

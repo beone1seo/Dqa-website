@@ -8,7 +8,7 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/S
 import { useAuth } from '../../context/auth/auth-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { useLegalInfo } from '../../features/content-pages/content-pages-store.js';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { useLegalLinkProps } from '../../routes/legalNavigation.js';
 import { ROUTES } from '../../routes/routeConfig.js';

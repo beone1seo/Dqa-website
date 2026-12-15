@@ -6,7 +6,9 @@ import { SOCIAL_ICONS } from '../../features/contact/social-icons.js';
 import { SocialIcon } from '../../features/contact/SocialLinks.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
-import { apiFieldErrors, Button, CardsSkeleton, ErrorState, formatDate, IconButton, SelectInput, Switch, TextInput, useToast } from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, ErrorState, IconButton, SelectInput, Switch, TextInput } from './components/AdminUi.jsx';
+import { apiFieldErrors, formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 /**
  * "بيانات التواصل": phones, WhatsApp numbers, emails, office address and social links shown by the

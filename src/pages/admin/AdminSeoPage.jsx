@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { AdminInput } from '../../components/ui/AdminFields.jsx';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { assetUrl } from '../../features/catalog/catalog-utils.js';
@@ -8,21 +9,9 @@ import { SEO_GROUPS, SITE_NAME } from '../../features/seo/seo-pages.js';
 import { invalidateSeo } from '../../features/seo/seo-store.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ImageField } from './components/AdminPickers.jsx';
-import {
-  apiFieldErrors,
-  Button,
-  Chip,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  formatDate,
-  RowsSkeleton,
-  CardsSkeleton,
-  SelectInput,
-  Switch,
-  TextInput,
-  useToast,
-} from './components/AdminUi.jsx';
+import { Button, Chip, Dialog, EmptyState, ErrorState, RowsSkeleton, CardsSkeleton, SelectInput, Switch, TextInput } from './components/AdminUi.jsx';
+import { apiFieldErrors, formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 /**
  * "إدارة SEO": the SEO settings of every website page (title, description, keywords, canonical,
@@ -202,10 +191,13 @@ export function SeoEditor({ page, onSaved, onReset, toast }) {
   const [confirm, setConfirm] = useState(null); // 'restore' | 'delete'
   const [resetting, setResetting] = useState(false);
 
-  useEffect(() => {
+  // New saved values (after a save, a restore or another page): the form starts from them again.
+  const [formFor, setFormFor] = useState(initial);
+  if (formFor !== initial) {
+    setFormFor(initial);
     setForm(initial);
     setErrors({});
-  }, [initial]);
+  }
 
   const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(initial), [form, initial]);
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
@@ -584,12 +576,15 @@ function RedirectsPanel() {
 function AddPageDialog({ open, existingKeys, onClose, onAdd }) {
   const [form, setForm] = useState({ label: '', key: '', path: '' });
   const [errors, setErrors] = useState({});
-  useEffect(() => {
+  // Every opening starts with an empty form.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (open) {
       setForm({ label: '', key: '', path: '' });
       setErrors({});
     }
-  }, [open]);
+  }
 
   const submit = () => {
     const found = {};
@@ -656,14 +651,20 @@ export default function AdminSeoPage() {
   const [query, setQuery] = useState('');
   const toast = useToast();
 
-  const load = useCallback(() => {
-    setState((s) => ({ ...s, status: 'loading', error: null }));
+  const fetchPages = useCallback(() => {
     adminApi
       .seoPages()
       .then((data) => setState({ status: 'success', data, error: null }))
       .catch((error) => setState((s) => ({ status: 'error', data: s.data, error })));
   }, []);
-  useEffect(load, [load]);
+  /** Reload (retry, after changes): loading state first, then the same request. */
+  const load = useCallback(() => {
+    setState((s) => ({ ...s, status: 'loading', error: null }));
+    fetchPages();
+  }, [fetchPages]);
+  useEffect(() => {
+    fetchPages();
+  }, [fetchPages]);
 
   // Every page from the backend registry (with its defaults and custom values), plus a page being added.
   const pages = useMemo(() => {
@@ -701,7 +702,7 @@ export default function AdminSeoPage() {
             <nav className="adm-card adm-seo-pages" aria-label="صفحات الموقع">
               <div className="adm-search">
                 <Icon name="search" size={20} />
-                <input className="adm-input" type="search" placeholder="ابحث عن صفحة…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="ابحث عن صفحة" />
+                <AdminInput type="search" placeholder="ابحث عن صفحة…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="ابحث عن صفحة" />
               </div>
               {filtered.length === 0 ? <EmptyState icon="search_off" title="لا توجد صفحات مطابقة" /> : null}
               {SEO_GROUPS.map((group) => {

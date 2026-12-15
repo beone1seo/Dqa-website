@@ -1,25 +1,14 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 
+import { AdminInput, AdminSelect } from '../../components/ui/AdminFields.jsx';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import {
-  describeDestination,
-  DestinationPicker,
-  EMPTY_DESTINATION,
-  fromApiDestination,
-  isSafeHttpsUrl,
-  LengthCounter,
-  PLATFORM_OPTIONS,
-  platformLabel,
-  StatTile,
-  StatusChip,
-  toApiDestination,
-  UserPicker,
-  usePageTitles,
-  useServiceSlugPaths,
-} from './components/CampaignParts.jsx';
-import { Button, DetailsSkeleton, Dialog, EmptyState, ErrorState, formatDate, SelectInput, TableSkeleton, TextInput, useToast } from './components/AdminUi.jsx';
+import { DestinationPicker, LengthCounter, StatTile, StatusChip, UserPicker } from './components/CampaignParts.jsx';
+import { describeDestination, EMPTY_DESTINATION, fromApiDestination, isSafeHttpsUrl, PLATFORM_OPTIONS, platformLabel, toApiDestination, usePageTitles, useServiceSlugPaths } from './components/campaign-utils.js';
+import { Button, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, TableSkeleton, TextInput } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 /**
  * "إدارة الإشعارات": compose an announcement, save it as a draft, then send it after a
@@ -303,8 +292,10 @@ function Composer({ form, setForm, limits, channels, servicePaths, onSaved, onSe
 function ConfirmSendDialog({ campaign, channels, servicePaths, onClose, onSent, toast }) {
   const pageTitles = usePageTitles();
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState(null);
-  useEffect(() => setError(null), [campaign]);
+  // The last failure, shown only while the same campaign is being confirmed (another one starts clean).
+  const [failure, setFailure] = useState(null);
+  const error = failure && failure.campaign === campaign ? failure.message : null;
+  const setError = (message) => setFailure(message ? { campaign, message } : null);
   if (!campaign) return null;
 
   const send = async () => {
@@ -390,7 +381,8 @@ function ConfirmSendDialog({ campaign, channels, servicePaths, onClose, onSent, 
 // ---------------------------------------------------------------- details
 function CampaignDetailsDialog({ id, servicePaths, onClose, onEdit, onResume, onDeleted, toast }) {
   const pageTitles = usePageTitles();
-  const [state, setState] = useState({ status: 'loading', campaign: null, error: null });
+  // Results carry the id they were loaded for: another id shows "loading" until its own data arrive.
+  const [loaded, setLoaded] = useState({ id: null, status: 'loading', campaign: null, error: null });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -399,17 +391,15 @@ function CampaignDetailsDialog({ id, servicePaths, onClose, onEdit, onResume, on
     let active = true;
     adminApi
       .campaign(id)
-      .then((data) => active && setState({ status: 'success', campaign: data.campaign, error: null }))
-      .catch((error) => active && setState((s) => ({ status: 'error', campaign: s.campaign, error })));
+      .then((data) => active && setLoaded({ id, status: 'success', campaign: data.campaign, error: null }))
+      .catch((error) => active && setLoaded((s) => ({ id, status: 'error', campaign: s.id === id ? s.campaign : null, error })));
     return () => {
       active = false;
     };
   }, [id]);
 
-  useEffect(() => {
-    setState({ status: 'loading', campaign: null, error: null });
-    return load();
-  }, [load]);
+  useEffect(() => load(), [load]);
+  const state = loaded.id === id ? loaded : { id, status: 'loading', campaign: null, error: null };
 
   // Live progress while the background sender works.
   const status = state.campaign?.status;
@@ -647,8 +637,7 @@ function History({ refreshKey, onOpen }) {
       <div className="adm-toolbar">
         <div className="adm-search">
           <Icon name="search" size={20} />
-          <input
-            className="adm-input"
+          <AdminInput
             type="search"
             placeholder="ابحث في العنوان أو النص…"
             value={search}
@@ -659,8 +648,7 @@ function History({ refreshKey, onOpen }) {
             aria-label="ابحث في الإشعارات"
           />
         </div>
-        <select
-          className="adm-input adm-input--sm adm-select"
+        <AdminSelect size="sm"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
@@ -673,7 +661,7 @@ function History({ refreshKey, onOpen }) {
           <option value="sending">جارٍ الإرسال</option>
           <option value="sent">اكتمل الإرسال</option>
           <option value="failed">متوقف</option>
-        </select>
+        </AdminSelect>
       </div>
 
       {state.status === 'loading' && !data ? (

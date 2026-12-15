@@ -3,12 +3,15 @@ import { Link, useParams } from 'react-router-dom';
 
 import { adminApi } from '../../api/admin/index.js';
 import { useInbox } from '../../context/inbox/inbox-context.js';
+import { priceText } from '../../components/shared/price-text.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { MessageBlocks } from '../../features/questionnaire/MessageBlocks.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { openBlob } from '../../utils/files.js';
-import { Button, CardsSkeleton, Chip, DetailsSkeleton, EmptyState, ErrorState, formatDate, useToast } from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, DetailsSkeleton, EmptyState, ErrorState } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 import { AssignForm, DqaFilesList, FileEditDialog, FileUploadDialog, MessageForm, MessageList, OfferCard, OfferDialog, StatusDialog, Timeline } from './components/ReviewRequestParts.jsx';
 import { DOCUMENT_STAGE_LABELS, TRANSACTION_VOLUME_LABELS, displayPhone, formatBytes, n, statusTone, waitingFor } from './reviewRequestLabels.js';
 
@@ -290,6 +293,15 @@ export default function AdminReviewRequestDetailPage() {
                           <Icon name="check_circle" size={18} />
                           {item.answer}
                         </p>
+                        {item.price ? (
+                          <p className="req-answers__price">
+                            <Icon name="sell" size={16} />
+                            <span>
+                              سعر الاختيار عند الطلب: <strong>{priceText(item.price)}</strong>
+                              {item.price.label ? <span className="req-answers__price-label">{item.price.label}</span> : null}
+                            </span>
+                          </p>
+                        ) : null}
                         {item.blocks.length ? (
                           <details className="req-answers__more">
                             <summary>الرسالة التي ظهرت للعميل</summary>

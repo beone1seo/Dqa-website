@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { useAdminAccess } from '../../features/admin-access/admin-access-store.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { PermissionMatrix, PermissionSummary } from './components/PermissionMatrix.jsx';
-import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, SelectInput, TextInput, apiFieldErrors, formatDate, useToast } from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, SelectInput, TextInput } from './components/AdminUi.jsx';
+import { apiFieldErrors, formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 const STATUS = { active: { label: 'نشط', tone: 'success' }, inactive: { label: 'موقوف', tone: 'muted' } };
 const INVITATION_STATUS = {
@@ -67,56 +69,110 @@ function AccessEditor({ catalog, roles, value, onChange, limit, errors }) {
   );
 }
 
+const MIN_QUERY = 2;
+
+/** Why an account found by the search can't be invited (null: it can). Same rules as the server. */
+function blockedReason(item) {
+  if (item.self) return 'هذا حسابك';
+  if (item.membership === 'inactive') return 'مسؤول موقوف (أعد تفعيله من القائمة)';
+  if (item.membership) return 'مسؤول بالفعل';
+  if (item.pendingInvitation) return 'لديه دعوة معلقة';
+  if (!item.account.verified) return 'لم يؤكد بريده الإلكتروني';
+  return null;
+}
+
+/**
+ * Invite an existing account: search registered emails by any part of the address (on the
+ * server, never a download of every email), pick one result, choose its access, send. The search
+ * field only changes when typed in or when its own clear button is clicked.
+ */
 function InviteDialog({ open, onClose, catalog, roles, limit, onInvited }) {
-  const [email, setEmail] = useState('');
-  const [account, setAccount] = useState(null);
+  const [query, setQuery] = useState('');
+  const [queryError, setQueryError] = useState(null);
+  const [search, setSearch] = useState({ status: 'idle', accounts: [], hasMore: false, error: null, query: '' });
+  const [selected, setSelected] = useState(null);
   const [access, setAccess] = useState(emptyAccess);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const inputRef = useRef(null);
+  const searchSeq = useRef(0);
+  const inputId = useId();
+  const resultsId = useId();
+
+  const reset = () => {
+    searchSeq.current += 1;
+    setQuery('');
+    setQueryError(null);
+    setSearch({ status: 'idle', accounts: [], hasMore: false, error: null, query: '' });
+    setSelected(null);
+    setAccess(emptyAccess);
+    setError(null);
+  };
 
   const close = () => {
     if (busy) return;
-    setEmail('');
-    setAccount(null);
-    setAccess(emptyAccess);
-    setError(null);
+    reset();
     onClose();
   };
 
-  const lookup = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      setAccount(await adminApi.lookupAccount(email.trim()));
-    } catch (err) {
-      setAccount(null);
-      setError(err);
-    } finally {
-      setBusy(false);
+  const runSearch = async () => {
+    const term = query.trim();
+    if (term.length < MIN_QUERY) {
+      setQueryError(`اكتب ${MIN_QUERY.toLocaleString('ar-EG')} أحرف على الأقل من البريد الإلكتروني`);
+      return;
     }
+    if (/\s/.test(term)) {
+      setQueryError('البريد الإلكتروني لا يحتوي على مسافات');
+      return;
+    }
+    setQueryError(null);
+    setError(null);
+    setSelected(null);
+    const seq = ++searchSeq.current;
+    setSearch((s) => ({ ...s, status: 'loading', error: null, query: term }));
+    try {
+      const result = await adminApi.searchAccounts(term);
+      if (seq !== searchSeq.current) return;
+      setSearch({ status: 'success', accounts: result.accounts ?? [], hasMore: Boolean(result.hasMore), error: null, query: term });
+    } catch (err) {
+      if (seq !== searchSeq.current) return;
+      setSearch({ status: 'error', accounts: [], hasMore: false, error: err, query: term });
+    }
+  };
+
+  const clearQuery = () => {
+    searchSeq.current += 1;
+    setQuery('');
+    setQueryError(null);
+    setSearch({ status: 'idle', accounts: [], hasMore: false, error: null, query: '' });
+    setSelected(null);
+    setError(null);
+    inputRef.current?.focus();
   };
 
   const send = async () => {
+    if (!selected) return;
     setBusy(true);
     setError(null);
     try {
-      await adminApi.invite({ email: email.trim(), ...accessBody(access) });
+      await adminApi.invite({ email: selected.account.email, ...accessBody(access) });
       setBusy(false);
       onInvited();
-      close();
+      reset();
+      onClose();
     } catch (err) {
       setError(err);
       setBusy(false);
     }
   };
 
-  const blocked = account && (account.self || account.membership || account.pendingInvitation || !account.account.verified);
   const errors = apiFieldErrors(error);
+  const searching = search.status === 'loading';
   return (
     <Dialog
       open={open}
       title="دعوة مسؤول"
-      description="يجب أن يكون للمدعو حساب مسجل في دقة. لن يحصل على أي صلاحية قبل قبول الدعوة من حسابه."
+      description="ابحث بجزء من البريد الإلكتروني لحساب مسجل في دقة. لن يحصل المدعو على أي صلاحية قبل قبول الدعوة من حسابه."
       onClose={close}
       busy={busy}
       size="lg"
@@ -125,45 +181,120 @@ function InviteDialog({ open, onClose, catalog, roles, limit, onInvited }) {
           <Button variant="ghost" onClick={close} disabled={busy}>
             إلغاء
           </Button>
-          <Button icon="send" onClick={send} busy={busy} disabled={!account || Boolean(blocked)}>
+          <Button icon="send" onClick={send} busy={busy} disabled={!selected}>
             إرسال الدعوة
           </Button>
         </>
       }>
       <div className="adm-stack">
-        <div className="adm-row adm-row--end">
-          <TextInput
-            label="البريد الإلكتروني للحساب"
-            type="email"
-            dir="ltr"
-            value={email}
-            error={errors.email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setAccount(null);
-            }}
-          />
-          <Button variant="secondary" icon="person_search" onClick={lookup} busy={busy && !account} disabled={!email.trim()}>
+        <form
+          className="adm-row adm-row--end adm-account-search"
+          role="search"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void runSearch();
+          }}>
+          <div className={`adm-field${queryError ? ' has-error' : ''}`}>
+            <div className="adm-account-search__box">
+              <TextInput
+                label="البريد الإلكتروني للحساب"
+                ref={inputRef}
+                id={inputId}
+                type="text"
+                inputMode="email"
+                dir="ltr"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={254}
+                placeholder="مثال: ahm"
+                value={query}
+                aria-invalid={Boolean(queryError)}
+                aria-describedby={`${inputId}-note`}
+                aria-controls={resultsId}
+                data-autofocus
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {query ? (
+                <button type="button" className="adm-account-search__clear" aria-label="مسح البحث" title="مسح البحث" onClick={clearQuery}>
+                  <Icon name="close" size={18} />
+                </button>
+              ) : null}
+            </div>
+            {queryError ? (
+              <p id={`${inputId}-note`} className="adm-field__error" role="alert">
+                {queryError}
+              </p>
+            ) : (
+              <p id={`${inputId}-note`} className="adm-field__hint">
+                يبحث في أي جزء من العنوان، مثل «ahm» أو «@gmail».
+              </p>
+            )}
+          </div>
+          <Button type="submit" variant="secondary" icon="person_search" busy={searching} disabled={busy}>
             بحث
           </Button>
-        </div>
-        {error && !Object.keys(errors).length ? <p className="adm-alert">{error.message}</p> : null}
-        {account ? (
-          <div className="adm-card adm-stack">
-            <div className="adm-row adm-row--wrap">
-              <Icon name="person" size={20} />
-              <strong>{account.account.name || account.account.email}</strong>
-              <span className="adm-muted" dir="ltr">
-                {account.account.email}
-              </span>
+        </form>
+
+        <div id={resultsId} aria-live="polite" aria-busy={searching || undefined}>
+          {searching ? (
+            <div className="adm-account-search__status">
+              <span className="adm-spinner adm-spinner--sm" aria-hidden="true" />
+              جارٍ البحث…
             </div>
-            {account.self ? <p className="adm-alert">لا يمكنك دعوة نفسك.</p> : null}
-            {account.membership ? <p className="adm-alert">هذا الحساب مسؤول بالفعل{account.membership === 'inactive' ? ' (موقوف، أعد تفعيله من القائمة)' : ''}.</p> : null}
-            {account.pendingInvitation ? <p className="adm-alert">توجد دعوة معلقة لهذا الحساب بالفعل.</p> : null}
-            {!account.account.verified ? <p className="adm-alert">هذا الحساب لم يؤكد بريده الإلكتروني بعد.</p> : null}
-          </div>
+          ) : null}
+          {search.status === 'error' ? <ErrorState error={search.error} onRetry={() => void runSearch()} /> : null}
+          {search.status === 'success' && search.accounts.length === 0 ? (
+            <EmptyState icon="person_search" title="لا توجد حسابات مطابقة" text={`لا يوجد حساب مسجل يحتوي بريده على «${search.query}».`} />
+          ) : null}
+          {search.status === 'success' && search.accounts.length > 0 ? (
+            <div className="adm-stack adm-stack--sm">
+              <ul className="adm-account-results" role="radiogroup" aria-label="نتائج البحث">
+                {search.accounts.map((item) => {
+                  const reason = blockedReason(item);
+                  const isSelected = selected?.account.id === item.account.id;
+                  return (
+                    <li key={item.account.id}>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        aria-disabled={Boolean(reason) || undefined}
+                        className={`adm-account-results__item${isSelected ? ' is-selected' : ''}${reason ? ' is-blocked' : ''}`}
+                        onClick={() => {
+                          if (reason || busy) return;
+                          setSelected(item);
+                          setError(null);
+                        }}>
+                        <Icon name={isSelected ? 'radio_button_checked' : 'radio_button_unchecked'} size={20} />
+                        <span className="adm-account-results__text">
+                          <strong>{item.account.name || item.account.email}</strong>
+                          <span className="adm-muted" dir="ltr">
+                            {item.account.email}
+                          </span>
+                        </span>
+                        {reason ? <Chip tone={item.pendingInvitation && !item.membership ? 'orange' : 'muted'}>{reason}</Chip> : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {search.hasMore ? <p className="adm-field__hint">تظهر أول {search.accounts.length.toLocaleString('ar-EG')} نتيجة فقط، اكتب جزءاً أطول لتضييق البحث.</p> : null}
+            </div>
+          ) : null}
+        </div>
+
+        {error && !Object.keys(errors).length ? <p className="adm-alert">{error.message}</p> : null}
+        {errors.email ? <p className="adm-alert">{errors.email}</p> : null}
+        {selected ? (
+          <>
+            <p className="adm-muted">
+              دعوة <strong>{selected.account.name || selected.account.email}</strong> (<span dir="ltr">{selected.account.email}</span>) بالصلاحيات التالية:
+            </p>
+            <AccessEditor catalog={catalog} roles={roles} value={access} onChange={setAccess} limit={limit} errors={errors} />
+          </>
         ) : null}
-        {account && !blocked ? <AccessEditor catalog={catalog} roles={roles} value={access} onChange={setAccess} limit={limit} errors={errors} /> : null}
       </div>
     </Dialog>
   );

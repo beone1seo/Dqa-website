@@ -7,7 +7,7 @@ import { SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.js
 import { TextArea } from '../../components/ui/index.js';
 import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';

@@ -7,7 +7,8 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { adminReviewRequestPath } from '../../routes/routeConfig.js';
 import { ServicePicker } from './components/AdminPickers.jsx';
-import { Button, Chip, EmptyState, ErrorState, SelectInput, StatsSkeleton, TableSkeleton, TextInput, formatDate } from './components/AdminUi.jsx';
+import { Button, Chip, EmptyState, ErrorState, SelectInput, StatsSkeleton, TableSkeleton, TextInput } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
 import { ASSIGNED_OPTIONS, REQUEST_SOURCES, REVIEW_STATUSES, SORT_OPTIONS, displayPhone, n, statusTone, waitingFor } from './reviewRequestLabels.js';
 
 const LIMITS = [10, 20, 50, 100];
@@ -60,7 +61,7 @@ function Pagination({ data, limit, onPage, onLimit }) {
         صفحة {n(data.page)} من {n(data.totalPages)} • {n(data.total)} طلب
       </span>
       <div className="adm-row adm-row--wrap">
-        <SelectInput aria-label="عدد الطلبات في الصفحة" className="adm-input adm-input--sm adm-select" value={limit} onChange={(event) => onLimit(Number(event.target.value))}>
+        <SelectInput aria-label="عدد الطلبات في الصفحة" size="sm" value={limit} onChange={(event) => onLimit(Number(event.target.value))}>
           {LIMITS.map((size) => (
             <option key={size} value={size}>
               {size} لكل صفحة

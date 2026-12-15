@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { adminApi } from '../../../api/admin/index.js';
-import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, formatDate, IconButton, TextInput } from './AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, TextInput } from './AdminUi.jsx';
+import { formatDate } from './admin-format.js';
 import { moveItem } from './calculator-admin-utils.js';
 import { ErrorList } from './CalculatorEditors.jsx';
 

@@ -8,7 +8,8 @@ import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
 import { usePageHref } from '../../../features/content-pages/content-pages-store.js';
 import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
-import { ServiceVisual, usesImage } from '../../services/ServiceBits.jsx';
+import { ServiceVisual } from '../../services/ServiceBits.jsx';
+import { usesImage } from '../../services/service-visual.js';
 import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
 import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
 

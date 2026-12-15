@@ -1,9 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
+import { AdminFileInput, AdminInput, AdminSelect } from '../../../components/ui/AdminFields.jsx';
 import { adminApi } from '../../../api/admin/index.js';
 import { Icon } from '../../../design-system/Icon.jsx';
 import { assetUrl } from '../../../features/catalog/catalog-utils.js';
 import { Button, Field } from './AdminUi.jsx';
+import { useServicePaths } from './use-service-paths.js';
 
 // ---------------------------------------------------------------- icons
 let iconsRequest = null;
@@ -45,7 +47,7 @@ export function IconPicker({ label = 'الأيقونة', value, onChange, error,
         </button>
         {open ? (
           <div id={listId} className="adm-iconpick__panel">
-            <input className="adm-input adm-input--sm" placeholder="ابحث باسم الأيقونة (بالإنجليزية)" value={filter} onChange={(event) => setFilter(event.target.value)} dir="ltr" />
+            <AdminInput size="sm" placeholder="ابحث باسم الأيقونة (بالإنجليزية)" value={filter} onChange={(event) => setFilter(event.target.value)} dir="ltr" />
             <div className="adm-iconpick__grid" role="listbox" aria-label="الأيقونات">
               {shown.map((name) => (
                 <button
@@ -104,9 +106,9 @@ export function ImageField({ label = 'الصورة (اختياري)', value, onC
   return (
     <Field label={label} error={uploadError || error} hint={hint}>
       <div className="adm-image">
-        <div className={`adm-image__preview${wide ? ' adm-image__preview--wide' : ''}`}>{preview ? <img src={preview} alt="" /> : <Icon name="image" size={28} />}</div>
+        <div className={`adm-image__preview${wide ? ' adm-image__preview--wide' : ''}`}>{preview ? <img src={preview} alt={`معاينة ${label.replace(/\s*\(اختياري\)$/, '')}`} /> : <Icon name="image" size={28} />}</div>
         <div className="adm-image__controls">
-          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(event) => void upload(event.target.files?.[0])} />
+          <AdminFileInput ref={fileRef} accept="image/png,image/jpeg,image/webp" onChange={(event) => void upload(event.target.files?.[0])} />
           <div className="adm-row">
             <Button variant="secondary" icon="upload" busy={uploading} onClick={() => fileRef.current?.click()}>
               رفع صورة
@@ -117,8 +119,7 @@ export function ImageField({ label = 'الصورة (اختياري)', value, onC
               </Button>
             ) : null}
           </div>
-          <input
-            className="adm-input adm-input--sm"
+          <AdminInput size="sm"
             dir="ltr"
             placeholder="https://…"
             value={value}
@@ -132,25 +133,6 @@ export function ImageField({ label = 'الصورة (اختياري)', value, onC
 }
 
 // ---------------------------------------------------------------- services
-/** Full path ("الخدمة › الفرعية › …") of every service, from the admin flat list. */
-export function useServicePaths(services) {
-  return useMemo(() => {
-    const byId = new Map((services ?? []).map((s) => [s.id, s]));
-    const paths = new Map();
-    for (const service of services ?? []) {
-      const parts = [];
-      let node = service;
-      let guard = 0;
-      while (node && guard++ < 50) {
-        parts.unshift(node.title);
-        node = node.parentId ? byId.get(node.parentId) : null;
-      }
-      paths.set(service.id, parts.join(' › '));
-    }
-    return paths;
-  }, [services]);
-}
-
 /**
  * Pick a service at any depth. Options are indented by depth and searchable by their full path;
  * inactive services are marked.
@@ -160,7 +142,7 @@ export function ServicePicker({ label = 'الخدمة', services, value, onChang
   const paths = useServicePaths(services);
   return (
     <Field label={label} error={error} htmlFor={id}>
-      <select id={id} className="adm-input adm-select" value={value ?? ''} onChange={(event) => onChange(event.target.value || null)} aria-invalid={Boolean(error)}>
+      <AdminSelect id={id} value={value ?? ''} onChange={(event) => onChange(event.target.value || null)} aria-invalid={Boolean(error)}>
         {allowNone ? <option value="">{noneLabel}</option> : <option value="" disabled>اختر خدمة…</option>}
         {(services ?? [])
           .filter((s) => !excludeIds?.has(s.id))
@@ -169,7 +151,7 @@ export function ServicePicker({ label = 'الخدمة', services, value, onChang
               {`${'   '.repeat(service.depth)}${service.depth ? '↳ ' : ''}${service.title}${service.isActive ? '' : ' (غير مفعّلة)'}`}
             </option>
           ))}
-      </select>
+      </AdminSelect>
     </Field>
   );
 }

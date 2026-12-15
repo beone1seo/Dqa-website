@@ -37,6 +37,15 @@ Do not restyle inputs in feature CSS. To change a state for the whole site, edit
 
 Import them from `src/components/ui` (there is an `index.js`) or from their own files.
 
+### Admin Dashboard
+
+The Dashboard keeps its own compact field style (`adm-input` in `styles/admin.css`), so it does not
+use `TextField`. Its controls still live in `src/components/ui`: `AdminFields.jsx` exports
+`AdminInput`, `AdminTextArea`, `AdminSelect`, `AdminSwitchInput` and `AdminFileInput` (props:
+`size` 'md' | 'sm', `invalid`, `className`; everything else, `ref` included, goes to the element).
+Dashboard pages use them directly, or through `TextInput` / `SelectInput` / `Switch` from
+`pages/admin/components/AdminUi.jsx`, which add the label, hint and error.
+
 ### Common `TextField` props (all wrappers accept them)
 
 - `label`: visible label, linked to the input.

@@ -15,12 +15,9 @@ import { assetUrl } from '../../features/catalog/catalog-utils.js';
  */
 export function ServiceVisual({ node, size = 22, className = '' }) {
   const image = node.visualType === 'image' ? assetUrl(node.imageUrl) : '';
-  if (image) return <img className={`svc-visual-img ${className}`.trim()} src={image} alt="" loading="lazy" />;
+  if (image) return <img className={`svc-visual-img ${className}`.trim()} src={image} alt={`صورة خدمة «${node.title}»`} loading="lazy" />;
   return <Icon name={node.icon || 'folder_open'} size={size} />;
 }
-
-/** True when ServiceVisual renders an image (containers drop their tinted icon background). */
-export const usesImage = (node) => node.visualType === 'image' && Boolean(node.imageUrl);
 
 /** Navy hero of a service page (reference 17): category badge, title, subtitle, text, optional header image. */
 export function ServiceHero({ badge, badgeIcon, title, subtitle, text, imageUrl }) {

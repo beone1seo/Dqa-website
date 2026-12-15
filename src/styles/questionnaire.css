@@ -158,3 +158,22 @@ button.adm-dest { border: 0; cursor: pointer; }
 .adm-block--result, .adm-block--help { border-inline-start-color: var(--adm-navy); }
 .adm-block--warning { border-inline-start-color: var(--adm-orange); }
 .adm-block__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------------------------------------------------------------- answer prices ("أسعارنا", per answer) */
+.answer-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: #fff4ea; border: 1px solid #fbd9bd; color: var(--color-navy-800); }
+.answer-price__title { display: inline-flex; align-items: center; gap: 4px; font: 700 12px/1.5 var(--font-arabic); color: var(--color-orange-700); }
+.answer-price__value { font: 800 14px/1.5 var(--font-arabic); color: #142b4f; }
+.answer-price__label { flex-basis: 100%; font: 500 12px/1.5 var(--font-arabic); color: #354766; overflow-wrap: anywhere; }
+.qst-answers__price { display: block; margin-top: 2px; font: 700 12.5px/1.5 var(--font-arabic); color: var(--color-orange-700); }
+.qst-answer-prices { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; border: 1px solid #fbd9bd; background: #fffaf5; }
+.qst-answer-prices__title { display: flex; align-items: center; gap: 6px; font: 700 14px/22px var(--font-arabic); color: #142b4f; }
+.qst-answer-prices__title .material-symbols-outlined { color: var(--color-orange-700); }
+.qst-answer-prices ul { display: flex; flex-direction: column; gap: 10px; }
+.qst-answer-prices li { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; padding-top: 10px; border-top: 1px dashed #fbd9bd; }
+.qst-answer-prices li:first-child { padding-top: 0; border-top: 0; }
+.qst-answer-prices__answer { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; font: 700 14px/1.6 var(--font-arabic); color: #142b4f; overflow-wrap: anywhere; }
+.qst-answer-prices__question { font: 500 12.5px/1.6 var(--font-arabic); color: #354766; }
+.qst-answer-prices__value { display: flex; flex-direction: column; align-items: flex-end; font: 500 12px/1.5 var(--font-arabic); color: #354766; text-align: end; }
+.qst-answer-prices__value strong { font: 800 15px/1.5 var(--font-arabic); color: var(--color-orange-700); white-space: nowrap; }
+.qst-answer-prices__note { font: 500 12px/1.6 var(--font-arabic); color: #354766; }
+@media (max-width: 479px) { .qst-answer-prices__value { align-items: flex-start; text-align: start; } }

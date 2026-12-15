@@ -6,7 +6,7 @@ import { fullTime, relativeTime } from '../../components/notifications/notificat
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { useInbox } from '../../context/inbox/inbox-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { messagePath, requestPath, ROUTES } from '../../routes/routeConfig.js';
 import { AccountTabs, ActionLink } from '../documents/DocumentsBits.jsx';

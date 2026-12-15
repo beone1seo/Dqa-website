@@ -7,10 +7,12 @@ import { invalidateCatalog } from '../../features/catalog/catalog-store.js';
 import { normalizeArabic } from '../../features/catalog/catalog-utils.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
-import { useServicePaths } from './components/AdminPickers.jsx';
-import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, RowsSkeleton, TextInput, useToast } from './components/AdminUi.jsx';
+import { useServicePaths } from './components/use-service-paths.js';
+import { Button, CardsSkeleton, Chip, Dialog, EmptyState, ErrorState, IconButton, RowsSkeleton, TextInput } from './components/AdminUi.jsx';
+import { useToast } from './components/use-toast.jsx';
 import { FlowQuestionDialog, FlowSettingsForm } from './components/FlowEditor.jsx';
 import { PricingRulesEditor } from './components/PricingRulesEditor.jsx';
+import { formatPrice } from './components/indicative-price-utils.js';
 import { FLOW_ACTIONS } from './flowActions.js';
 
 const count = (value) => value.toLocaleString('ar-EG');
@@ -278,6 +280,11 @@ function FlowManager({ serviceId, services, icons, toast }) {
                       {option.blocks.length ? (
                         <Chip tone="neutral" icon="chat">
                           {`${count(option.blocks.length)} رسالة`}
+                        </Chip>
+                      ) : null}
+                      {option.price ? (
+                        <Chip tone={option.price.missing ? 'danger' : option.price.available ? 'orange' : 'muted'} icon="sell" title={option.price.section || undefined}>
+                          {option.price.missing ? 'السعر المرتبط محذوف' : `${option.price.label} — ${formatPrice(option.price)}${option.price.available ? '' : ' (غير ظاهر)'}`}
                         </Chip>
                       ) : null}
                       <Destination action={option.action} numberOf={numberOf} questions={questions} serviceTitle={serviceTitle} />

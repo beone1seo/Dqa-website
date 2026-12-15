@@ -86,3 +86,9 @@
 /* ---------------------------------------------------------------- Dashboard: appointment of a reply */
 .adm-appointment { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--adm-border); border-radius: 12px; background: #fbfcfe; }
 .adm-appointment-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 600 13px/1.6 var(--font-arabic); color: var(--adm-navy); }
+
+/* Price of an answer as it was when the request was submitted (a copy, never recalculated). */
+.req-answers__price { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; padding: 6px 10px; border-radius: 10px; background: #fff4ea; border: 1px solid #fbd9bd; font: 500 13px/1.6 var(--font-arabic); color: #354766; }
+.req-answers__price .material-symbols-outlined { margin-top: 2px; color: var(--color-orange-700); }
+.req-answers__price strong { color: #142b4f; white-space: nowrap; }
+.req-answers__price-label { display: block; font-size: 12px; overflow-wrap: anywhere; }

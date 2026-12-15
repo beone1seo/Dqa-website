@@ -2,7 +2,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../context/auth/auth-context.js';
 import { useAdminAccess } from '../features/admin-access/admin-access-store.js';
-import { ADMIN_NAV } from '../layouts/AdminSidebar.jsx';
+import { ADMIN_NAV } from '../layouts/admin-nav.js';
 import { AdminLayout } from '../layouts/AdminLayout.jsx';
 import { CardsSkeleton, EmptyState, ErrorState } from '../pages/admin/components/AdminUi.jsx';
 import { returnPathOf } from './notificationDestinations.js';

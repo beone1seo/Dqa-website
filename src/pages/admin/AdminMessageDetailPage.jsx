@@ -7,20 +7,9 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CONTACT_MESSAGE_MAX } from '../../utils/contact-schemas.js';
-import {
-  apiFieldErrors,
-  Button,
-  CardsSkeleton,
-  Chip,
-  DetailsSkeleton,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  formatDate,
-  SelectInput,
-  TextInput,
-  useToast,
-} from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, TextInput } from './components/AdminUi.jsx';
+import { apiFieldErrors, formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 import { MessageExtras, ReplyExtrasFields } from './components/ReplyExtras.jsx';
 import { useReplyExtras } from './components/useReplyExtras.js';
 import { CONTACT_STATUSES, contactStatusTone } from './contactLabels.js';

@@ -5,7 +5,7 @@ import { assetUrl } from '../../features/catalog/catalog-utils.js';
 import { ContentBlocks, ContentPageStatus } from '../../features/content-pages/ContentBlocks.jsx';
 import { safeIcon } from '../../features/content-pages/content-utils.js';
 import { useContentPage } from '../../features/content-pages/content-pages-store.js';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 

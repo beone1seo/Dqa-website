@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { Icon } from '../../../design-system/Icon.jsx';
-import { ServicePicker, useServicePaths } from './AdminPickers.jsx';
+import { ServicePicker } from './AdminPickers.jsx';
+import { useServicePaths } from './use-service-paths.js';
 import { Button, Chip, SelectInput, TextInput } from './AdminUi.jsx';
 
 /**

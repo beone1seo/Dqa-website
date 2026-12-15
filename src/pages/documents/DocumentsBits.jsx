@@ -34,10 +34,10 @@ export function AccountTabs({ end }) {
   );
 }
 
-/** Link styled as the design's buttons: `primary` (orange) or `outline`. */
-export function ActionLink({ to, icon, children, variant = 'primary' }) {
+/** Link styled as the design's buttons: `primary` (orange) or `outline`. `title` describes where it leads. */
+export function ActionLink({ to, icon, title, children, variant = 'primary' }) {
   return (
-    <Link to={to} className={`mydocs-btn mydocs-btn--${variant}`}>
+    <Link title={title} to={to} className={`mydocs-btn mydocs-btn--${variant}`}>
       {icon && <Icon name={icon} size={20} />}
       <span>{children}</span>
     </Link>

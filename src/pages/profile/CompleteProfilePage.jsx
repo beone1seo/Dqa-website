@@ -5,7 +5,7 @@ import { FormAlert } from '../../components/shared/AuthBits.jsx';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
 import { PhoneInput, SelectField, TextField } from '../../components/ui/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';

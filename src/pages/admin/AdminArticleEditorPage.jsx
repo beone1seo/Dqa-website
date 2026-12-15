@@ -9,7 +9,9 @@ import { adminArticlePath, adminArticlePreviewPath, articlePath, ROUTES } from '
 import { ArticleImagePicker } from './components/article-editor/ArticleImagePicker.jsx';
 import { BlocksEditor } from './components/article-editor/BlocksEditor.jsx';
 import { bodyFromForm, EMPTY_FORM, formFromArticle, LIMITS, suggestSlug } from './components/article-editor/article-editor-utils.js';
-import { Button, Chip, DetailsSkeleton, ErrorState, Switch, TextInput, formatDate, useToast } from './components/AdminUi.jsx';
+import { Button, Chip, DetailsSkeleton, ErrorState, Switch, TextInput } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 const TABS = [
   { id: 'content', label: 'المحتوى', icon: 'article' },

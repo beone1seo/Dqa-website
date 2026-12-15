@@ -7,7 +7,7 @@ import { FormAlert, InlineLink } from '../../components/shared/AuthBits.jsx';
 import { PasswordStrengthMeter } from '../../components/shared/PasswordStrengthMeter.jsx';
 import { Button, PasswordInput } from '../../components/ui/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { AuthLayout } from '../../layouts/AuthLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';

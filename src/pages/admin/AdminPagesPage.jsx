@@ -12,21 +12,9 @@ import { ContentPageEditor } from './components/ContentPageEditor.jsx';
 import { newSection, SECTION_LABELS, toPayload } from './components/content-page-model.js';
 import { SlugChangeDialog, SlugField } from './components/SlugControls.jsx';
 import { normalizeSlug } from './components/slug-utils.js';
-import {
-  apiFieldErrors,
-  Button,
-  CardsSkeleton,
-  Chip,
-  Dialog,
-  ErrorState,
-  formatDate,
-  IconButton,
-  RowsSkeleton,
-  SelectInput,
-  Switch,
-  TextInput,
-  useToast,
-} from './components/AdminUi.jsx';
+import { Button, CardsSkeleton, Chip, Dialog, ErrorState, IconButton, RowsSkeleton, SelectInput, Switch, TextInput } from './components/AdminUi.jsx';
+import { apiFieldErrors, formatDate } from './components/admin-format.js';
+import { useToast } from './components/use-toast.jsx';
 
 /**
  * "إدارة الصفحات": the managed content pages, the single source of the website and the mobile app:

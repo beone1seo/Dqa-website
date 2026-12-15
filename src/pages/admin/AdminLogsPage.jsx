@@ -3,7 +3,8 @@ import { useDeferredValue, useEffect, useState } from 'react';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, Chip, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, TableSkeleton, TextInput, formatDate } from './components/AdminUi.jsx';
+import { Button, Chip, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, TableSkeleton, TextInput } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
 
 const MODULE_LABELS = {
   admins: 'المسؤولون والصلاحيات',

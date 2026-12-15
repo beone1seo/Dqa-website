@@ -8,7 +8,7 @@ import { Button } from '../../components/ui/index.js';
 import { useAuth } from '../../context/auth/auth-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { refreshAdminAccess } from '../../features/admin-access/admin-access-store.js';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { AuthLayout } from '../../layouts/AuthLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 

@@ -53,3 +53,15 @@ export function messagesOf(flow, answers) {
       return seen.has(key) ? false : seen.add(key);
     });
 }
+
+/** A price the backend returned for an answer (read live from "أسعارنا"); null when there is none. */
+export const answerPrice = (option) => (option?.price && Number(option.price.amount) > 0 ? option.price : null);
+
+/**
+ * The chosen answers that carry a price, in path order, for the result page. One entry per answer:
+ * prices are never added up (an answer's price is not the service's total).
+ */
+export const pricedAnswers = (flow, answers) =>
+  answered(flow, answers)
+    .filter(({ option }) => answerPrice(option))
+    .map(({ question, option }) => ({ question, option, price: answerPrice(option) }));

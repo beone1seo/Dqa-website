@@ -1,4 +1,4 @@
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 
 /**
  * SEO metadata of one service page (website only; the API sends `seo` to the website and never to

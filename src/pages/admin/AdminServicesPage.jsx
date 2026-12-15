@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { AdminInput } from '../../components/ui/AdminFields.jsx';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { invalidateCatalog } from '../../features/catalog/catalog-store.js';
 import { assetUrl, normalizeArabic } from '../../features/catalog/catalog-utils.js';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, Chip, EmptyState, ErrorState, IconButton, RowsSkeleton, useToast } from './components/AdminUi.jsx';
+import { Button, Chip, EmptyState, ErrorState, IconButton, RowsSkeleton } from './components/AdminUi.jsx';
+import { useToast } from './components/use-toast.jsx';
 import { DeleteServiceDialog, ServiceFormDialog } from './components/ServiceDialogs.jsx';
 
 /** Children per parent id ('' = main services), in display order. */
@@ -201,7 +203,7 @@ export default function AdminServicesPage() {
           <div className="adm-toolbar">
             <div className="adm-search">
               <Icon name="search" size={20} />
-              <input className="adm-input" type="search" placeholder="ابحث في الخدمات…" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="ابحث في الخدمات" />
+              <AdminInput type="search" placeholder="ابحث في الخدمات…" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="ابحث في الخدمات" />
             </div>
             <div className="adm-row">
               <Button variant="ghost" icon="unfold_more" onClick={expandAll}>

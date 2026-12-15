@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 
 import { useArticle } from '../../features/articles/article-data.js';
 import { useArticleHeadExtras } from '../../features/articles/article-head.js';
-import { useSeoOverride } from '../../features/seo/SeoManager.jsx';
+import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { useOldAddressRedirect } from '../../routes/useOldAddressRedirect.js';

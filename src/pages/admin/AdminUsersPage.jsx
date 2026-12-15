@@ -1,9 +1,11 @@
 import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 
+import { AdminInput, AdminSelect } from '../../components/ui/AdminFields.jsx';
 import { adminApi } from '../../api/admin/index.js';
 import { Icon } from '../../design-system/Icon.jsx';
 import { AdminLayout } from '../../layouts/AdminLayout.jsx';
-import { Button, Chip, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, TableSkeleton, TextInput, formatDate } from './components/AdminUi.jsx';
+import { Button, Chip, DetailsSkeleton, Dialog, EmptyState, ErrorState, SelectInput, TableSkeleton, TextInput } from './components/AdminUi.jsx';
+import { formatDate } from './components/admin-format.js';
 
 const STATUS_TONE = { active: 'success', pending: 'orange', locked: 'danger' };
 const VOLUMES = [
@@ -178,8 +180,7 @@ export default function AdminUsersPage() {
         <div className="adm-toolbar">
           <div className="adm-search">
             <Icon name="search" size={20} />
-            <input
-              className="adm-input"
+            <AdminInput
               type="search"
               placeholder="ابحث بالاسم أو البريد أو رقم الموبايل…"
               value={search}
@@ -308,8 +309,7 @@ export default function AdminUsersPage() {
                 <div className="adm-row">
                   <label className="adm-pagination__size">
                     <span>لكل صفحة</span>
-                    <select
-                      className="adm-input adm-input--sm adm-select"
+                    <AdminSelect size="sm"
                       value={limit}
                       onChange={(event) => {
                         setLimit(Number(event.target.value));
@@ -320,7 +320,7 @@ export default function AdminUsersPage() {
                           {n}
                         </option>
                       ))}
-                    </select>
+                    </AdminSelect>
                   </label>
                   <Button variant="ghost" icon="chevron_left" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={data.page <= 1}>
                     السابق

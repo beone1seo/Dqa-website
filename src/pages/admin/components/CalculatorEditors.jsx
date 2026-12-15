@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { adminApi } from '../../../api/admin/index.js';
-import { Button, Chip, Dialog, formatDate, IconButton, Switch, TextInput } from './AdminUi.jsx';
+import { Button, Chip, Dialog, IconButton, Switch, TextInput } from './AdminUi.jsx';
+import { formatDate } from './admin-format.js';
 import { moveItem, toPercent } from './calculator-admin-utils.js';
 
 /**
