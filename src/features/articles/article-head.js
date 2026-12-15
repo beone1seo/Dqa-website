@@ -30,7 +30,8 @@ export function useArticleHeadExtras(article, canonical) {
     script.textContent = JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: (article.h1 || article.title).slice(0, 110),
+      // Same as the server-rendered page: the Meta Title entered in the Dashboard, else the H1.
+      headline: (article.seo.metaTitle || article.h1 || article.title).slice(0, 110),
       description: article.seo.metaDescription || article.excerpt,
       ...(image && { image: [assetUrl(image)] }),
       datePublished: article.publishedAt,

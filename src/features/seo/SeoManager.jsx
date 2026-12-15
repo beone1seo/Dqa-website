@@ -88,11 +88,13 @@ function computeMeta(pathname, pages, override) {
     robots: `${robotsIndex ? 'index' : 'noindex'}, ${robotsFollow ? 'follow' : 'nofollow'}`,
     canonical,
     og: { title: ogTitle, description: ogDescription, image, url: canonical },
+    // An item with its own share values (an article) uses them for X too, like the server-rendered
+    // page; a page registered in "إدارة SEO" (a pattern above it included) never replaces them.
     twitter: {
       card: (page?.custom && s.twitterCard) || (image ? 'summary_large_image' : 'summary'),
-      title: clean(s.twitterTitle || d.twitterTitle || ogTitle, 120),
-      description: clean(s.twitterDescription || d.twitterDescription || ogDescription, 320),
-      image: twitterImage,
+      title: clean(o.explicitOgTitle ? ogTitle : s.twitterTitle || d.twitterTitle || ogTitle, 120),
+      description: clean(o.explicitOgDescription ? ogDescription : s.twitterDescription || d.twitterDescription || ogDescription, 320),
+      image: o.explicitImage ? image : twitterImage,
     },
     content: { heading: s.contentHeading || '', body: s.contentBody || '' },
   };
