@@ -151,6 +151,34 @@
 .mydocs-modal .profile-btn--danger { background: #dc2626; color: var(--color-white); }
 .mydocs-modal .profile-btn--danger:hover:not(:disabled) { background: #b91c1c; }
 .profile-dialog .form-alert { width: 100%; text-align: start; }
+
+/* /delete-account: the same confirmation (and, signed out, how to delete an account) in a centered card. */
+.delete-account-page { display: flex; justify-content: center; padding: 48px 16px 64px; background: var(--color-gray-50); }
+.delete-account-page__card {
+  width: min(32rem, 100%);
+  padding: 24px;
+  border: 1px solid #e6eaf0;
+  border-radius: 24px;
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgb(10 31 60 / 0.08);
+  font-family: var(--font-arabic);
+}
+.delete-account-page :where(h1, h2, p, ol) { margin: 0; }
+.delete-account-page .profile-btn--danger { background: #dc2626; color: var(--color-white); }
+.delete-account-page .profile-btn--danger:hover:not(:disabled) { background: #b91c1c; }
+.delete-account-page .profile-btn--soft { background: var(--color-gray-50); color: var(--color-navy-700); }
+.delete-account-page .profile-btn--soft:hover:not(:disabled) { background: #e9eef6; }
+.delete-account-info { display: flex; flex-direction: column; align-items: center; gap: 20px; padding-block: 8px; }
+.delete-account-info__block { width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: start; }
+.delete-account-info__block[lang='en'] .profile-dialog__title,
+.delete-account-info__block[lang='en'] .profile-dialog__text,
+.delete-account-info__block[lang='en'] .delete-account-info__steps { font-family: var(--font-latin); }
+.delete-account-info__steps { padding-inline-start: 22px; display: flex; flex-direction: column; gap: 6px; font: 500 15px/25px var(--font-arabic); color: var(--color-navy-700); }
+.delete-account-info__divider { width: 100%; height: 1px; margin: 0; border: 0; background: #e6eaf0; }
+@media (max-width: 640px) {
+  .delete-account-page { padding: 24px 12px 40px; }
+  .delete-account-page__card { padding: 20px 16px; border-radius: 20px; }
+}
 button.profile-setting { width: 100%; font: inherit; text-align: start; cursor: pointer; }
 .profile-setting--danger:hover { border-color: #fecaca; }
 .profile-setting__icon--danger { background: #fef2f2; color: #dc2626; }

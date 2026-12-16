@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../context/auth/auth-context.js';
 import { Icon } from '../../design-system/Icon.jsx';
-import { useDeleteAccountConfirm } from '../../hooks/useDeleteAccountConfirm.jsx';
 import { ROUTES } from '../../routes/routeConfig.js';
 
 /** First letter of the first two names ("أحمد محمود" -> "أم"). */
@@ -21,7 +20,7 @@ export function AccountMenu({ onSignOut, className = '' }) {
   const rootRef = useRef(null);
   const toggleRef = useRef(null);
   const menuId = useId();
-  const { askDeleteAccount, deleteAccountDialog } = useDeleteAccountConfirm();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -104,7 +103,7 @@ export function AccountMenu({ onSignOut, className = '' }) {
               className="account-menu__item account-menu__item--danger"
               onClick={() => {
                 close();
-                askDeleteAccount();
+                navigate(ROUTES.deleteAccount);
               }}>
               <Icon name="delete" size={18} />
               <span>حذف الحساب</span>
@@ -123,7 +122,6 @@ export function AccountMenu({ onSignOut, className = '' }) {
           </button>
         </div>
       ) : null}
-      {deleteAccountDialog}
     </div>
   );
 }

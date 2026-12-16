@@ -15,6 +15,8 @@ export const ROUTES = Object.freeze({
   profile: '/profile',
   completeProfile: '/profile/complete',
   changePassword: '/profile/change-password',
+  /** Account deletion: the confirmation (signed in) or how to delete an account (public; the store's deletion URL). */
+  deleteAccount: '/delete-account',
   /** Notification inbox (signed in). ?open=<id> resolves a tapped push; ?focus=<id> highlights one. */
   notifications: '/notifications',
   /** Every service (references 12 / 13); a service or sub-service is /services/<slug>/<child-slug>/... */

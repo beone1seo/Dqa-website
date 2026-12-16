@@ -29,6 +29,7 @@ import ArticlesPage from '../pages/articles/ArticlesPage.jsx';
 import ArticlePage from '../pages/articles/ArticlePage.jsx';
 import AdminInvitationPage from '../pages/admin-invitation/AdminInvitationPage.jsx';
 import ContactPage from '../pages/contact/ContactPage.jsx';
+import DeleteAccountPage from '../pages/delete-account/DeleteAccountPage.jsx';
 import MessagePage from '../pages/contact/MessagePage.jsx';
 import MessagesPage from '../pages/contact/MessagesPage.jsx';
 import AddDocumentPage from '../pages/documents/AddDocumentPage.jsx';
@@ -80,6 +81,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.verifyResetOtp} element={<VerifyResetOtpPage />} />
         <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
         <Route path={ROUTES.resetSuccess} element={<ResetSuccessPage />} />
+        {/* Account deletion: public (signed out, it explains how to delete an account). */}
+        <Route path={ROUTES.deleteAccount} element={<DeleteAccountPage />} />
         {/* Content pages (من نحن, legal documents, custom pages): public, address and content from the Dashboard. */}
         <Route path={`${ROUTES.pages}/:key`} element={<PageKeyRoute />} />
         <Route path="/:slug" element={<ContentPageRoute />} />
