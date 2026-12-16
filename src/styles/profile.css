@@ -175,6 +175,7 @@
 .delete-account-info__block[lang='en'] .delete-account-info__steps { font-family: var(--font-latin); }
 .delete-account-info__steps { padding-inline-start: 22px; display: flex; flex-direction: column; gap: 6px; font: 500 15px/25px var(--font-arabic); color: var(--color-navy-700); }
 .delete-account-info__divider { width: 100%; height: 1px; margin: 0; border: 0; background: #e6eaf0; }
+.delete-account-info__login { width: 100%; }
 @media (max-width: 640px) {
   .delete-account-page { padding: 24px 12px 40px; }
   .delete-account-page__card { padding: 20px 16px; border-radius: 20px; }

@@ -1,6 +1,9 @@
+import { Link } from 'react-router-dom';
+
 import { DeleteAccountConfirmation } from '../../components/shared/DeleteAccountConfirmation.jsx';
 import { Icon } from '../../design-system/Icon.jsx';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
+import { ROUTES } from '../../routes/routeConfig.js';
 import { useDeleteAccount } from './useDeleteAccount.js';
 
 const TITLE_ID = 'delete-account-title';
@@ -65,6 +68,13 @@ function DeleteAccountInfo() {
           received a price quotation are kept by the office as a business record, without your personal details.
         </p>
       </div>
+
+      {/* Login returns here (state.from, same-site paths only: routes/notificationDestinations.js returnPathOf). */}
+      <Link to={ROUTES.login} state={{ from: ROUTES.deleteAccount }} className="mydocs-btn mydocs-btn--lg mydocs-btn--primary delete-account-info__login">
+        <span>تسجيل الدخول</span>
+        <span aria-hidden="true">·</span>
+        <span lang="en">Log in</span>
+      </Link>
     </div>
   );
 }
