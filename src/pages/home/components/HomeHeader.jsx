@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { NotificationBell } from '../../../components/notifications/NotificationBell.jsx';
 import { AccountMenu } from '../../../components/shared/AccountMenu.jsx';
 import { MobileNavButton, MobileNavMenu } from '../../../components/shared/MobileNav.jsx';
+import { NavMoreMenu } from '../../../components/shared/NavMoreMenu.jsx';
 import { useMobileNavDismiss } from '../../../components/shared/use-mobile-nav-dismiss.js';
 import { usePageHref } from '../../../features/content-pages/content-pages-store.js';
 import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
@@ -50,7 +51,13 @@ export function HomeHeader({ home }) {
         </a>
 
         <nav className="home-nav" aria-label="التنقل الرئيسي">
-          {NAV_ITEMS.filter((item) => !item.mobileOnly).map((item, index) => navLink(item, 'home-nav__link', index === 0))}
+          {NAV_ITEMS.filter((item) => item.desktop !== 'more').map((item) => navLink(item, `home-nav__link${item.desktop === 'wide' ? ' nav-wide-only' : ''}`, false))}
+          <NavMoreMenu
+            items={NAV_ITEMS.filter((item) => item.desktop !== 'direct')}
+            active={NAV_ITEMS.some((item) => item.desktop !== 'direct' && routeOf(item) === pathname)}
+            toggleClassName="home-nav__link"
+            renderItem={(item) => navLink(item, 'nav-more__link', item.id === SECTION_IDS.top)}
+          />
         </nav>
 
         <div className="home-header__actions">

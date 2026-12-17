@@ -13,24 +13,29 @@ export const SECTION_IDS = {
   contact: 'contact',
 };
 
+/**
+ * Navigation of the Home page, in the mobile menu's order. On desktops (`desktop`), as in the site
+ * header: 'direct' = always a visible link; 'wide' = a visible link from 1280px, inside "المزيد"
+ * below; 'more' = inside "المزيد".
+ */
 export const NAV_ITEMS = [
-  { id: SECTION_IDS.top, label: 'الرئيسية' },
-  { id: SECTION_IDS.services, label: 'جميع الخدمات' },
+  { id: SECTION_IDS.top, label: 'الرئيسية', desktop: 'more' },
+  { id: SECTION_IDS.services, label: 'جميع الخدمات', desktop: 'direct' },
   // The quick health check is its own page (questions from the backend), not the Home teaser section.
-  { id: SECTION_IDS.healthCheck, label: 'الفحص السريع', route: ROUTES.healthCheck },
+  { id: SECTION_IDS.healthCheck, label: 'الفحص السريع', route: ROUTES.healthCheck, desktop: 'wide' },
   // من نحن is its own content page (content and address managed in the Dashboard, by key).
-  { id: SECTION_IDS.about, label: 'من نحن', pageKey: 'about' },
+  { id: SECTION_IDS.about, label: 'من نحن', pageKey: 'about', desktop: 'more' },
   // أسعارنا is its own page (prices from the backend, managed in "إدارة الأسعار").
-  { id: SECTION_IDS.pricing, label: 'أسعارنا', route: ROUTES.pricing },
+  { id: SECTION_IDS.pricing, label: 'أسعارنا', route: ROUTES.pricing, desktop: 'wide' },
   // "الآلة الحاسبة" opens the tax calculators directly (calculators managed in "إدارة الآلة الحاسبة").
-  { id: SECTION_IDS.calculator, label: 'الآلة الحاسبة', route: ROUTES.calculatorTax },
-  // Their own pages (header from "إدارة الصفحات"): in the mobile menu and the footer, not the desktop bar.
-  { id: 'financial-advisor', label: 'المستشار المالي', route: ROUTES.financialAdvisor, mobileOnly: true },
-  { id: 'financial-references', label: 'المراجع المالية والضريبية', route: ROUTES.financialReferences, mobileOnly: true },
+  { id: SECTION_IDS.calculator, label: 'الآلة الحاسبة', route: ROUTES.calculatorTax, desktop: 'direct' },
+  // Their own pages (header from "إدارة الصفحات").
+  { id: 'financial-advisor', label: 'المستشار المالي', route: ROUTES.financialAdvisor, desktop: 'direct' },
+  { id: 'financial-references', label: 'المراجع المالي والضريبي', route: ROUTES.financialReferences, desktop: 'direct' },
   // "المقالات" is its own page (articles managed in the Dashboard).
-  { id: 'articles', label: 'المقالات', route: ROUTES.articles },
+  { id: 'articles', label: 'المقالات', route: ROUTES.articles, desktop: 'more' },
   // تواصل معنا is its own page (contact details from the backend, and the contact form).
-  { id: SECTION_IDS.contact, label: 'تواصل معنا', route: ROUTES.contact },
+  { id: SECTION_IDS.contact, label: 'تواصل معنا', route: ROUTES.contact, desktop: 'more' },
 ];
 
 // The Home header (badge, title, text, buttons, picture) is managed in "إدارة الصفحات" (page "home").

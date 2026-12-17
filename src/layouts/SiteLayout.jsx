@@ -5,6 +5,7 @@ import { AccountMenu } from '../components/shared/AccountMenu.jsx';
 import { LegalLinks } from '../components/shared/LegalLinks.jsx';
 import { useLogoutConfirm } from '../hooks/useLogoutConfirm.jsx';
 import { MobileNavButton, MobileNavMenu } from '../components/shared/MobileNav.jsx';
+import { NavMoreMenu } from '../components/shared/NavMoreMenu.jsx';
 import { useMobileNavDismiss } from '../components/shared/use-mobile-nav-dismiss.js';
 import { NotificationBell } from '../components/notifications/NotificationBell.jsx';
 import { useAuth } from '../context/auth/auth-context.js';
@@ -17,22 +18,27 @@ import { contactPath, ROUTES } from '../routes/routeConfig.js';
 /** "احجز استشارتك": the contact form with the consultation request selected. */
 const BOOK = contactPath({ topic: 'consultation' });
 
+/**
+ * Every page of the navigation, in the mobile menu's order. On desktops (`desktop`):
+ * 'direct' = always a visible link; 'wide' = a visible link from 1280px, inside "المزيد" below;
+ * 'more' = inside "المزيد" (the logo also opens the Home page; "احجز استشارتك" opens تواصل معنا).
+ */
 const NAV = [
-  { to: ROUTES.home, label: 'الرئيسية', end: true },
-  { to: ROUTES.services, label: 'جميع الخدمات' },
-  { to: ROUTES.healthCheck, label: 'الفحص السريع' },
-  { pageKey: 'about', label: 'من نحن' },
-  { to: ROUTES.pricing, label: 'أسعارنا' },
-  { to: ROUTES.calculatorTax, label: 'الآلة الحاسبة' },
-  // Their own pages: in the mobile menu and the footer (the desktop bar has no room for two more links;
-  // the calculator pages also link to each other).
-  { to: ROUTES.financialAdvisor, label: 'المستشار المالي', mobileOnly: true },
-  { to: ROUTES.financialReferences, label: 'المراجع المالية والضريبية', mobileOnly: true },
-  { to: ROUTES.articles, label: 'المقالات' },
-  { to: ROUTES.contact, label: 'تواصل معنا' },
+  { to: ROUTES.home, label: 'الرئيسية', end: true, desktop: 'more' },
+  { to: ROUTES.services, label: 'جميع الخدمات', desktop: 'direct' },
+  { to: ROUTES.healthCheck, label: 'الفحص السريع', desktop: 'wide' },
+  { pageKey: 'about', label: 'من نحن', desktop: 'more' },
+  { to: ROUTES.pricing, label: 'أسعارنا', desktop: 'wide' },
+  { to: ROUTES.calculatorTax, label: 'الآلة الحاسبة', desktop: 'direct' },
+  { to: ROUTES.financialAdvisor, label: 'المستشار المالي', desktop: 'direct', footer: true },
+  { to: ROUTES.financialReferences, label: 'المراجع المالي والضريبي', desktop: 'direct', footer: true },
+  { to: ROUTES.articles, label: 'المقالات', desktop: 'more' },
+  { to: ROUTES.contact, label: 'تواصل معنا', desktop: 'more' },
 ];
+const DESKTOP_LINKS = NAV.filter((item) => item.desktop !== 'more');
+const DESKTOP_MORE = NAV.filter((item) => item.desktop !== 'direct');
 /** Fixed pages listed in the footer. */
-const FOOTER_PAGES = NAV.filter((item) => item.mobileOnly);
+const FOOTER_PAGES = NAV.filter((item) => item.footer);
 
 export function SiteLayout({ children, actions }) {
   const { status } = useAuth();
@@ -61,11 +67,14 @@ export function SiteLayout({ children, actions }) {
   // Pages added in the Dashboard and marked "show in menus" (footer).
   const menuPages = (pagesList ?? []).filter((page) => page.showInMenu && !page.system);
   const navClass = (base) => ({ isActive }) => `${base}${isActive ? ' is-active' : ''}`;
+  const hrefOf = (item) => item.to ?? pageHref(item.pageKey);
   const navItem = (item, base, onClick) => (
-    <NavLink title={`الانتقال إلى صفحة ${item.label}`} key={item.label} to={item.to ?? pageHref(item.pageKey)} end={item.end} className={navClass(base)} onClick={onClick}>
+    <NavLink title={`الانتقال إلى صفحة ${item.label}`} key={item.label} to={hrefOf(item)} end={item.end} className={navClass(base)} onClick={onClick}>
       {item.label}
     </NavLink>
   );
+  // "المزيد" is marked as the current section when one of its pages is open.
+  const moreActive = DESKTOP_MORE.some((item) => (item.end ? location.pathname === hrefOf(item) : location.pathname.startsWith(hrefOf(item))));
 
   return (
     <div className="site" dir="rtl" lang="ar">
@@ -79,7 +88,8 @@ export function SiteLayout({ children, actions }) {
             <span className="site-header__tagline">دقة للحلول المالية والمراجعة</span>
           </Link>
           <nav className="site-nav" aria-label="التنقل الرئيسي">
-            {NAV.filter((item) => !item.mobileOnly).map((item) => navItem(item, 'site-nav__link'))}
+            {DESKTOP_LINKS.map((item) => navItem(item, `site-nav__link${item.desktop === 'wide' ? ' nav-wide-only' : ''}`))}
+            <NavMoreMenu items={DESKTOP_MORE} active={moreActive} toggleClassName="site-nav__link" renderItem={(item) => navItem(item, 'nav-more__link')} />
           </nav>
           <div className="site-header__actions">
             {actions}
