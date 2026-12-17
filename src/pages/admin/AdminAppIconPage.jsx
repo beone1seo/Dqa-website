@@ -57,7 +57,7 @@ export default function AdminAppIconPage() {
   };
 
   return (
-    <AdminLayout title="أيقونة التطبيق" subtitle="أيقونة تطبيق دقة على أندرويد: الأساسية أو أيقونة رمضان أو العيد">
+    <AdminLayout title="أيقونة التطبيق" subtitle="أيقونة تطبيق دقة على أندرويد وiPhone: الأساسية أو أيقونة رمضان أو العيد">
       {state.status === 'loading' && !data ? <CardsSkeleton count={2} lines={3} label="جارٍ تحميل أيقونة التطبيق" /> : null}
       {state.status === 'error' && !data ? <ErrorState error={state.error} onRetry={load} /> : null}
 
@@ -111,7 +111,7 @@ export default function AdminAppIconPage() {
 
             <p className="adm-muted adm-appicon-note">
               <Icon name="info" size={18} />
-              تتغير الأيقونة على أجهزة أندرويد في المرة القادمة التي يكون فيها التطبيق مغلقاً أو في الخلفية، دون إغلاق جلسة المستخدم أثناء الاستخدام. تحتاج نسخة التطبيق التي تحتوي على الأيقونات الموسمية؛ أجهزة iPhone تبقى على الأيقونة الأساسية.
+              على أندرويد: تتغير الأيقونة في المرة القادمة التي يكون فيها التطبيق مغلقاً أو في الخلفية، دون إغلاق جلسة المستخدم أثناء الاستخدام. على iPhone: تتغير الأيقونة عندما يفتح المستخدم التطبيق ويصبح جاهزاً، ويعرض iOS رسالة التأكيد الخاصة بـ Apple عند تغيير الأيقونة. تحتاج نسخة التطبيق التي تحتوي على الأيقونات الموسمية، ومستخدمو iPhone يحتاجون نسخة iOS المحدثة.
             </p>
 
             {canEdit ? (
