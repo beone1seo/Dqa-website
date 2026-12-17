@@ -12,6 +12,8 @@ import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { useContactInfo } from '../../features/contact/contact-store.js';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
+import { SiteButtons, SiteHeroImage, SiteHeroStatus, SiteHeroText, SitePageSections } from '../../features/content-pages/SitePageParts.jsx';
+import { useSitePage } from '../../features/content-pages/site-pages-store.js';
 import { messagePath, ROUTES } from '../../routes/routeConfig.js';
 import { newClientKey } from '../../utils/client-key.js';
 import { CONTACT_MESSAGE_MAX, contactSchema } from '../../utils/contact-schemas.js';
@@ -280,6 +282,9 @@ export default function ContactPage() {
   const { status, user } = useAuth();
   const info = useContactInfo();
   const services = useServiceTree();
+  // Header and extra sections from "إدارة الصفحات" (page "contact").
+  const managed = useSitePage('contact');
+  const hero = managed.data?.hero;
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [sent, setSent] = useState(null);
@@ -334,14 +339,23 @@ export default function ContactPage() {
   return (
     <SiteLayout>
       <div className="contact-page">
-        <section className="contact-hero" aria-labelledby="contact-title">
-          <span className="contact-hero__label">تواصل مع مكتب دقة</span>
-          <h1 id="contact-title" className="contact-hero__title">
-            تواصل معانا
-          </h1>
-          <p className="contact-hero__text">فريق دقة جاهز يجاوب على استفساراتك ويساعدك تختار الخدمة المناسبة.</p>
+        <section className="contact-hero" aria-labelledby={hero ? 'contact-title' : undefined}>
+          {hero ? (
+            <>
+              {hero.badge ? <span className="contact-hero__label">{hero.badge}</span> : null}
+              <h1 id="contact-title" className="contact-hero__title">
+                {hero.title}
+              </h1>
+              <SiteHeroText hero={hero} subtitleClass="contact-hero__text" />
+              <SiteButtons buttons={hero.buttons} />
+              <SiteHeroImage image={hero.image} />
+            </>
+          ) : (
+            <SiteHeroStatus resource={managed} />
+          )}
         </section>
         {body}
+        <SitePageSections page={managed.data} />
       </div>
     </SiteLayout>
   );

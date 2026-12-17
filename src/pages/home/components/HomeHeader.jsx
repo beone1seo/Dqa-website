@@ -50,7 +50,7 @@ export function HomeHeader({ home }) {
         </a>
 
         <nav className="home-nav" aria-label="التنقل الرئيسي">
-          {NAV_ITEMS.map((item, index) => navLink(item, 'home-nav__link', index === 0))}
+          {NAV_ITEMS.filter((item) => !item.mobileOnly).map((item, index) => navLink(item, 'home-nav__link', index === 0))}
         </nav>
 
         <div className="home-header__actions">

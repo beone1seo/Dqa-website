@@ -8,6 +8,8 @@ import { assetUrl } from '../../features/catalog/catalog-utils.js';
 import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { useSeoSettings } from '../../features/seo/seo-store.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
+import { SiteButtons, SiteHeroImage, SiteHeroStatus, SiteHeroText, SitePageSections } from '../../features/content-pages/SitePageParts.jsx';
+import { useSitePage } from '../../features/content-pages/site-pages-store.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';
 
@@ -17,6 +19,9 @@ export default function ArticlesPage() {
   const [params] = useSearchParams();
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
   const { data, error, retry } = useArticleList(page);
+  // Header and extra sections from "إدارة الصفحات" (page "articles").
+  const managed = useSitePage('articles');
+  const hero = managed.data?.hero;
 
   // An admin's Meta Title is used as written; otherwise "المقالات | <site>".
   const custom = (useSeoSettings().data ?? []).find((entry) => entry.key === 'articles')?.custom;
@@ -40,13 +45,22 @@ export default function ArticlesPage() {
               <li>
                 <Link title="العودة إلى الصفحة الرئيسية من المقالات" to={ROUTES.home}>الرئيسية</Link>
               </li>
-              <li aria-current="page">المقالات</li>
+              <li aria-current="page">{hero?.title ?? ''}</li>
             </ol>
           </nav>
-          <h1 id="articles-heading" className="legal-hero__title">
-            المقالات
-          </h1>
-          <p className="legal-hero__intro">شروحات ونصائح من فريق دقة في المحاسبة والضرائب وإدارة الأعمال.</p>
+          {hero ? (
+            <>
+              {hero.badge ? <span className="sp-badge sp-badge--dark">{hero.badge}</span> : null}
+              <h1 id="articles-heading" className="legal-hero__title">
+                {hero.title}
+              </h1>
+              <SiteHeroText hero={hero} subtitleClass="legal-hero__intro" />
+              <SiteButtons buttons={hero.buttons} />
+              <SiteHeroImage image={hero.image} />
+            </>
+          ) : (
+            <SiteHeroStatus resource={managed} />
+          )}
         </div>
       </section>
 
@@ -82,6 +96,7 @@ export default function ArticlesPage() {
           <ArticlesSkeleton />
         )}
       </div>
+      <SitePageSections page={managed.data} className="art-container" />
     </SiteLayout>
   );
 }

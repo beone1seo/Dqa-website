@@ -13,6 +13,12 @@ export const pagesApi = {
   legalVersions: () => api.get('/pages/legal/versions').then((payload) => payload.versions),
 };
 
+/** Header and extra sections of the fixed website pages ("إدارة الصفحات"). */
+export const sitePagesApi = {
+  /** @param {string} key home | services | health-check | pricing | articles | contact | calculator-tax | financial-advisor | financial-references */
+  get: (key) => api.get(`/site-pages/${encodeURIComponent(key)}`).then((payload) => payload.page),
+};
+
 export const redirectsApi = {
   /** @param {string} path @returns {Promise<string | null>} */
   resolve: (path) =>

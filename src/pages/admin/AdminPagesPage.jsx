@@ -10,6 +10,7 @@ import { LegalSections } from '../legal/components/LegalSections.jsx';
 import { legalDesign } from '../legal/legalPageContent.js';
 import { ContentPageEditor } from './components/ContentPageEditor.jsx';
 import { newSection, SECTION_LABELS, toPayload } from './components/content-page-model.js';
+import { SitePageManager } from './components/SitePageManager.jsx';
 import { SlugChangeDialog, SlugField } from './components/SlugControls.jsx';
 import { normalizeSlug } from './components/slug-utils.js';
 import { Button, CardsSkeleton, Chip, Dialog, ErrorState, IconButton, RowsSkeleton, SelectInput, Switch, TextInput } from './components/AdminUi.jsx';
@@ -30,9 +31,52 @@ const isLegalLayout = (page) => (page?.layout ? page.layout === 'legal' : Boolea
 
 const LAYOUT_LABELS = { sections: 'أقسام (تصميم من نحن)', legal: 'بنود (تصميم الوثائق القانونية)' };
 
-function PageList({ pages, selectedKey, onSelect, onAdd, onMove, moving }) {
+/** The fixed website pages (header and extra sections), each edited on its own. */
+function SitePageList({ list, selected, onSelect, onRetry }) {
+  return (
+    <div className="adm-seo-pages__group">
+      <p className="adm-field__label">صفحات الموقع</p>
+      {list.status === 'error' && !list.data ? (
+        <div className="adm-stack adm-stack--sm">
+          <p className="adm-muted">تعذر تحميل صفحات الموقع.</p>
+          <Button variant="secondary" icon="refresh" onClick={onRetry}>
+            إعادة المحاولة
+          </Button>
+        </div>
+      ) : null}
+      {!list.data && list.status !== 'error' ? <RowsSkeleton rows={3} label="جارٍ تحميل صفحات الموقع" /> : null}
+      {list.data ? (
+        <ul>
+          {list.data.pages.map((page) => (
+            <li key={page.key}>
+              <button
+                type="button"
+                className={`adm-seo-pages__item${page.key === selected ? ' is-active' : ''}`}
+                aria-current={page.key === selected ? 'true' : undefined}
+                onClick={() => onSelect(page.key)}>
+                <span className="adm-seo-pages__name">{page.label}</span>
+                <span className="adm-seo-pages__path" dir="ltr">
+                  {page.path}
+                </span>
+                <span className="adm-row adm-row--wrap">
+                  {page.published ? <Chip tone="success">منشورة</Chip> : <Chip tone="muted">غير منشورة</Chip>}
+                  {page.hasUnpublishedChanges ? <Chip tone="orange">تعديلات غير منشورة</Chip> : null}
+                  {page.heroManagedIn ? <Chip tone="muted">أقسام إضافية</Chip> : null}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function PageList({ pages, selectedKey, onSelect, onAdd, onMove, moving, siteList, selectedSite, onSelectSite, onRetrySites }) {
   return (
     <nav className="adm-card adm-seo-pages" aria-label="الصفحات">
+      <SitePageList list={siteList} selected={selectedSite} onSelect={onSelectSite} onRetry={onRetrySites} />
+      <p className="adm-field__label">صفحات المحتوى</p>
       <Button variant="secondary" icon="add" onClick={onAdd}>
         إضافة صفحة
       </Button>
@@ -45,8 +89,8 @@ function PageList({ pages, selectedKey, onSelect, onAdd, onMove, moving }) {
             </span>
             <button
               type="button"
-              className={`adm-seo-pages__item${page.key === selectedKey ? ' is-active' : ''}`}
-              aria-current={page.key === selectedKey ? 'true' : undefined}
+              className={`adm-seo-pages__item${!selectedSite && page.key === selectedKey ? ' is-active' : ''}`}
+              aria-current={!selectedSite && page.key === selectedKey ? 'true' : undefined}
               onClick={() => onSelect(page.key)}>
               <span className="adm-seo-pages__name">{page.label}</span>
               <span className="adm-seo-pages__path" dir="ltr">
@@ -278,6 +322,10 @@ export default function AdminPagesPage() {
   const [newVersion, setNewVersion] = useState(true);
   const [adding, setAdding] = useState(false);
   const [moving, setMoving] = useState(false);
+  /** Website page being edited (null: a content page is). */
+  const [selectedSite, setSelectedSite] = useState(null);
+  const [siteDirty, setSiteDirty] = useState(false);
+  const [siteList, setSiteList] = useState({ status: 'loading', data: null, error: null });
 
   const dirty = content !== null && snapshot(content) !== baseline;
   const config = list.data?.config;
@@ -290,6 +338,14 @@ export default function AdminPagesPage() {
       .catch((error) => setList((s) => ({ status: 'error', data: s.data, error })));
   }, []);
   useEffect(loadList, [loadList]);
+
+  const loadSiteList = useCallback(() => {
+    adminApi
+      .sitePages()
+      .then((data) => setSiteList({ status: 'success', data, error: null }))
+      .catch((error) => setSiteList((s) => ({ status: 'error', data: s.data, error })));
+  }, []);
+  useEffect(loadSiteList, [loadSiteList]);
 
   const applyPage = useCallback((next) => {
     setDetail({ status: 'success', page: next, error: null });
@@ -324,11 +380,33 @@ export default function AdminPagesPage() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const selectPage = (key) => {
-    if (key === selectedKey) return;
-    if (dirty) setConfirm({ kind: 'switch', key });
-    else setSelectedKey(key);
+  /** Opens a page: { kind: 'content' | 'site', key }. */
+  const goTo = (target) => {
+    setSiteDirty(false);
+    if (target.kind === 'site') {
+      // Unsaved edits of the content page are dropped (confirmed before).
+      if (dirty) {
+        setContent(page?.draft ?? null);
+        setErrors({});
+      }
+      setSelectedSite(target.key);
+      return;
+    }
+    setSelectedSite(null);
+    if (target.key !== selectedKey) {
+      setContent(null);
+      setTab('content');
+      setSelectedKey(target.key);
+    }
   };
+
+  const select = (target) => {
+    const current = target.kind === 'site' ? selectedSite === target.key : !selectedSite && selectedKey === target.key;
+    if (current) return;
+    if (dirty || siteDirty) setConfirm({ kind: 'switch', target });
+    else goTo(target);
+  };
+  const selectPage = (key) => select({ kind: 'content', key });
 
   /** Shared failure handling: field errors (sections with errors are opened), conflicts, others. */
   const failed = (error, fallback) => {
@@ -468,7 +546,7 @@ export default function AdminPagesPage() {
   const hasChanges = dirty || page?.hasUnpublishedChanges;
 
   return (
-    <AdminLayout title="إدارة الصفحات" subtitle="صفحات المحتوى على الموقع والتطبيق: من نحن، الوثائق القانونية والصفحات المضافة">
+    <AdminLayout title="إدارة الصفحات" subtitle="محتوى صفحات الموقع (الواجهة، الأزرار، الصور والأقسام) لكل صفحة على حدة، وصفحات المحتوى: من نحن، الوثائق القانونية والصفحات المضافة. إعدادات SEO في «إدارة SEO».">
       {list.status === 'loading' && !list.data ? (
         <div className="adm-seo-layout">
           <RowsSkeleton rows={3} label="جارٍ تحميل الصفحات" />
@@ -479,93 +557,114 @@ export default function AdminPagesPage() {
 
       {list.data ? (
         <div className="adm-seo-layout">
-          <PageList pages={pages} selectedKey={selectedKey} onSelect={selectPage} onAdd={() => setAdding(true)} onMove={movePage} moving={moving} />
+          <PageList
+            pages={pages}
+            selectedKey={selectedKey}
+            onSelect={selectPage}
+            onAdd={() => setAdding(true)}
+            onMove={movePage}
+            moving={moving}
+            siteList={siteList}
+            selectedSite={selectedSite}
+            onSelectSite={(key) => select({ kind: 'site', key })}
+            onRetrySites={() => {
+              setSiteList({ status: 'loading', data: null, error: null });
+              loadSiteList();
+            }}
+          />
 
-          <div className="adm-stack">
-            {detail.status === 'error' && detail.key === selectedKey ? (
-              <ErrorState
-                error={detail.error}
-                onRetry={() => {
-                  setDetail({ status: 'loading', page: null, error: null });
-                  loadPage(selectedKey);
-                }}
-              />
-            ) : null}
-            {detail.status !== 'error' && page?.key !== selectedKey ? <CardsSkeleton count={3} lines={4} label="جارٍ تحميل المحتوى" /> : null}
+          {selectedSite ? (
+            <div className="adm-stack">
+              <SitePageManager key={selectedSite} pageKey={selectedSite} toast={toast} onDirtyChange={setSiteDirty} onListChanged={loadSiteList} />
+            </div>
+          ) : (
+            <div className="adm-stack">
+              {detail.status === 'error' && detail.key === selectedKey ? (
+                <ErrorState
+                  error={detail.error}
+                  onRetry={() => {
+                    setDetail({ status: 'loading', page: null, error: null });
+                    loadPage(selectedKey);
+                  }}
+                />
+              ) : null}
+              {detail.status !== 'error' && page?.key !== selectedKey ? <CardsSkeleton count={3} lines={4} label="جارٍ تحميل المحتوى" /> : null}
 
-            {page && content && page.key === selectedKey ? (
-              <>
-                <div className="adm-card adm-cms-bar">
-                  <div className="adm-cms-bar__status">
-                    <span className="adm-row adm-row--wrap">
-                      <strong>{page.label}</strong>
-                      {dirty ? <Chip tone="orange" icon="edit">تعديلات غير محفوظة</Chip> : null}
-                      {!dirty && page.hasUnpublishedChanges ? <Chip tone="orange" icon="schedule">مسودة غير منشورة</Chip> : null}
-                      {!hasChanges ? <Chip tone="success" icon="check_circle">مطابقة للمنشور</Chip> : null}
-                      {page.legalVersion ? <Chip tone="navy">{`الإصدار الحالي ${page.legalVersion}`}</Chip> : null}
-                    </span>
-                    <span className="adm-muted">
-                      {page.publishedAt ? `آخر نشر: ${formatDate(page.publishedAt, true)}${page.publishedBy ? ` — ${page.publishedBy}` : ''}` : 'لم تُنشر بعد'}
-                      {page.draftUpdatedAt ? ` · آخر حفظ للمسودة: ${formatDate(page.draftUpdatedAt, true)}${page.draftUpdatedBy ? ` — ${page.draftUpdatedBy}` : ''}` : ''}
-                    </span>
+              {page && content && page.key === selectedKey ? (
+                <>
+                  <div className="adm-card adm-cms-bar">
+                    <div className="adm-cms-bar__status">
+                      <span className="adm-row adm-row--wrap">
+                        <span className="adm-muted">تعديل صفحة:</span>
+                        <strong>{page.label}</strong>
+                        {dirty ? <Chip tone="orange" icon="edit">تعديلات غير محفوظة</Chip> : null}
+                        {!dirty && page.hasUnpublishedChanges ? <Chip tone="orange" icon="schedule">مسودة غير منشورة</Chip> : null}
+                        {!hasChanges ? <Chip tone="success" icon="check_circle">مطابقة للمنشور</Chip> : null}
+                        {page.legalVersion ? <Chip tone="navy">{`الإصدار الحالي ${page.legalVersion}`}</Chip> : null}
+                      </span>
+                      <span className="adm-muted">
+                        {page.publishedAt ? `آخر نشر: ${formatDate(page.publishedAt, true)}${page.publishedBy ? ` — ${page.publishedBy}` : ''}` : 'لم تُنشر بعد'}
+                        {page.draftUpdatedAt ? ` · آخر حفظ للمسودة: ${formatDate(page.draftUpdatedAt, true)}${page.draftUpdatedBy ? ` — ${page.draftUpdatedBy}` : ''}` : ''}
+                      </span>
+                    </div>
+                    <div className="adm-row adm-row--wrap">
+                      <a title={`فتح صفحة «${page.label}» المنشورة في نافذة جديدة`} className="adm-btn adm-btn--ghost" href={page.path} target="_blank" rel="noopener noreferrer">
+                        <Icon name="open_in_new" size={18} />
+                        الصفحة المنشورة
+                      </a>
+                      <Button variant="ghost" icon="undo" onClick={() => setConfirm({ kind: 'discard' })} disabled={!hasChanges || !page.published || Boolean(busy)} busy={busy === 'discard'}>
+                        تجاهل التعديلات
+                      </Button>
+                      <Button variant="secondary" icon="save" onClick={onSave} disabled={!dirty || Boolean(busy)} busy={busy === 'save'}>
+                        حفظ المسودة
+                      </Button>
+                      <Button icon="publish" onClick={() => { setNewVersion(true); setConfirm({ kind: 'publish' }); }} disabled={!hasChanges || Boolean(busy)} busy={busy === 'publish'}>
+                        نشر
+                      </Button>
+                    </div>
                   </div>
-                  <div className="adm-row adm-row--wrap">
-                    <a title={`فتح صفحة «${page.label}» المنشورة في نافذة جديدة`} className="adm-btn adm-btn--ghost" href={page.path} target="_blank" rel="noopener noreferrer">
-                      <Icon name="open_in_new" size={18} />
-                      الصفحة المنشورة
-                    </a>
-                    <Button variant="ghost" icon="undo" onClick={() => setConfirm({ kind: 'discard' })} disabled={!hasChanges || !page.published || Boolean(busy)} busy={busy === 'discard'}>
-                      تجاهل التعديلات
-                    </Button>
-                    <Button variant="secondary" icon="save" onClick={onSave} disabled={!dirty || Boolean(busy)} busy={busy === 'save'}>
-                      حفظ المسودة
-                    </Button>
-                    <Button icon="publish" onClick={() => { setNewVersion(true); setConfirm({ kind: 'publish' }); }} disabled={!hasChanges || Boolean(busy)} busy={busy === 'publish'}>
-                      نشر
-                    </Button>
+
+                  <div className="adm-segmented" role="tablist" aria-label="أقسام المحرر">
+                    {TABS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === item.id}
+                        className={`adm-segmented__item${tab === item.id ? ' is-active' : ''}`}
+                        onClick={() => setTab(item.id)}>
+                        <Icon name={item.icon} size={16} />
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
-                </div>
 
-                <div className="adm-segmented" role="tablist" aria-label="أقسام المحرر">
-                  {TABS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === item.id}
-                      className={`adm-segmented__item${tab === item.id ? ' is-active' : ''}`}
-                      onClick={() => setTab(item.id)}>
-                      <Icon name={item.icon} size={16} />
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+                  {tab === 'content' ? (
+                    <ContentPageEditor
+                      page={page}
+                      content={content}
+                      onChange={setContent}
+                      errors={errors}
+                      config={config}
+                      open={open}
+                      onToggle={toggle}
+                      onAddSection={addSection}
+                      onDeleteSection={(index) => setConfirm({ kind: 'delete', index })}
+                    />
+                  ) : null}
 
-                {tab === 'content' ? (
-                  <ContentPageEditor
-                    page={page}
-                    content={content}
-                    onChange={setContent}
-                    errors={errors}
-                    config={config}
-                    open={open}
-                    onToggle={toggle}
-                    onAddSection={addSection}
-                    onDeleteSection={(index) => setConfirm({ kind: 'delete', index })}
-                  />
-                ) : null}
+                  {tab === 'settings' ? <PageSettings key={`${page.key}:${page.slug}`} page={page} toast={toast} onSaved={onSettingsSaved} onDeleted={onPageDeleted} /> : null}
 
-                {tab === 'settings' ? <PageSettings key={`${page.key}:${page.slug}`} page={page} toast={toast} onSaved={onSettingsSaved} onDeleted={onPageDeleted} /> : null}
-
-                {tab === 'preview' ? (
-                  <div className="adm-stack">
-                    <p className="adm-muted">معاينة المسودة الحالية بتصميم الموقع (قبل الحفظ والنشر).</p>
-                    <Preview page={page} content={toPayload(content, isLegalLayout(page))} />
-                  </div>
-                ) : null}
-              </>
-            ) : null}
-          </div>
+                  {tab === 'preview' ? (
+                    <div className="adm-stack">
+                      <p className="adm-muted">معاينة المسودة الحالية بتصميم الموقع (قبل الحفظ والنشر).</p>
+                      <Preview page={page} content={toPayload(content, isLegalLayout(page))} />
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+          )}
         </div>
       ) : null}
 
@@ -582,10 +681,9 @@ export default function AdminPagesPage() {
             <Button
               variant="danger"
               onClick={() => {
-                const key = confirm.key;
+                const target = confirm.target;
                 setConfirm(null);
-                setContent(null);
-                setSelectedKey(key);
+                goTo(target);
               }}>
               الانتقال دون حفظ
             </Button>
@@ -673,6 +771,7 @@ export default function AdminPagesPage() {
           loadList();
           setContent(null);
           setTab('content');
+          setSelectedSite(null);
           setSelectedKey(created.key);
         }}
       />

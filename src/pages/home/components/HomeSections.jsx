@@ -1,5 +1,6 @@
 import heroImage from '../../../assets/home/home-hero.jpg';
 import healthCheckImage from '../../../assets/home/home-health-check.jpg';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../../components/shared/Skeleton.jsx';
@@ -7,43 +8,59 @@ import { Icon } from '../../../design-system/Icon.jsx';
 import { useServiceTree } from '../../../features/catalog/catalog-store.js';
 import { servicePath } from '../../../features/catalog/catalog-utils.js';
 import { usePageHref } from '../../../features/content-pages/content-pages-store.js';
+import { SiteButtons, SiteHeroStatus, SiteHeroText } from '../../../features/content-pages/SitePageParts.jsx';
+import { useSitePage } from '../../../features/content-pages/site-pages-store.js';
+import { assetUrl } from '../../../features/catalog/catalog-utils.js';
 import { contactPath, ROUTES } from '../../../routes/routeConfig.js';
 import { ServiceVisual } from '../../services/ServiceBits.jsx';
 import { usesImage } from '../../services/service-visual.js';
-import { ABOUT, CONTACT_CTA, HEALTH_CHECK, HERO, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
+import { ABOUT, CONTACT_CTA, HEALTH_CHECK, PRICING, SECTION_IDS, SERVICES, STEPS, WHY } from '../homeContent.js';
 import { ArrowIcon, Copy, IconTile, SectionHeading } from './HomeBits.jsx';
 
 
 const NARROW_HIDDEN = 'home-hide-narrow';
 
+/** Home header: badge, title, texts, buttons and picture from "إدارة الصفحات" (page "home"). */
 export function HeroSection({ goToSection }) {
+  const resource = useSitePage('home');
+  const hero = resource.data?.hero;
+  // The design's own picture is shown until one is chosen in the Dashboard (or if it cannot be loaded).
+  const chosen = hero?.image?.url ? assetUrl(hero.image.url) : '';
+  const [failed, setFailed] = useState('');
+  const picture = chosen && chosen !== failed ? chosen : heroImage;
   return (
-    <section className="home-hero" aria-labelledby="home-hero-title">
+    <section className="home-hero" aria-labelledby={hero ? 'home-hero-title' : undefined} aria-busy={!hero && resource.loading}>
       <div className="home-container home-hero__grid">
         <div className="home-hero__copy">
-          <span className="home-pill">
-            <Icon name="verified" size={18} className="home-text-orange" />
-            {HERO.badge}
-          </span>
-          <h1 id="home-hero-title" className="home-hero__title">{HERO.title}</h1>
-          <p className="home-hero__text">{HERO.text}</p>
-          <div className="home-hero__actions">
-            <a title="عرض خدمات دقة في هذه الصفحة" href={`#${SECTION_IDS.services}`} className="home-btn home-btn--accent home-btn--lg" onClick={goToSection(SECTION_IDS.services)}>
-              {HERO.primary}
-              <ArrowIcon />
-            </a>
-            <Link title="ابدأ الفحص السريع لوضع شركتك" to={ROUTES.healthCheck} className="home-btn home-btn--light home-btn--lg">
-              <Icon name="fact_check" size={20} className="home-text-orange" />
-              {HERO.secondary}
-            </Link>
-          </div>
+          {hero ? (
+            <>
+              {hero.badge ? (
+                <span className="home-pill">
+                  <Icon name="verified" size={18} className="home-text-orange" />
+                  {hero.badge}
+                </span>
+              ) : null}
+              <h1 id="home-hero-title" className="home-hero__title">{hero.title}</h1>
+              <SiteHeroText hero={hero} subtitleClass="home-hero__text" />
+              <SiteButtons
+                buttons={hero.buttons}
+                className="home-hero__actions"
+                classOf={(button) => `home-btn home-btn--${button.style === 'primary' ? 'accent' : 'light'} home-btn--lg`}
+                iconClass="home-text-orange"
+                onSection={goToSection}
+                trailing={(button) => (button.style === 'primary' ? <ArrowIcon /> : null)}
+              />
+            </>
+          ) : (
+            <SiteHeroStatus resource={resource} tone="light" lines={3} />
+          )}
         </div>
         <div className="home-hero__visual">
           <div className="home-navy-card home-hero__card">
             <span className="home-blob home-blob--light" aria-hidden="true" />
             <span className="home-blob home-blob--orange" aria-hidden="true" />
             <div className="home-hero__image">
-              <img src={heroImage} alt="دقة للحلول المالية والمراجعة" width={1100} height={614} />
+              <img src={picture} alt={(picture === chosen && hero?.image?.alt) || 'دقة للحلول المالية والمراجعة'} width={1100} height={614} onError={() => setFailed(chosen)} />
             </div>
           </div>
         </div>

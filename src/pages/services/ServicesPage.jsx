@@ -7,6 +7,8 @@ import { Icon } from '../../design-system/Icon.jsx';
 import { useServiceTree } from '../../features/catalog/catalog-store.js';
 import { filterServices, servicePath } from '../../features/catalog/catalog-utils.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
+import { SiteButtons, SiteHeroImage, SiteHeroStatus, SiteHeroText, SitePageSections } from '../../features/content-pages/SitePageParts.jsx';
+import { useSitePage } from '../../features/content-pages/site-pages-store.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError, CatalogLoading, ServiceVisual } from './ServiceBits.jsx';
 import { usesImage } from './service-visual.js';
@@ -90,6 +92,9 @@ function ServiceAccordion({ service, open, onToggle }) {
 
 export default function ServicesPage() {
   const { data, loading, error, retry } = useServiceTree();
+  // Header and extra sections from "إدارة الصفحات" (page "services").
+  const managed = useSitePage('services');
+  const hero = managed.data?.hero;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const deferredQuery = useDeferredValue(query);
@@ -143,10 +148,15 @@ export default function ServicesPage() {
             </nav>
             <div className="svd-hero__row">
               <div className="svd-hero__copy">
-                <h1 className="svd-hero__title">خدمات دقة المتكاملة</h1>
-                <p className="svd-hero__text">
-                  اختر الخدمة الرئيسية لعرض كافة الخدمات الفرعية المرتبطة بها والبدء في إجراءاتك مباشرة مع فريق دقة.
-                </p>
+                {hero ? (
+                  <>
+                    {hero.badge ? <span className="sp-badge">{hero.badge}</span> : null}
+                    <h1 className="svd-hero__title">{hero.title}</h1>
+                    <SiteHeroText hero={hero} subtitleClass="svd-hero__text" />
+                  </>
+                ) : (
+                  <SiteHeroStatus resource={managed} tone="light" />
+                )}
               </div>
               <div className="svd-hero__search">
                 <SearchInput
@@ -175,14 +185,13 @@ export default function ServicesPage() {
                   ))}
                 </div>
               ) : null}
-              <Link title="الفحص السريع يرشح لك الخدمة المناسبة" to={ROUTES.healthCheck} className="svd-check">
-                <Icon name="fact_check" size={18} />
-                <span>مش متأكد؟ ابدأ الفحص السريع</span>
-              </Link>
+              <SiteButtons buttons={hero?.buttons} className="sp-buttons sp-buttons--inline" classOf={() => 'svd-check'} />
             </div>
+            <SiteHeroImage image={hero?.image} />
           </div>
         </header>
         <div className="svd-container svd-body">{content}</div>
+        <SitePageSections page={managed.data} className="svd-container" />
       </div>
     </SiteLayout>
   );

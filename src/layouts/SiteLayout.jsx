@@ -23,10 +23,16 @@ const NAV = [
   { to: ROUTES.healthCheck, label: 'الفحص السريع' },
   { pageKey: 'about', label: 'من نحن' },
   { to: ROUTES.pricing, label: 'أسعارنا' },
-  { to: ROUTES.calculator, label: 'الآلة الحاسبة' },
+  { to: ROUTES.calculatorTax, label: 'الآلة الحاسبة' },
+  // Their own pages: in the mobile menu and the footer (the desktop bar has no room for two more links;
+  // the calculator pages also link to each other).
+  { to: ROUTES.financialAdvisor, label: 'المستشار المالي', mobileOnly: true },
+  { to: ROUTES.financialReferences, label: 'المراجع المالية والضريبية', mobileOnly: true },
   { to: ROUTES.articles, label: 'المقالات' },
   { to: ROUTES.contact, label: 'تواصل معنا' },
 ];
+/** Fixed pages listed in the footer. */
+const FOOTER_PAGES = NAV.filter((item) => item.mobileOnly);
 
 export function SiteLayout({ children, actions }) {
   const { status } = useAuth();
@@ -73,7 +79,7 @@ export function SiteLayout({ children, actions }) {
             <span className="site-header__tagline">دقة للحلول المالية والمراجعة</span>
           </Link>
           <nav className="site-nav" aria-label="التنقل الرئيسي">
-            {NAV.map((item) => navItem(item, 'site-nav__link'))}
+            {NAV.filter((item) => !item.mobileOnly).map((item) => navItem(item, 'site-nav__link'))}
           </nav>
           <div className="site-header__actions">
             {actions}
@@ -119,22 +125,20 @@ export function SiteLayout({ children, actions }) {
       <footer className="site-footer">
         <div className="site-footer__bar">
           <span>© {new Date().getFullYear()} مكتب دقة للحلول المالية والمراجعة. جميع الحقوق محفوظة.</span>
-          {menuPages.length ? (
-            <nav className="legal-links legal-links--inverse" aria-label="صفحات">
-              {menuPages.map((page, index) => (
-                <span key={page.key} className="legal-links__item">
-                  {index > 0 && (
-                    <span className="legal-links__dot" aria-hidden="true">
-                      ·
-                    </span>
-                  )}
-                  <NavLink title={`صفحة ${page.title}`} to={page.path} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
-                    {page.title}
-                  </NavLink>
-                </span>
-              ))}
-            </nav>
-          ) : null}
+          <nav className="legal-links legal-links--inverse" aria-label="صفحات">
+            {[...FOOTER_PAGES.map((item) => ({ key: item.to, path: item.to, title: item.label })), ...menuPages].map((page, index) => (
+              <span key={page.key} className="legal-links__item">
+                {index > 0 && (
+                  <span className="legal-links__dot" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                <NavLink title={`صفحة ${page.title}`} to={page.path} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
+                  {page.title}
+                </NavLink>
+              </span>
+            ))}
+          </nav>
           <LegalLinks className="legal-links--inverse" />
           <SocialLinks />
         </div>

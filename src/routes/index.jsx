@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../context/auth/auth-context.js';
 import { AdminDock } from '../layouts/AdminDock.jsx';
@@ -38,7 +38,6 @@ import { ContentPageModalRoute, ContentPageRoute, MissingAddress, PageKeyRoute }
 import ForgotPasswordPage from '../pages/forgot-password/ForgotPasswordPage.jsx';
 import HealthCheckPage from '../pages/health-check/HealthCheckPage.jsx';
 import PricingPage from '../pages/pricing/PricingPage.jsx';
-import CalculatorHomePage from '../pages/calculator/CalculatorHomePage.jsx';
 import CalculatorSectionPage from '../pages/calculator/CalculatorSectionPage.jsx';
 import HomePage from '../pages/home/HomePage.jsx';
 import LoginPage from '../pages/login/LoginPage.jsx';
@@ -104,9 +103,10 @@ export default function AppRoutes() {
         {/* "المقالات": public, published articles only (prerendered HTML is served for crawlers, see public/.htaccess). */}
         <Route path={ROUTES.articles} element={<ArticlesPage />} />
         <Route path={`${ROUTES.articles}/:slug`} element={<ArticlePage />} />
-        {/* "الآلة الحاسبة": public (guests included), content and results from the backend. */}
         {/* "الآلة الحاسبة": signed-in users only (the API answers guests 401); Login brings them back here. */}
-        <Route path={ROUTES.calculator} element={<SignedInOnly><CalculatorHomePage /></SignedInOnly>} />
+        {/* /calculator opens the tax calculator directly; المستشار المالي and المراجع المالية والضريبية are
+            their own pages (/calculator/advisor, /calculator/references), each with its managed header. */}
+        <Route path={ROUTES.calculator} element={<SignedInOnly><Navigate to={ROUTES.calculatorTax} replace /></SignedInOnly>} />
         <Route path={`${ROUTES.calculator}/:pageKey`} element={<SignedInOnly><CalculatorSectionPage /></SignedInOnly>} />
         {/* "تواصل معانا": public; the conversations belong to the signed-in customer (scoped by the backend). */}
         <Route path={ROUTES.contact} element={<ContactPage />} />

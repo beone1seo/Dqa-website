@@ -1,5 +1,7 @@
 import { Icon } from '../../design-system/Icon.jsx';
 import { PageSeoContent } from '../../features/seo/SeoManager.jsx';
+import { SitePageSections } from '../../features/content-pages/SitePageParts.jsx';
+import { useSitePage } from '../../features/content-pages/site-pages-store.js';
 import { NotificationPrompt } from './components/NotificationPrompt.jsx';
 import { HomeFooter } from './components/HomeFooter.jsx';
 import { HomeHeader } from './components/HomeHeader.jsx';
@@ -18,6 +20,8 @@ import { useHome } from './useHome.js';
 
 export default function HomePage() {
   const home = useHome();
+  // Extra sections added to the Home page in "إدارة الصفحات".
+  const managed = useSitePage('home').data;
 
   return (
     <div className="home-page" dir="rtl" lang="ar">
@@ -39,6 +43,7 @@ export default function HomePage() {
         <StepsSection />
         <AboutSection />
         <PricingSection />
+        <SitePageSections page={managed} className="home-container sp-sections--home" />
         <ContactSection />
         <PageSeoContent className="seo-content--home" />
       </main>

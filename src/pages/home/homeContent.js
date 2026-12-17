@@ -22,21 +22,18 @@ export const NAV_ITEMS = [
   { id: SECTION_IDS.about, label: 'من نحن', pageKey: 'about' },
   // أسعارنا is its own page (prices from the backend, managed in "إدارة الأسعار").
   { id: SECTION_IDS.pricing, label: 'أسعارنا', route: ROUTES.pricing },
-  // "الآلة الحاسبة" is its own page (calculators managed in "إدارة الآلة الحاسبة").
-  { id: SECTION_IDS.calculator, label: 'الآلة الحاسبة', route: ROUTES.calculator },
+  // "الآلة الحاسبة" opens the tax calculators directly (calculators managed in "إدارة الآلة الحاسبة").
+  { id: SECTION_IDS.calculator, label: 'الآلة الحاسبة', route: ROUTES.calculatorTax },
+  // Their own pages (header from "إدارة الصفحات"): in the mobile menu and the footer, not the desktop bar.
+  { id: 'financial-advisor', label: 'المستشار المالي', route: ROUTES.financialAdvisor, mobileOnly: true },
+  { id: 'financial-references', label: 'المراجع المالية والضريبية', route: ROUTES.financialReferences, mobileOnly: true },
   // "المقالات" is its own page (articles managed in the Dashboard).
   { id: 'articles', label: 'المقالات', route: ROUTES.articles },
   // تواصل معنا is its own page (contact details from the backend, and the contact form).
   { id: SECTION_IDS.contact, label: 'تواصل معنا', route: ROUTES.contact },
 ];
 
-export const HERO = {
-  badge: 'مكتب محاسبة ومراجعة واستشارات مالية وقانونية',
-  title: 'حلول مالية ومحاسبية تثق فيها',
-  text: 'مع دقة، احصل على خدمات محاسبية وضريبية وقانونية متكاملة تساعدك على إدارة أعمالك، وتنظيم التزاماتك، واتخاذ قراراتك بثقة.',
-  primary: 'استكشف خدماتنا',
-  secondary: 'ابدأ الفحص السريع',
-};
+// The Home header (badge, title, text, buttons, picture) is managed in "إدارة الصفحات" (page "home").
 
 export const SERVICES = {
   title: 'خدماتنا',

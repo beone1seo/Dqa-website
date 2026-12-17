@@ -276,19 +276,20 @@ function SectionFields({ section, onChange, errorAt, config, legal }) {
 /** Count of errors under a section (to flag collapsed sections). */
 const errorsUnder = (errors, prefix) => Object.keys(errors).filter((key) => key === prefix || key.startsWith(`${prefix}.`)).length;
 
+/** Error of a field under "content."; "path*" = the first error at or under that path. */
+export const contentErrorLookup = (errors) => (path) => {
+  if (!path.endsWith('*')) return errors[`content.${path}`];
+  const prefix = `content.${path.slice(0, -1)}`;
+  const key = Object.keys(errors).find((k) => k === prefix || k.startsWith(`${prefix}.`));
+  return key ? errors[key] : undefined;
+};
+
 export function ContentPageEditor({ page, content, onChange, errors, config, open, onToggle, onDeleteSection, onAddSection }) {
   // Legal-layout design (numbered clauses): the legal documents and any page created with that layout.
   const legal = page.layout ? page.layout === 'legal' : page.legal;
   const { limits } = config;
-  /** Error of a field; "path*" = the first error at or under that path. */
-  const err = (path) => {
-    if (!path.endsWith('*')) return errors[`content.${path}`];
-    const prefix = `content.${path.slice(0, -1)}`;
-    const key = Object.keys(errors).find((k) => k === prefix || k.startsWith(`${prefix}.`));
-    return key ? errors[key] : undefined;
-  };
+  const err = contentErrorLookup(errors);
   const setField = (field) => (e) => onChange({ ...content, [field]: e.target.value });
-  const setSection = (index, section) => onChange({ ...content, sections: content.sections.map((s, i) => (i === index ? section : s)) });
   const sectionTypes = page.sectionTypes ?? ['content'];
 
   return (
@@ -325,89 +326,111 @@ export function ContentPageEditor({ page, content, onChange, errors, config, ope
         {legal ? <TextInput label="المقدمة" multiline rows={3} value={content.intro} maxLength={limits.intro} onChange={setField('intro')} error={err('intro')} /> : null}
       </section>
 
-      <section className="adm-stack" aria-labelledby="cms-sections">
-        <div className="adm-card__head adm-cms-sections-head">
-          <h2 id="cms-sections" className="adm-card__title">
-            {legal ? 'بنود الوثيقة' : 'أقسام الصفحة'} ({content.sections.length.toLocaleString('ar-EG')})
-          </h2>
-        </div>
-        {err('sections') ? (
-          <p className="adm-field__error" role="alert">
-            {err('sections')}
-          </p>
-        ) : null}
-        {content.sections.length === 0 ? <p className="adm-card adm-muted">لا توجد أقسام. أضف قسماً للبدء.</p> : null}
+      <PageSectionsEditor
+        content={content}
+        onChange={onChange}
+        errors={errors}
+        config={config}
+        open={open}
+        onToggle={onToggle}
+        onDeleteSection={onDeleteSection}
+        onAddSection={onAddSection}
+        sectionTypes={sectionTypes}
+        legal={legal}
+      />
+    </div>
+  );
+}
 
-        {content.sections.map((section, index) => {
-          const meta = legal ? LEGAL_SECTION : SECTION_LABELS[section.type] ?? { label: section.type, icon: 'help' };
-          const expanded = open.has(section.id);
-          const problems = errorsUnder(errors, `content.sections.${index}`);
-          const bodyId = `cms-section-${section.id}`;
-          return (
-            <article key={section.id} className={`adm-card adm-cms-section${problems ? ' has-error' : ''}`}>
-              <div className="adm-cms-section__head">
-                <button type="button" className="adm-cms-section__toggle" aria-expanded={expanded} aria-controls={bodyId} onClick={() => onToggle(section.id)}>
-                  <Icon name={expanded ? 'expand_less' : 'expand_more'} size={20} />
-                  <span className="adm-cms-section__num">{(index + 1).toLocaleString('ar-EG')}</span>
-                  <Chip tone="navy" icon={meta.icon}>
-                    {meta.label}
+/** Sections of a page (or clauses of a legal page): list, editors, reorder / delete, add. */
+export function PageSectionsEditor({ content, onChange, errors, config, open, onToggle, onDeleteSection, onAddSection, sectionTypes, legal = false, title }) {
+  const { limits } = config;
+  const err = contentErrorLookup(errors);
+  const setSection = (index, section) => onChange({ ...content, sections: content.sections.map((s, i) => (i === index ? section : s)) });
+
+  return (
+    <section className="adm-stack" aria-labelledby="cms-sections">
+      <div className="adm-card__head adm-cms-sections-head">
+        <h2 id="cms-sections" className="adm-card__title">
+          {title ?? (legal ? 'بنود الوثيقة' : 'أقسام الصفحة')} ({content.sections.length.toLocaleString('ar-EG')})
+        </h2>
+      </div>
+      {err('sections') ? (
+        <p className="adm-field__error" role="alert">
+          {err('sections')}
+        </p>
+      ) : null}
+      {content.sections.length === 0 ? <p className="adm-card adm-muted">لا توجد أقسام. أضف قسماً للبدء.</p> : null}
+
+      {content.sections.map((section, index) => {
+        const meta = legal ? LEGAL_SECTION : SECTION_LABELS[section.type] ?? { label: section.type, icon: 'help' };
+        const expanded = open.has(section.id);
+        const problems = errorsUnder(errors, `content.sections.${index}`);
+        const bodyId = `cms-section-${section.id}`;
+        return (
+          <article key={section.id} className={`adm-card adm-cms-section${problems ? ' has-error' : ''}`}>
+            <div className="adm-cms-section__head">
+              <button type="button" className="adm-cms-section__toggle" aria-expanded={expanded} aria-controls={bodyId} onClick={() => onToggle(section.id)}>
+                <Icon name={expanded ? 'expand_less' : 'expand_more'} size={20} />
+                <span className="adm-cms-section__num">{(index + 1).toLocaleString('ar-EG')}</span>
+                <Chip tone="navy" icon={meta.icon}>
+                  {meta.label}
+                </Chip>
+                <span className="adm-cms-section__title">{section.title?.trim() || 'بدون عنوان'}</span>
+                {problems ? (
+                  <Chip tone="danger" icon="error">
+                    {`${problems.toLocaleString('ar-EG')} خطأ`}
                   </Chip>
-                  <span className="adm-cms-section__title">{section.title?.trim() || 'بدون عنوان'}</span>
-                  {problems ? (
-                    <Chip tone="danger" icon="error">
-                      {`${problems.toLocaleString('ar-EG')} خطأ`}
-                    </Chip>
-                  ) : null}
-                </button>
-                <ItemTools
-                  index={index}
-                  count={content.sections.length}
-                  what={meta.label}
-                  onMove={(delta) => onChange({ ...content, sections: move(content.sections, index, delta) })}
-                  onDelete={() => onDeleteSection(index)}
+                ) : null}
+              </button>
+              <ItemTools
+                index={index}
+                count={content.sections.length}
+                what={meta.label}
+                onMove={(delta) => onChange({ ...content, sections: move(content.sections, index, delta) })}
+                onDelete={() => onDeleteSection(index)}
+              />
+            </div>
+            {expanded ? (
+              <div id={bodyId} className="adm-cms-section__body">
+                {err(`sections.${index}.type`) ? (
+                  <p className="adm-field__error" role="alert">
+                    {err(`sections.${index}.type`)}
+                  </p>
+                ) : null}
+                <SectionFields
+                  section={section}
+                  legal={legal}
+                  config={config}
+                  onChange={(next) => setSection(index, next)}
+                  errorAt={(path) => err(`sections.${index}.${path}`)}
                 />
               </div>
-              {expanded ? (
-                <div id={bodyId} className="adm-cms-section__body">
-                  {err(`sections.${index}.type`) ? (
-                    <p className="adm-field__error" role="alert">
-                      {err(`sections.${index}.type`)}
-                    </p>
-                  ) : null}
-                  <SectionFields
-                    section={section}
-                    legal={legal}
-                    config={config}
-                    onChange={(next) => setSection(index, next)}
-                    errorAt={(path) => err(`sections.${index}.${path}`)}
-                  />
-                </div>
-              ) : null}
-            </article>
-          );
-        })}
+            ) : null}
+          </article>
+        );
+      })}
 
-        <div className="adm-card adm-stack adm-cms-add">
-          <span className="adm-field__label">{legal ? 'إضافة بند' : 'إضافة قسم'}</span>
-          <div className="adm-cms-add__grid">
-            {sectionTypes.map((type) => {
-              const meta = legal ? LEGAL_SECTION : SECTION_LABELS[type];
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  className="adm-cms-add__item"
-                  onClick={() => onAddSection(type)}
-                  disabled={content.sections.length >= limits.sections}>
-                  <Icon name={meta?.icon ?? 'add'} size={22} />
-                  <span className="adm-cms-add__label">{meta?.label ?? type}</span>
-                  <span className="adm-cms-add__hint">{meta?.hint}</span>
-                </button>
-              );
-            })}
-          </div>
+      <div className="adm-card adm-stack adm-cms-add">
+        <span className="adm-field__label">{legal ? 'إضافة بند' : 'إضافة قسم'}</span>
+        <div className="adm-cms-add__grid">
+          {sectionTypes.map((type) => {
+            const meta = legal ? LEGAL_SECTION : SECTION_LABELS[type];
+            return (
+              <button
+                key={type}
+                type="button"
+                className="adm-cms-add__item"
+                onClick={() => onAddSection(type)}
+                disabled={content.sections.length >= limits.sections}>
+                <Icon name={meta?.icon ?? 'add'} size={22} />
+                <span className="adm-cms-add__label">{meta?.label ?? type}</span>
+                <span className="adm-cms-add__hint">{meta?.hint}</span>
+              </button>
+            );
+          })}
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

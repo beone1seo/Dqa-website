@@ -8,6 +8,8 @@ import { emergencyHref, servicePath } from '../../features/catalog/catalog-utils
 import { progressOf } from '../../features/catalog/health-check-flow.js';
 import { useSeoOverride } from '../../features/seo/use-seo-override.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
+import { SitePageSections } from '../../features/content-pages/SitePageParts.jsx';
+import { useSitePage } from '../../features/content-pages/site-pages-store.js';
 import { ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError } from '../services/ServiceBits.jsx';
 import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/Skeleton.jsx';
@@ -15,6 +17,8 @@ import { Skeleton, SkeletonGroup, SkeletonText } from '../../components/shared/S
 export default function HealthCheckPage() {
   const { data: flow, loading, error, retry } = useHealthCheckFlow();
   const navigate = useNavigate();
+  // Extra sections from "إدارة الصفحات" (the header stays in "إدارة الفحص السريع").
+  const managed = useSitePage('health-check').data;
   /** Answered question ids (for "back") and the chosen option of the current question. */
   const [history, setHistory] = useState([]);
   const [currentId, setCurrentId] = useState(null);
@@ -163,6 +167,7 @@ export default function HealthCheckPage() {
         <section className="hq-question" aria-labelledby={ready ? 'hq-question-title' : undefined} aria-busy={loading && !flow}>
           <div className="hq-container hq-question__inner">{body}</div>
         </section>
+        <SitePageSections page={managed} className="hq-container" />
       </div>
     </SiteLayout>
   );

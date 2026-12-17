@@ -27,6 +27,12 @@ export const ROUTES = Object.freeze({
   pricing: '/pricing',
   /** "الآلة الحاسبة" (DQA_Dynamic_Client_System_v13.xlsx); its pages are /calculator/<tax|advisor|references>. */
   calculator: '/calculator',
+  /** "الآلة الحاسبة": the tax calculators themselves (the navigation opens them directly). */
+  calculatorTax: '/calculator/tax',
+  /** "المستشار المالي": its own page (header and sections from "إدارة الصفحات"). */
+  financialAdvisor: '/calculator/advisor',
+  /** "المراجع المالية والضريبية": its own page (header and sections from "إدارة الصفحات"). */
+  financialReferences: '/calculator/references',
   /** Admin Dashboard (role admin only). */
   admin: '/admin',
   adminServices: '/admin/services',

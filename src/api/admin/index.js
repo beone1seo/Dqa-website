@@ -166,6 +166,12 @@ export const adminApi = {
   updateContentPageSettings: (key, body) => api.patch(`/admin/pages/${encodeURIComponent(key)}/settings`, body, json),
   deleteContentPage: (key) => api.delete(`/admin/pages/${encodeURIComponent(key)}`),
   reorderContentPages: (orderedKeys) => api.put('/admin/pages/reorder', { orderedKeys }, json),
+  /** Fixed website pages ("إدارة الصفحات"): header and extra sections, draft and publication. */
+  sitePages: () => api.get('/admin/site-pages'),
+  sitePage: (key) => api.get(`/admin/site-pages/${encodeURIComponent(key)}`),
+  saveSiteDraft: (key, expectedRevision, content) => api.put(`/admin/site-pages/${encodeURIComponent(key)}/draft`, { expectedRevision, content }, json),
+  publishSitePage: (key, expectedRevision) => api.post(`/admin/site-pages/${encodeURIComponent(key)}/publish`, { expectedRevision }, json),
+  discardSiteDraft: (key, expectedRevision) => api.post(`/admin/site-pages/${encodeURIComponent(key)}/discard`, { expectedRevision }, json),
 
   // "إدارة الأسعار" (public: GET /api/pricing)
   pricing: () => api.get('/admin/pricing'),

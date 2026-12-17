@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../../design-system/Icon.jsx';
 import { formatPrice, usePricing } from '../../features/pricing/pricing-store.js';
 import { SiteLayout } from '../../layouts/SiteLayout.jsx';
+import { SitePageSections } from '../../features/content-pages/SitePageParts.jsx';
+import { useSitePage } from '../../features/content-pages/site-pages-store.js';
 import { contactPath, ROUTES } from '../../routes/routeConfig.js';
 import { CatalogEmpty, CatalogError, CatalogLoading } from '../services/ServiceBits.jsx';
 
@@ -56,6 +58,8 @@ function MinimumFeesNotice() {
 export default function PricingPage() {
   const { data, loading, error, retry } = usePricing();
   const settings = data?.settings;
+  // Extra sections from "إدارة الصفحات" (the header stays in "إدارة الأسعار").
+  const managed = useSitePage('pricing').data;
   const sections = useMemo(() => data?.sections ?? [], [data]);
 
   /** 'all' or a section id. */
@@ -173,6 +177,8 @@ export default function PricingPage() {
         )}
 
         {content}
+
+        <SitePageSections page={managed} />
 
         {settings && (settings.ctaTitle || settings.ctaLabel) ? (
           <section className="pricing-cta" aria-labelledby="pricing-cta-title">

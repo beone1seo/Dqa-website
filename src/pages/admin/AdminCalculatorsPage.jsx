@@ -401,7 +401,7 @@ export default function AdminCalculatorsPage() {
       title="إدارة الآلة الحاسبة"
       subtitle="الحاسبات الضريبية والمستشار المالي والمراجع في الموقع والتطبيق"
       actions={
-        <a title="فتح صفحة الآلة الحاسبة على الموقع في نافذة جديدة" className="adm-btn adm-btn--ghost" href={ROUTES.calculator} target="_blank" rel="noopener noreferrer">
+        <a title="فتح صفحة الآلة الحاسبة على الموقع في نافذة جديدة" className="adm-btn adm-btn--ghost" href={ROUTES.calculatorTax} target="_blank" rel="noopener noreferrer">
           <Icon name="open_in_new" size={18} />
           صفحة الآلة الحاسبة
         </a>
